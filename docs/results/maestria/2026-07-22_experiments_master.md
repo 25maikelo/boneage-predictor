@@ -183,7 +183,7 @@
 > split/protocolo/hiperparámetros que el exp 27 (`backbone`, su comparación directa), pero sin
 > segmentar en 4 regiones. Detalle completo, incluida la significancia estadística pareada contra
 > el exp 27, en
-> [`experimentos_adicionales/analisis.md`](experimentos_adicionales/analisis.md#15-ablación-insuficiente-falta-baseline-whole-hand).
+> [`docs/results/doctorado/experimentos_adicionales/analisis.md`](../doctorado/experimentos_adicionales/analisis.md#15-ablación-insuficiente-falta-baseline-whole-hand).
 
 ### Tests rápidos (98–99)
 

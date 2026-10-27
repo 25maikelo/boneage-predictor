@@ -33,17 +33,21 @@ objetivo y [design.md](design.md) para cómo se piensa lograr.
 
 ## Dónde estamos ahora (actualizar en cada sesión relevante)
 
-**Última actualización**: 2026-10-25.
+**Última actualización**: 2026-10-27.
 
 - Objetivo activo: **C** (Análisis de Procedimiento Existente), transicionando a **D**
   (Corrección y mejora del flujo de procesamiento). El protocolo (**B**) sigue en trámite de
   registro, sin bloquear el trabajo técnico.
-- El sub-hilo de preprocesamiento de D (D1 en `design.md`) está en buen estado: bugs
-  corregidos, parámetros centralizados en `config/preprocessing.py`, dataset completo
-  regenerado.
+- El sub-hilo de preprocesamiento de D (D1 en `design.md`) está cerrado: bugs corregidos,
+  parámetros centralizados en `config/preprocessing.py`, dataset completo regenerado,
+  documentación consolidada.
+- La grilla de segmentación (Etapa 3 de `fase_segmentacion.md`) sigue **pausada**: el
+  diagnóstico de fallos (Etapa 2, ya completo) no dio evidencia de que el problema sea de
+  arquitectura, así que por diseño del plan no se ejecuta sin esa justificación.
 - El sub-hilo de fusión multimodal de D (D2, el corazón de la hipótesis doctoral) **no ha
   empezado**.
-- **Siguiente tarea concreta**: ver `tasks.md`, tarea 3.4 (rehacer la grilla de segmentación).
+- **Siguiente tarea concreta**: ver `tasks.md`, tarea 4.1.10 (Etapa 5 de `fase_segmentacion.md`:
+  síntesis y adopción, experimentos de fusión end-to-end confirmando la mejora acumulada).
 
 ## Documentos fuente
 

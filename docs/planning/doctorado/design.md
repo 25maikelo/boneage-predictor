@@ -91,7 +91,7 @@ listan aquí solo como referencia rápida, sin repetir el detalle:
 
 | Requirement | Decisión pendiente |
 |---|---|
-| 4 (grilla de segmentación) | Qué arquitecturas/modos de recorte entran en la grilla rehecha, y con qué criterio de selección combinado (Dice/IoU, MAE downstream, Dice en MEX) se elige el ganador. Ver `tasks.md` 3.4. |
+| 4 (grilla de segmentación) | Si se justifica ejecutar la Etapa 3 (condicional) de `fase_segmentacion.md`: el diagnóstico de fallos (Etapa 2) no dio evidencia clara de que el problema sea de arquitectura, así que por ahora la grilla queda pausada. Si se ejecuta: qué arquitecturas/modos de recorte entran y con qué criterio de selección combinado (Dice/IoU, MAE downstream, Dice en MEX) se elige el ganador. Ver `tasks.md` 4.1.8. |
 | 4 (fusión multimodal) | Las tres preguntas abiertas de la sección 2. |
 | 5 (evaluación estadística) | Qué prueba no paramétrica exacta (Wilcoxon pareado es la opción natural dado que `11_paired_validation.py` ya existe para comparaciones pareadas, pero no está decidido formalmente para este contexto) y contra qué baseline exacto (candidato: Exp 57, ver `docs/results/maestria/2026-07-22_experiments_master.md`). |
 | 6 (base de datos mexicana) | De qué instituciones, cuántas imágenes, qué variables clínicas exactas, y si requiere un trámite de aprobación ética propio (distinto del protocolo general del doctorado). |

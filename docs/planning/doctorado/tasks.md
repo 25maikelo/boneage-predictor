@@ -9,8 +9,9 @@
 ## 1. Revisión de la literatura (Requirement 1)
 
 - [x] 1.1 Revisión general para el protocolo doctoral (bibliografía de `Protocolo.pdf`)
-- [x] 1.2 Revisión de literatura de preprocesamiento: Otsu, CLAHE, BoneXpert
-      (`docs/results/doctorado/preprocesamiento_diagnostico/revision_literatura.md`)
+- [x] 1.2 Revisión de literatura de preprocesamiento: Otsu, CLAHE, BoneXpert (sección "Revisión
+      de literatura" dentro de
+      `docs/results/doctorado/preprocesamiento_diagnostico/diagnostico.md`)
 - [ ] 1.3 Revisión de literatura de fusión multimodal (imagen + variables clínicas tabulares)
 - [ ] 1.4 Revisión de literatura de pruebas estadísticas no paramétricas aplicadas a BAA
 - [ ] 1.5 Revisión de literatura de segmentación de mano en poblaciones no occidentales/no-RSNA
@@ -46,13 +47,19 @@
 - [x] 4.1.5 Bug de `convertScaleAbs` reflejando tonos oscuros (`03_histogram_equalization.py`)
 - [x] 4.1.6 Parámetros de preprocesamiento centralizados en `config/preprocessing.py`
 - [x] 4.1.7 Dataset completo (12,811 imágenes) regenerado en disco con los fixes aplicados
-- [ ] 4.1.8 **Siguiente tarea concreta del proyecto**: rehacer la grilla de segmentación con el
-      código corregido, agregando `spatial`/`cropped` como eje adicional. Evaluar por Dice/IoU
-      por clase + MAE downstream + Dice en subconjunto mexicano anotado (Etapa 2 de
-      `fase_segmentacion.md`)
+- [ ] 4.1.8 Rehacer la grilla de segmentación (Etapa 3, condicional, de `fase_segmentacion.md`):
+      agregar `spatial`/`cropped` como eje adicional y evaluar por Dice/IoU por clase + MAE
+      downstream + Dice en subconjunto mexicano anotado. **Pausada**: el diagnóstico de fallos de
+      la Etapa 2 (`segmentacion_diagnostico/diagnostico.md`) no dio evidencia clara de que el
+      problema sea de arquitectura, así que por diseño del plan esta etapa no se ejecuta todavía
+      sin esa justificación. Ejecutar solo si aparece nueva evidencia que la justifique.
 - [ ] 4.1.9 Investigar la causa de fondo del ~1.7% de imágenes que siguen fallando el recorte
       (bajo contraste global, hallazgo sin fix adoptado; ver
       `preprocesamiento_diagnostico/diagnostico.md`)
+- [ ] 4.1.10 **Siguiente tarea concreta**: Etapa 5 de `fase_segmentacion.md` (síntesis y
+      adopción). Experimentos de fusión end-to-end (mismo split/seed que experimentos previos)
+      confirmando la mejora acumulada de los fixes de preprocesamiento en RSNA y MEX; actualizar
+      `config/segmentation.py` y la documentación del pipeline con la configuración ganadora
 
 ### 4.2 Fusión multimodal (sub-hilo D2 de `design.md`, no iniciado)
 

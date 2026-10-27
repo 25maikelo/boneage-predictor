@@ -1,9 +1,9 @@
 """
 Valida sustraccion de fondo morfologica (top-hat / "rolling ball") como alternativa a
 Otsu directo en 02_frame_and_zoom.py, sobre el dataset completo, sin modelo de
-segmentacion. Ver docs/results/doctorado/preprocesamiento_diagnostico/revision_literatura.md
-seccion 3: es el metodo documentado para iluminacion/contraste desparejo (vs. la
-propuesta mas simple de equalizeHist ya probada en validar_propuestas.py).
+segmentacion. Ver diagnostico.md, seccion "Revision de literatura" punto 3: es el
+metodo documentado para iluminacion/contraste desparejo (vs. la propuesta mas simple
+de equalizeHist ya probada en validar_propuestas.py).
 
 La imagen que se recorta sigue siendo la original sin alterar; la version con
 sustraccion de fondo solo se usa para detectar mejor el contorno.

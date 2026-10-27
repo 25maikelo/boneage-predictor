@@ -185,8 +185,9 @@ documentación del pipeline con la configuración ganadora y su justificación f
   probados: reducen el contraste respecto a no aplicar CLAHE y aumentan la saturación más que
   `clipLimit=4.0`. Próximos pasos propuestos (sin ejecutar todavía): probar `clipLimit=4.0` como
   nuevo default, y evaluar normalizar contraste antes del umbral de Otsu en el recorte.
-- **Revisión de literatura** sobre mejora de calidad radiográfica en
-  [`docs/results/doctorado/preprocesamiento_diagnostico/revision_literatura.md`](../../results/doctorado/preprocesamiento_diagnostico/revision_literatura.md).
+- **Revisión de literatura** sobre mejora de calidad radiográfica, sección "Revisión de
+  literatura" dentro de
+  [`docs/results/doctorado/preprocesamiento_diagnostico/diagnostico.md`](../../results/doctorado/preprocesamiento_diagnostico/diagnostico.md).
   Identificó sustracción de fondo morfológica como alternativa a Otsu mejor fundamentada que
   normalizar contraste genérico, y el precedente de BoneXpert (rechazar imágenes de mala calidad
   en vez de forzarlas, tasa real de rechazo 2.3%, mismo orden de magnitud que la nuestra).
@@ -214,8 +215,13 @@ documentación del pipeline con la configuración ganadora y su justificación f
   devuelve `angle=90` como valor de frontera para rectángulos ya alineados; la lógica de
   corrección lo interpretaba como "rotar 90°". Confirmado en 2.5–3.5% de muestras de 600–800
   imágenes, verificado visualmente en los 4 casos conocidos. **Aplicado a producción.**
-- Reporte PDF generado y actualizado con ambos fixes:
-  [`docs/results/doctorado/preprocesamiento_diagnostico/reporte_corrimiento_pixeles.pdf`](../../results/doctorado/preprocesamiento_diagnostico/reporte_corrimiento_pixeles.pdf).
+- Reporte PDF generado con ambos fixes (`reporte_corrimiento_pixeles.pdf`, 4 casos); superado
+  después por el reporte resumen de toda la etapa (ver más abajo) y eliminado.
+- **Parámetros de preprocesamiento centralizados** en `config/preprocessing.py` (kernels de blur
+  y dilatación, tolerancia del ángulo de frontera, área mínima de recorte, `clipLimit`/
+  `tileGridSize` de CLAHE, mezcla, ajuste final de contraste), motivado por la pregunta de la
+  defensa de maestría sobre los parámetros de CLAHE/Otsu. Permite ablacionarlos sin editar el
+  código del pipeline.
 - **Revisión adicional a pedido del usuario** ("revisa si hay más cosas que mejorar"): se
   investigaron casos con fill ratio ≈0 que pasaban como `ok` sin activar ninguna salvaguarda;
   resultó ser una limitación de la métrica de diagnóstico (re-umbralizar con Otsu un recorte ya
@@ -226,5 +232,12 @@ documentación del pipeline con la configuración ganadora y su justificación f
   vez de saturar, reflejando hacia arriba los tonos más oscuros (el fondo de la radiografía) en
   vez de dejarlos en 0. Verificado en una imagen real; impacto sutil pero real (~3.3% de píxeles
   difieren >3 niveles de gris). **Aplicado a producción.**
-- **Pendiente**: re-correr `02_frame_and_zoom.py` y `03_histogram_equalization.py` sobre el
-  dataset completo para que los datos en disco reflejen los cuatro fixes ya aplicados en código.
+- ~~**Pendiente**: re-correr `02_frame_and_zoom.py` y `03_histogram_equalization.py` sobre el
+  dataset completo~~ **hecho**: las 12,811 imágenes en `data/images/cropped/`/`equalized/` ya
+  reflejan los cuatro fixes (job SLURM 560591 para `02`, 1.7% de fallback final, todo por bajo
+  contraste; job 561442 para `03`).
+- Reporte PDF resumen de toda la etapa generado para presentar a los asesores:
+  `docs/results/doctorado/preprocesamiento_diagnostico/reporte_resumen_preprocesamiento.pdf`.
+- **Documentación consolidada**: `diagnostico.md` y `revision_literatura.md` se fusionaron en un
+  solo documento (`diagnostico.md`), con la revisión de literatura como sección propia. Se
+  eliminaron figuras y el PDF huérfanos que quedaron sin referenciar tras la consolidación.

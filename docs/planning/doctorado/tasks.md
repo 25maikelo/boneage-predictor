@@ -45,7 +45,8 @@
       `02_frame_and_zoom.py` (descartes 5.6% → 2.1%)
 - [x] 4.1.4 Bug de rotación espuria de 90° en manos ya alineadas (`02_frame_and_zoom.py`)
 - [x] 4.1.5 Bug de `convertScaleAbs` reflejando tonos oscuros (`03_histogram_equalization.py`)
-- [x] 4.1.6 Parámetros de preprocesamiento centralizados en `config/preprocessing.py`
+- [x] 4.1.6 Parámetros de preprocesamiento centralizados en `config/preprocessing.py` (10
+      parámetros documentados; centralizarlos no es lo mismo que ablacionarlos, ver 4.1.11)
 - [x] 4.1.7 Dataset completo (12,811 imágenes) regenerado en disco con los fixes aplicados
 - [ ] 4.1.8 Rehacer la grilla de segmentación (Etapa 3, condicional, de `fase_segmentacion.md`):
       agregar `spatial`/`cropped` como eje adicional y evaluar por Dice/IoU por clase + MAE
@@ -53,13 +54,32 @@
       la Etapa 2 (`segmentacion_diagnostico/diagnostico.md`) no dio evidencia clara de que el
       problema sea de arquitectura, así que por diseño del plan esta etapa no se ejecuta todavía
       sin esa justificación. Ejecutar solo si aparece nueva evidencia que la justifique.
-- [ ] 4.1.9 Investigar la causa de fondo del ~1.7% de imágenes que siguen fallando el recorte
-      (bajo contraste global, hallazgo sin fix adoptado; ver
-      `preprocesamiento_diagnostico/diagnostico.md`)
+- [x] 4.1.9 Investigada la causa de fondo del 1.7% (220/12,811) que sigue fallando el recorte,
+      sobre la lista real y completa de la corrida de producción, no una muestra (hallazgo 7 de
+      `preprocesamiento_diagnostico/diagnostico.md`). Dos causas, no una: 71% bajo contraste
+      global (hallazgo 2, ya conocido) y **36% un bug nuevo**, el contorno más grande
+      seleccionado a veces es una franja de borde negro de la placa en vez de la mano (se
+      solapan en 35 casos). Juntas explican 90.9%; 9.1% (20 imágenes) sin causa identificada.
+      **Cerrado sin fix**: se probaron y descartaron 4 vías con evidencia (regla de mayoría y
+      muestreo de esquinas en `verificar_inversion()`, recorte previo de bordes con barrido de 8
+      umbrales, filtro de contornos por forma). Ninguna da una mejora clara y confiable; la mejor
+      es un empate estadísticamente ruidoso. Causa de fondo confirmada: tras la inversión, la
+      mano deja de existir como contorno (queda fusionada con el fondo), así que nada posterior
+      a la inversión puede recuperarla. Documentado como causa conocida sin solución barata
+      (mismo criterio que el hallazgo 2/BoneXpert), no como pendiente. Detalle completo en
+      `preprocesamiento_diagnostico/diagnostico.md`, hallazgo 7
 - [ ] 4.1.10 **Siguiente tarea concreta**: Etapa 5 de `fase_segmentacion.md` (síntesis y
       adopción). Experimentos de fusión end-to-end (mismo split/seed que experimentos previos)
       confirmando la mejora acumulada de los fixes de preprocesamiento en RSNA y MEX; actualizar
       `config/segmentation.py` y la documentación del pipeline con la configuración ganadora
+- [ ] 4.1.11 **Ablación pendiente de los parámetros restantes**: de los 10 parámetros en
+      `config/preprocessing.py`, solo `CLAHE_CLIP_LIMIT` (1.0/2.0/4.0) y `CLAHE_TILE_GRID_SIZE`
+      (4×4/8×8/16×16) se compararon contra alternativas (clipLimit validado también a escala
+      completa; tileGridSize solo en la muestra de 800). Sin ablacionar todavía:
+      `GAUSSIAN_BLUR_KERNEL`, `DILATION_KERNEL_SIZE`, `DILATION_ITERATIONS`,
+      `MIN_CROP_AREA_RATIO`, `ANGLE_BOUNDARY_TOLERANCE`, `BLEND_CLAHE_WEIGHT`,
+      `FINAL_CONTRAST_ALPHA`, `FINAL_CONTRAST_BETA`. Siguen en su valor original (no fueron
+      bugs); barrerlos queda pendiente
 
 ### 4.2 Fusión multimodal (sub-hilo D2 de `design.md`, no iniciado)
 

@@ -13,6 +13,7 @@
 | [design.md](design.md) | Arquitectura actual del sistema, arquitectura objetivo (fusión multimodal), decisiones de diseño ya tomadas y preguntas abiertas | Cada vez que se tome una decisión de diseño nueva o se resuelva una pregunta abierta |
 | [tasks.md](tasks.md) | Checklist granular de tareas, cada una referenciando el requirement que satisface. Es el documento de trabajo del día a día | Cada vez que se empiece o cierre una tarea |
 | [referencias.md](referencias.md) | Glosario de las referencias bibliográficas citadas en `Tesis.pdf` y `Protocolo.pdf`, con resumen y etiquetas por técnica para búsqueda | Solo si se comparten nuevos documentos fuente con citas |
+| [avance_presentacion.md](avance_presentacion.md) | Hallazgos clave con datos, tablas, imágenes y referencias, listo para copiar a una presentación de avance | Cada vez que se cierre un hallazgo o hito presentable |
 
 ## Contexto en una página
 

@@ -1,7 +1,11 @@
 # Fase: Preprocesamiento y Segmentación
 
-> **Estado:** en curso, iniciada 2026-10-11. Etapas 1, 2 y 4 completas. Etapa 3 (grilla de
-> arquitecturas) en pausa, sin justificación clara tras el diagnóstico de la Etapa 2.
+> **Estado:** en curso, iniciada 2026-10-11. Etapas 1 y 2 completas. Etapa 4 mayormente completa:
+> los 4 bugs reales encontrados están corregidos y verificados, pero de los 6 parámetros
+> planteados para ablacionar en la tabla de abajo solo el de CLAHE (`clipLimit`/`tileGridSize`)
+> se barrió de verdad; blur, dilatación, proporción de mezcla y el ajuste final de contraste
+> quedan centralizados en `config/preprocessing.py` pero sin ablacionar todavía. Etapa 3 (grilla
+> de arquitecturas) en pausa, sin justificación clara tras el diagnóstico de la Etapa 2.
 >
 > **Corrección de rumbo (2026-10-11):** el orden original saltaba directo a rehacer la grilla de
 > arquitecturas sin antes diagnosticar qué falla realmente en el modelo que está en producción
@@ -127,6 +131,15 @@ Etapas 2/3.
 Cada variante se mide con métricas propias de la imagen (fill ratio post-recorte, contraste,
 entropía, tasa de saturación), nunca por inspección visual ni contra un modelo de segmentación.
 
+**Estado real de cada fila (actualizado en la bitácora)**: solo la fila de CLAHE
+(`clipLimit`/`tileGridSize`) se ablacionó de verdad, con `clipLimit` validado a escala completa.
+Las filas de blur, dilatación, proporción de mezcla y ajuste final **no se barrieron**: en su
+lugar se encontraron y corrigieron bugs reales en la rotación/recorte (hallazgos 4 y 5) y en el
+ajuste final (hallazgo 6), que no estaban contemplados en este plan original. El umbral de
+descarte (20%) se midió (hallazgo 1: 5.25% de activación) pero no se barrió contra alternativas.
+Quedan pendientes de ablacionar: blur, dilatación, mezcla, y si el ajuste final alpha/beta sigue
+siendo necesario (ver `tasks.md` 4.1.11).
+
 ### Etapa 5: Síntesis y adopción
 Experimentos de fusión end-to-end (mismo split/seed que experimentos previos) confirmando la
 mejora acumulada en RSNA y MEX. Actualizar `config/segmentation.py`, scripts 02/03 y la
@@ -234,10 +247,40 @@ documentación del pipeline con la configuración ganadora y su justificación f
   difieren >3 niveles de gris). **Aplicado a producción.**
 - ~~**Pendiente**: re-correr `02_frame_and_zoom.py` y `03_histogram_equalization.py` sobre el
   dataset completo~~ **hecho**: las 12,811 imágenes en `data/images/cropped/`/`equalized/` ya
-  reflejan los cuatro fixes (job SLURM 560591 para `02`, 1.7% de fallback final, todo por bajo
-  contraste; job 561442 para `03`).
+  reflejan los cuatro fixes (job SLURM 560591 para `02`, 1.7% de fallback final, 220 imágenes;
+  job 561442 para `03`).
 - Reporte PDF resumen de toda la etapa generado para presentar a los asesores:
   `docs/results/doctorado/preprocesamiento_diagnostico/reporte_resumen_preprocesamiento.pdf`.
 - **Documentación consolidada**: `diagnostico.md` y `revision_literatura.md` se fusionaron en un
   solo documento (`diagnostico.md`), con la revisión de literatura como sección propia. Se
   eliminaron figuras y el PDF huérfanos que quedaron sin referenciar tras la consolidación.
+- **Tarea 4.1.9 completa, hallazgo 7**: se investigó la causa de fondo del 1.7% de descarte
+  restante sobre la lista completa y real de producción (no una muestra). El bajo contraste
+  (hallazgo 2) solo explica el 71% de los casos. **Causa nueva**: en 36% de los casos, el
+  contorno más grande seleccionado por `02_frame_and_zoom.py` es una franja de borde negro de la
+  placa (letterboxing), no la mano, porque `verificar_inversion()` la convierte en "primer
+  plano" al invertir; se solapa con bajo contraste en 35 casos. Juntas explican 90.9%; 9.1% (20
+  imágenes) sin causa identificada todavía. Es un bug distinto del hallazgo 2, con una posible
+  corrección propia (preferir el contorno más cercano al centro, o recortar bordes sólidos antes
+  de umbralizar) que no se aplicó en esta tarea, solo investigación.
+- **Alternativa de `verificar_inversion()` probada y descartada**: regla de mayoría (invertir
+  solo si >50% del borde es blanco, en vez de "algún" pixel) recupera 80/220 descartes, pero
+  rompe 144/3,000 de la muestra de control "ok" (≈600 extrapolado al dataset completo): peor
+  trade que la situación actual. La fracción de borde blanco no distingue de forma confiable
+  entre artefacto puntual y fondo real tocando el borde.
+- **Muestreo de esquinas (ISO 11146-3) probado y también descartado**: estrictamente peor que la
+  regla de mayoría (71/220 recuperadas vs. 80/220, misma lista exacta de 144 regresiones). El
+  patrón de blanco toca las esquinas casi igual que el borde completo en este dataset.
+- **Recorte previo de bordes sólidos, barrido de 8 umbrales, mejor variante encontrada pero no
+  concluyente**: único candidato que no toca `verificar_inversion()`. Solo con el umbral más
+  conservador (franja ≥20% de la dimensión) el balance cruza a positivo, y por apenas +2
+  imágenes sobre ~12,593, estadísticamente ruidoso (2 regresiones observadas en la muestra).
+- **Filtro de contornos por forma, descartado con causa confirmada**: excluir contornos con
+  firma de franja antes de elegir el de mayor área da 0 recuperadas y 0 regresiones. Confirmado
+  directamente: tras la inversión, estas imágenes solo tienen 2 contornos en total (las dos
+  franjas de borde), la mano no genera ningún contorno propio porque quedó fusionada con el
+  fondo. Ningún filtro posterior a la inversión puede recuperar algo que nunca se detectó.
+- **Cierre del hallazgo 7**: 4 vías probadas y descartadas con evidencia, ninguna da una mejora
+  clara. El bug de franja de borde queda documentado como causa conocida sin solución barata
+  (mismo criterio que BoneXpert/hallazgo 2), no como pendiente de resolver. Sin fix aplicado a
+  producción.

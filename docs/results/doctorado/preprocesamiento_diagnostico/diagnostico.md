@@ -334,6 +334,172 @@ de 3 niveles de gris entre ambos comportamientos
 sutil (la magnitud del error es de pocos niveles de gris), pero es un defecto real y de bajo
 costo arreglar: se reemplazó por un recorte explícito a `[0, 255]`. **Aplicado a producción.**
 
+## Hallazgo 7: el bajo contraste no explica todo el descarte restante; hay un segundo bug de selección de contorno
+
+Tarea 4.1.9 del checklist del doctorado: investigar la causa de fondo del 1.7% (220/12,811) de
+imágenes que siguen en estado `discard_area` tras aplicar los cuatro fixes anteriores, usando la
+lista real y completa de la corrida de producción (`data/images/crop_fallbacks.json`), no una
+muestra. Script:
+[`scripts/investigar_causa_descarte.py`](scripts/investigar_causa_descarte.py).
+
+**El hallazgo 2 (bajo contraste global) explica la mayoría, pero no todo.** Comparando los 220
+descartes contra un grupo control de 219 imágenes en estado `ok` (mismo tamaño, muestreo
+aleatorio `random_state=42`):
+
+| Métrica | Descarte (media) | Control `ok` (media) |
+|---|---:|---:|
+| Contraste global (std) | 17.3 | 44.3 |
+| Separabilidad de Otsu (0-1) | 0.62 | 0.76 |
+
+([`figures/causa_descarte_produccion.png`](figures/causa_descarte_produccion.png)). El 70.9%
+(156/220) de los descartes tiene contraste por debajo del percentil 10 del grupo control,
+consistente con el hallazgo 2. Pero eso deja un 29% sin explicar solo por contraste.
+
+**Causa nueva identificada: el contorno más grande seleccionado a veces es un borde negro de la
+placa, no la mano.** Al revisar los 5 descartes de *mayor* contraste (los menos explicados por
+"bajo contraste"), las 5 imágenes tienen bordes negros sólidos que tocan el borde de la imagen
+(franjas verticales u horizontales de relleno/letterboxing del radiografía original):
+
+![Casos de discard_area con mayor contraste, todos con bordes negros](figures/causa_descarte_casos_altos.png)
+
+Mecanismo confirmado: `verificar_inversion()` invierte la imagen binarizada cuando detecta
+blanco tocando el borde; si el borde negro de la placa es grande, tras invertir se vuelve una
+franja blanca (primer plano) del tamaño de toda la altura o ancho de la imagen, comparable o más
+grande que la mano. `max(contours, key=cv2.contourArea)` entonces puede elegir esa franja en vez
+de la mano, produciendo un "recorte" angosto y vacío que cae en la salvaguarda de área mínima.
+Confirmado programáticamente sobre las 220 imágenes: **79/220 (35.9%)** muestran la firma exacta
+de este patrón (contorno más grande con relación de aspecto >4:1 que cubre >85% de un lado de la
+imagen). Las dos causas se solapan en 35 casos; juntas explican **200/220 (90.9%)** del descarte
+restante. El **9.1% (20/220)** restante no tiene una causa única identificada todavía.
+
+**Esto es un bug distinto del hallazgo 2**, con dos posibles correcciones: preferir el contorno
+más cercano al centro de la imagen en vez de simplemente el de mayor área (filtrando contornos
+con la firma de franja antes de elegir), o corregir `verificar_inversion()` en sí. No se aplicó
+ningún fix en esta tarea (es investigación, no corrección); el filtro de contornos queda como
+candidato concreto para una futura iteración de la Etapa 4 si se decide perseguirlo.
+
+**Alternativa de `verificar_inversion()` probada y descartada**: se evaluó reemplazar la regla
+actual ("invertir si *algún* pixel del borde es blanco") por una regla de mayoría ("invertir solo
+si *la mayoría* del borde es blanco, umbral 50%"), sobre la hipótesis de que la regla actual se
+dispara por artefactos puntuales (letra de la etiqueta, ruido) tocando el borde. Validado contra
+los 220 descartes completos y una muestra de control de 3,000 imágenes `ok` (`random_state=42`,
+script [`scripts/validar_mayoria_inversion.py`](scripts/validar_mayoria_inversion.py)): recupera
+80/220 (36.4%) a `ok`, pero **rompe 144/3,000 (4.8%) de las que hoy funcionan bien** (archivos
+que antes invertían correctamente con un toque chico de blanco en el borde, un fondo real
+tocando el borde en una zona pequeña, no un artefacto). Extrapolado al dataset completo (~12,591
+`ok`), esto rompería del orden de 600 imágenes para arreglar 80: **peor que la situación actual,
+se descarta**. La fracción de borde blanco no distingue de forma confiable entre "artefacto
+puntual" y "fondo real tocando el borde", así que cambiar `verificar_inversion()` en sí no es un
+camino prometedor sin una señal mejor que la fracción de borde.
+
+**Revisión de literatura para el hallazgo 7**: las franjas negras que causan el bug tienen nombre
+propio en imagen radiográfica: **sombra de colimación** ("collimation shadow/border"), la región
+fuera del campo al que el técnico restringe el haz de rayos X. Es un problema estudiado aparte de
+la ecualización de contraste (hallazgos 2-3), con su propia línea de métodos:
+
+- **Detección de bordes de colimación vía transformada de Hough/Radon**: el enfoque clásico en la
+  literatura de radiología es detectar las líneas rectas del borde del colimador (Hough para
+  proponer líneas, Radon para refinarlas), recortar al campo colimado, y solo entonces segmentar.
+  Un trabajo reciente (2025) reemplaza el paso de Hough por una red neuronal diferenciable para
+  manejar bordes oscurecidos por dispersión. Es el método "correcto" según la literatura, pero
+  bastante más trabajo de implementación que lo que justifica un ~2-4% del dataset.
+- **Estimación de fondo por muestreo de esquinas**: técnica usada en dominios no relacionados
+  (perfilado de haces láser, estándar ISO 11146-3; estimación de fondo en vigilancia; segmentación
+  de cerámica) para decidir qué es "fondo" sin asumir que todo el borde es confiable: en vez de
+  revisar el borde completo (lo que falló arriba), se muestrean solo las 4 esquinas de la imagen
+  (ISO 11146-3 usa 3.5% del tamaño de imagen por esquina) y se usa su intensidad media para decidir
+  la polaridad. Evita el problema de que un artefacto puntual en cualquier punto del borde
+  completo dispare una inversión incorrecta; las esquinas casi nunca tienen la etiqueta "L" o
+  texto. **Candidato más prometedor para probar a continuación**, no implementado todavía.
+- **Clustering de 3 clases en vez de umbral binario**: Hsieh et al. (2012, preprocesamiento de
+  radiografías de mano para edad ósea) maneja fondo no uniforme con un umbral de 3 medias
+  (k-means) en vez de Otsu binario, separando explícitamente fondo oscuro de placa / fondo medio
+  / hueso brillante como tres clases en vez de forzar una frontera binaria. Ataca la causa de raíz
+  (el borde deja de competir con la mano por ser "la otra mitad" de una partición binaria), pero
+  es más esfuerzo de implementar y validar que el muestreo de esquinas.
+- **Precedente de que "arreglos simples de fondo no alcanzan"**: Iglovikov et al. (pipeline RSNA
+  2017 bone age) reportan explícitamente que los métodos simples de remoción de fondo no dieron
+  resultados satisfactorios y terminaron usando una máscara aprendida (segmentador) en su lugar,
+  consistente con el precedente de BoneXpert ya citado (hallazgo 2): hay un punto en que seguir
+  afinando heurísticas deja de ser rentable frente a aceptar una tasa de descarte y seguir.
+
+**Muestreo de esquinas probado y también descartado**: implementado con el `corner_frac=0.035`
+de ISO 11146-3 (script
+[`scripts/validar_esquinas_inversion.py`](scripts/validar_esquinas_inversion.py)), validado
+contra los mismos 220 descartes y los mismos 3,000 `ok` de control (`random_state=42`) que la
+regla de mayoría, para comparar directo. Resultado: **estrictamente peor** que la regla de
+mayoría, no mejor. Recupera menos (71/220, 32.3%, vs. 80/220 de la regla de mayoría) y rompe
+exactamente la misma cantidad de casos que antes funcionaban bien (144/3,000, 4.8%), con **la
+misma lista de archivos rotos** en ambos experimentos. Esto indica que, para este dataset en
+particular, el patrón de blanco que dispara una inversión necesaria no está concentrado lejos de
+las esquinas como predecía la intuición de la literatura (perfilado de haces láser, vigilancia,
+cerámica): toca las esquinas casi igual que toca el borde completo. La hipótesis de que las
+esquinas son una muestra de fondo más confiable que el borde completo **no se sostiene aquí**.
+
+**Conclusión de esta línea de trabajo (verificar_inversion)**: dos variantes (mayoría del borde,
+muestreo de esquinas) probadas y descartadas con evidencia. El patrón de blanco que distingue
+"artefacto puntual" de "fondo real tocando el borde" no parece ser capturable con una estadística
+espacial simple del borde/esquinas sobre la imagen binarizada.
+
+**Tercera alternativa, específica a los casos que fallan (no toca `verificar_inversion()`)**:
+recortar corridas continuas de columnas/filas casi puro negro (intensidad media <10) que arrancan
+desde cada borde, *antes* de cualquier otra cosa, solo si la corrida alcanza una fracción mínima
+de esa dimensión (`min_frac`). Para una imagen sin esa franja, es un no-op exacto: a diferencia
+de las dos alternativas anteriores, no puede afectar a ninguna imagen que no tenga el patrón.
+Barrido de `min_frac` sobre los mismos 220 descartes y los mismos 3,000 `ok` de control (script
+[`scripts/validar_recorte_borde_solido.py`](scripts/validar_recorte_borde_solido.py)), con las
+regresiones extrapoladas al pool completo de ~12,593 `ok`:
+
+| `min_frac` | Recuperadas (de 220) | Regresiones (muestra 3,000) | Regresiones extrapoladas | Balance neto |
+|---:|---:|---:|---:|---:|
+| 0% (sin mínimo) | 94 | 68 (2.27%) | 285 | −191 |
+| 2% | 53 | 63 (2.10%) | 264 | −211 |
+| 3% | 49 | 59 (1.97%) | 248 | −199 |
+| 5% | 36 | 40 (1.33%) | 168 | −132 |
+| 8% | 23 | 18 (0.60%) | 76 | −53 |
+| 12% | 16 | 6 (0.20%) | 25 | −9 |
+| 15% | 11 | 4 (0.13%) | 17 | −6 |
+| **20%** | **10** | **2 (0.07%)** | **8** | **+2** |
+
+Solo con el umbral más conservador probado (20% de la dimensión) el balance se vuelve positivo,
+y por un margen mínimo (+2 imágenes) que no es distinguible de ruido estadístico con solo 2
+regresiones observadas en la muestra de 3,000 (margen de error grande sobre una extrapolación
+basada en 2 eventos). No es una mejora clara y confiable.
+
+**Cuarta alternativa, filtrar contornos por forma, probada y también descartada**: excluir los
+contornos con firma de franja (aspecto >4:1, cubre >85% de un lado) antes de elegir el de mayor
+área, en vez de `max(contours, key=cv2.contourArea)` directo, con *fallback* al comportamiento
+actual si todos los contornos quedan excluidos (para nunca producir un resultado peor que hoy).
+Validado con el mismo protocolo (script
+[`scripts/validar_filtro_contorno.py`](scripts/validar_filtro_contorno.py)): **0 recuperadas, 0
+regresiones**, sobre 220 descartes y 3,000 controles. Como se diseñó para no poder empeorar nada,
+el resultado de 0 regresiones era esperable; el de 0 recuperadas no.
+
+**Causa de que no recupere nada, confirmada directamente**: para los casos de franja de borde,
+`findContours` después de la inversión solo encuentra **2 contornos en total** (ej. `3176.png`:
+2 contornos de 410,400 y 408,667 px², las dos franjas izquierda/derecha) y **ninguno
+corresponde a la mano**. La mano no desaparece por ser "la segunda opción" detrás de la franja:
+tras la inversión, la mano queda fusionada con la clase de fondo (negra, invisible para
+`findContours`), así que nunca llega a existir un contorno que la represente en esa
+binarización. Ningún filtro aplicado *después* de la inversión puede recuperar algo que nunca se
+detectó como contorno independiente; el problema es estructuralmente anterior a la selección de
+contorno.
+
+**Conclusión general del hallazgo 7**: se probaron y descartaron **cuatro** vías distintas para
+corregir el bug de franja de borde (dos variantes de `verificar_inversion()`, recorte previo con
+barrido de 8 umbrales, filtro de contornos por forma). Ninguna produce una mejora clara y
+confiable; la mejor variante encontrada (recorte previo, umbral 20%) es, en el mejor caso, un
+empate estadísticamente ruidoso (+2 imágenes sobre ~12,593, con solo 2 regresiones observadas en
+la muestra). Las dos primeras fallan porque la información para distinguir "artefacto puntual"
+de "fondo real tocando el borde" no está en una estadística espacial simple del borde/esquinas;
+la cuarta falla porque, una vez invertida la imagen, la mano deja de existir como contorno del
+todo, no solo pierde una competencia de área. Cualquier fix real tendría que evitar que la
+inversión ocurra para estos casos específicos sin romper los casos donde sí es necesaria, un
+problema que no se resolvió con las heurísticas probadas. **No se aplica ningún fix a
+producción**; siguiendo el mismo precedente que BoneXpert y que el hallazgo 2 (detectar y
+registrar en vez de forzar), el bug de franja de borde queda documentado como causa conocida sin
+solución barata, no como trabajo pendiente a resolver a cualquier costo.
+
 ## Próximos pasos
 
 - ~~Adoptar `clipLimit=4.0`~~ **hecho**: aplicado en `03_histogram_equalization.py`.
@@ -349,8 +515,9 @@ costo arreglar: se reemplazó por un recorte explícito a `[0, 255]`. **Aplicado
   box): sin bugs equivalentes encontrados, todos los límites ya están correctamente acotados.
 - ~~Re-correr `02_frame_and_zoom.py` y `03_histogram_equalization.py` sobre el dataset
   completo~~ **hecho**: las 12,811 imágenes en `data/images/cropped/`/`equalized/` ya reflejan
-  los cuatro fixes aplicados (job SLURM 560591 para `02`, 1.7% de fallback, todo por bajo
-  contraste; job 561442 para `03`).
+  los cuatro fixes aplicados (job SLURM 560591 para `02`, 1.7% de fallback (220 imágenes); job
+  561442 para `03`). Causa del fallback investigada en el hallazgo 7: 71% bajo contraste, 36%
+  bug de selección de contorno por bordes negros (se solapan en parte), 9% sin explicar.
 - Parámetros centralizados en [`config/preprocessing.py`](../../../../config/preprocessing.py)
   para poder ablacionarlos sin editar el código del pipeline (motivado por la pregunta de la
   defensa de maestría sobre los parámetros de CLAHE/Otsu).

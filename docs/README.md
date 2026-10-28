@@ -12,6 +12,7 @@
 | Archivo | Contenido | Estado |
 |---|---|---|
 | [doctorado/](planning/doctorado/README.md) | Mapa de más alto nivel del doctorado, estilo Kiro (`requirements.md`/`design.md`/`tasks.md`/`referencias.md`): objetivos A–K, su diseño y la siguiente tarea concreta. **Leer primero** | **Vigente: punto de entrada** |
+| [doctorado/avance_presentacion.md](planning/doctorado/avance_presentacion.md) | Hallazgos clave con datos, tablas, imágenes y referencias, listo para presentar como avance | Vigente |
 | [doctorado/fase_segmentacion.md](planning/doctorado/fase_segmentacion.md) | Plan y bitácora técnica de los objetivos C/D1 del doctorado: análisis sistemático de preprocesamiento y segmentación (bugs encontrados, grilla a rehacer, ablación de parámetros) | **En curso** |
 | [pipeline.md](planning/pipeline.md) | Descripción de cada script (00–11), entradas/salidas, tiempos y comandos SLURM. Recurso compartido, no es específico de una era | Vigente |
 | [maestria/plan_exploracion.md](planning/maestria/plan_exploracion.md) | Criterios de priorización para las ablaciones de género/LR/tamaño de imagen/datos clínicos | Histórico (completado, ver `results/maestria/2026-06-18_optimizacion.md`) |

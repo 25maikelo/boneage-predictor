@@ -32,8 +32,11 @@ de casos extremos actual).
 
 Las 12,811 imágenes en `data/images/cropped/` y `data/images/equalized/` ya están regeneradas
 con los cuatro fixes aplicados (jobs SLURM 560591 y 561442). El recorte final solo falla en
-**220/12,811 imágenes (1.7%)**, y el 100% de esos casos son por bajo contraste global (hallazgo
-2, causa conocida, sin fix automático adoptado todavía), no por ningún defecto geométrico.
+**220/12,811 imágenes (1.7%)**. Investigado a fondo (hallazgo 7): 71% es bajo contraste global
+(hallazgo 2), 36% es un bug distinto (el contorno más grande elegido es una franja de borde
+negro de la placa, no la mano; se solapan en 35 casos), y 9% sin causa identificada. Se probaron
+y descartaron 4 vías de fix para el bug de franja de borde, ninguna da una mejora confiable;
+queda documentado como causa conocida sin solución barata, igual que el bajo contraste.
 
 ## Parametrización para ablaciones futuras
 
@@ -43,7 +46,9 @@ ahora están centralizados y documentados en
 iteraciones de dilatación, tolerancia del ángulo, área mínima de recorte, `clipLimit` y
 `tileGridSize` de CLAHE, proporción de mezcla, y el ajuste final de contraste/brillo. Cada
 parámetro tiene su valor y su razón documentados en el propio archivo, listo para ablacionarse
-sin tocar el código del pipeline.
+sin tocar el código del pipeline. **Estado real de la ablación**: de los 10, solo `clipLimit`
+(validado a escala completa) y `tileGridSize` (solo en muestra) ya se compararon contra
+alternativas (hallazgo 3); los otros 8 quedan centralizados pero sin barrer todavía.
 
 ## Siguiente paso
 

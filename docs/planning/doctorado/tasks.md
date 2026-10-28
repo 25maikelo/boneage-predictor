@@ -46,7 +46,7 @@
 - [x] 4.1.4 Bug de rotación espuria de 90° en manos ya alineadas (`02_frame_and_zoom.py`)
 - [x] 4.1.5 Bug de `convertScaleAbs` reflejando tonos oscuros (`03_histogram_equalization.py`)
 - [x] 4.1.6 Parámetros de preprocesamiento centralizados en `config/preprocessing.py` (10
-      parámetros documentados; centralizarlos no es lo mismo que ablacionarlos, ver 4.1.11)
+      parámetros documentados; centralizarlos no es lo mismo que ablacionarlos, ver 4.1.10)
 - [x] 4.1.7 Dataset completo (12,811 imágenes) regenerado en disco con los fixes aplicados
 - [ ] 4.1.8 Rehacer la grilla de segmentación (Etapa 3, condicional, de `fase_segmentacion.md`):
       agregar `spatial`/`cropped` como eje adicional y evaluar por Dice/IoU por clase + MAE
@@ -68,18 +68,19 @@
       a la inversión puede recuperarla. Documentado como causa conocida sin solución barata
       (mismo criterio que el hallazgo 2/BoneXpert), no como pendiente. Detalle completo en
       `preprocesamiento_diagnostico/diagnostico.md`, hallazgo 7
-- [ ] 4.1.10 **Siguiente tarea concreta**: Etapa 5 de `fase_segmentacion.md` (síntesis y
-      adopción). Experimentos de fusión end-to-end (mismo split/seed que experimentos previos)
-      confirmando la mejora acumulada de los fixes de preprocesamiento en RSNA y MEX; actualizar
-      `config/segmentation.py` y la documentación del pipeline con la configuración ganadora
-- [ ] 4.1.11 **Ablación pendiente de los parámetros restantes**: de los 10 parámetros en
-      `config/preprocessing.py`, solo `CLAHE_CLIP_LIMIT` (1.0/2.0/4.0) y `CLAHE_TILE_GRID_SIZE`
+- [ ] 4.1.10 **Siguiente tarea concreta**: ablación pendiente de los parámetros restantes. De los
+      10 parámetros en `config/preprocessing.py`, solo `CLAHE_CLIP_LIMIT` (1.0/2.0/4.0) y
+      `CLAHE_TILE_GRID_SIZE`
       (4×4/8×8/16×16) se compararon contra alternativas (clipLimit validado también a escala
       completa; tileGridSize solo en la muestra de 800). Sin ablacionar todavía:
       `GAUSSIAN_BLUR_KERNEL`, `DILATION_KERNEL_SIZE`, `DILATION_ITERATIONS`,
       `MIN_CROP_AREA_RATIO`, `ANGLE_BOUNDARY_TOLERANCE`, `BLEND_CLAHE_WEIGHT`,
       `FINAL_CONTRAST_ALPHA`, `FINAL_CONTRAST_BETA`. Siguen en su valor original (no fueron
       bugs); barrerlos queda pendiente
+- [ ] 4.1.11 Etapa 5 de `fase_segmentacion.md` (síntesis y adopción). Experimentos de fusión
+      end-to-end (mismo split/seed que experimentos previos) confirmando la mejora acumulada de
+      los fixes de preprocesamiento en RSNA y MEX; actualizar `config/segmentation.py` y la
+      documentación del pipeline con la configuración ganadora
 
 ### 4.2 Fusión multimodal (sub-hilo D2 de `design.md`, no iniciado)
 

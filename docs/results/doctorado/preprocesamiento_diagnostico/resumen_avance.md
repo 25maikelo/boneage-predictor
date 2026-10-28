@@ -55,4 +55,4 @@ alternativas (hallazgo 3); los otros 8 quedan centralizados pero sin barrer toda
 Etapa 5 del plan (síntesis y adopción): experimentos de fusión end-to-end confirmando la mejora
 acumulada de estos fixes en RSNA y MEX. Ver
 [`fase_segmentacion.md`](../../../planning/doctorado/fase_segmentacion.md) y
-[`tasks.md`](../../../planning/doctorado/tasks.md) (tarea 4.1.10).
+[`tasks.md`](../../../planning/doctorado/tasks.md) (tarea 4.1.11).

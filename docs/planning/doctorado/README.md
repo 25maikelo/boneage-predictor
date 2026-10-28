@@ -47,8 +47,9 @@ objetivo y [design.md](design.md) para cómo se piensa lograr.
   arquitectura, así que por diseño del plan no se ejecuta sin esa justificación.
 - El sub-hilo de fusión multimodal de D (D2, el corazón de la hipótesis doctoral) **no ha
   empezado**.
-- **Siguiente tarea concreta**: ver `tasks.md`, tarea 4.1.10 (Etapa 5 de `fase_segmentacion.md`:
-  síntesis y adopción, experimentos de fusión end-to-end confirmando la mejora acumulada).
+- **Siguiente tarea concreta**: ver `tasks.md`, tarea 4.1.10 (ablación de los 8 parámetros de
+  preprocesamiento que faltan: blur, dilatación, área mínima de recorte, tolerancia de ángulo,
+  mezcla, ajuste final de contraste). Etapa 5 (síntesis y adopción, tarea 4.1.11) sigue después.
 
 ## Documentos fuente
 

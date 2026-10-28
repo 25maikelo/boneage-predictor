@@ -138,7 +138,7 @@ lugar se encontraron y corrigieron bugs reales en la rotación/recorte (hallazgo
 ajuste final (hallazgo 6), que no estaban contemplados en este plan original. El umbral de
 descarte (20%) se midió (hallazgo 1: 5.25% de activación) pero no se barrió contra alternativas.
 Quedan pendientes de ablacionar: blur, dilatación, mezcla, y si el ajuste final alpha/beta sigue
-siendo necesario (ver `tasks.md` 4.1.11).
+siendo necesario (ver `tasks.md` 4.1.10).
 
 ### Etapa 5: Síntesis y adopción
 Experimentos de fusión end-to-end (mismo split/seed que experimentos previos) confirmando la

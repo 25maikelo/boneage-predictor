@@ -1,0 +1,200 @@
+{
+  "GAUSSIAN_BLUR_KERNEL": {
+    "(3, 3)": {
+      "n": 800,
+      "tasa_descarte_pct": 2.12,
+      "fill_ratio_mean": 0.7384,
+      "fill_ratio_median": 0.7652
+    },
+    "(5, 5)": {
+      "n": 800,
+      "tasa_descarte_pct": 1.88,
+      "fill_ratio_mean": 0.7392,
+      "fill_ratio_median": 0.7652
+    },
+    "(7, 7)": {
+      "n": 800,
+      "tasa_descarte_pct": 1.75,
+      "fill_ratio_mean": 0.7406,
+      "fill_ratio_median": 0.765
+    },
+    "(9, 9)": {
+      "n": 800,
+      "tasa_descarte_pct": 1.62,
+      "fill_ratio_mean": 0.7406,
+      "fill_ratio_median": 0.7649
+    }
+  },
+  "DILATION_KERNEL_SIZE": {
+    "(5, 5)": {
+      "n": 800,
+      "tasa_descarte_pct": 1.88,
+      "fill_ratio_mean": 0.7313,
+      "fill_ratio_median": 0.7644
+    },
+    "(9, 9)": {
+      "n": 800,
+      "tasa_descarte_pct": 1.88,
+      "fill_ratio_mean": 0.7392,
+      "fill_ratio_median": 0.7652
+    },
+    "(13, 13)": {
+      "n": 800,
+      "tasa_descarte_pct": 1.88,
+      "fill_ratio_mean": 0.7447,
+      "fill_ratio_median": 0.766
+    },
+    "(15, 15)": {
+      "n": 800,
+      "tasa_descarte_pct": 1.88,
+      "fill_ratio_mean": 0.7451,
+      "fill_ratio_median": 0.7665
+    }
+  },
+  "DILATION_ITERATIONS": {
+    "2": {
+      "n": 800,
+      "tasa_descarte_pct": 1.88,
+      "fill_ratio_mean": 0.7313,
+      "fill_ratio_median": 0.7644
+    },
+    "3": {
+      "n": 800,
+      "tasa_descarte_pct": 1.88,
+      "fill_ratio_mean": 0.7397,
+      "fill_ratio_median": 0.7651
+    },
+    "4": {
+      "n": 800,
+      "tasa_descarte_pct": 1.88,
+      "fill_ratio_mean": 0.7392,
+      "fill_ratio_median": 0.7652
+    },
+    "6": {
+      "n": 800,
+      "tasa_descarte_pct": 1.88,
+      "fill_ratio_mean": 0.7447,
+      "fill_ratio_median": 0.766
+    }
+  },
+  "ANGLE_BOUNDARY_TOLERANCE": {
+    "0.5": {
+      "n_angulo_distinto_vs_actual": 0,
+      "pct": 0.0
+    },
+    "1.0": {
+      "n_angulo_distinto_vs_actual": 0,
+      "pct": 0.0
+    },
+    "2.0": {
+      "n_angulo_distinto_vs_actual": 0,
+      "pct": 0.0
+    },
+    "3.0": {
+      "n_angulo_distinto_vs_actual": 0,
+      "pct": 0.0
+    },
+    "5.0": {
+      "n_angulo_distinto_vs_actual": 0,
+      "pct": 0.0
+    }
+  },
+  "MIN_CROP_AREA_RATIO": {
+    "0.1": {
+      "n_descarte": 14,
+      "pct_descarte": 1.75
+    },
+    "0.15": {
+      "n_descarte": 14,
+      "pct_descarte": 1.75
+    },
+    "0.2": {
+      "n_descarte": 15,
+      "pct_descarte": 1.88
+    },
+    "0.25": {
+      "n_descarte": 15,
+      "pct_descarte": 1.88
+    },
+    "0.3": {
+      "n_descarte": 15,
+      "pct_descarte": 1.88
+    }
+  },
+  "BLEND_CLAHE_WEIGHT": {
+    "0.0": {
+      "contraste_std_mean": 37.233,
+      "entropia_mean": 4.721,
+      "pct_saturados_mean": 35.688
+    },
+    "0.2": {
+      "contraste_std_mean": 38.437,
+      "entropia_mean": 5.229,
+      "pct_saturados_mean": 28.455
+    },
+    "0.4": {
+      "contraste_std_mean": 39.893,
+      "entropia_mean": 5.656,
+      "pct_saturados_mean": 21.405
+    },
+    "0.6": {
+      "contraste_std_mean": 41.585,
+      "entropia_mean": 5.986,
+      "pct_saturados_mean": 15.396
+    },
+    "0.8": {
+      "contraste_std_mean": 43.513,
+      "entropia_mean": 6.215,
+      "pct_saturados_mean": 11.135
+    },
+    "1.0": {
+      "contraste_std_mean": 45.671,
+      "entropia_mean": 6.389,
+      "pct_saturados_mean": 8.762
+    }
+  },
+  "FINAL_CONTRAST_ALPHA": {
+    "0.8": {
+      "contraste_std_mean": 35.311,
+      "entropia_mean": 5.384,
+      "pct_saturados_mean": 23.869
+    },
+    "0.9": {
+      "contraste_std_mean": 39.893,
+      "entropia_mean": 5.656,
+      "pct_saturados_mean": 21.405
+    },
+    "1.0": {
+      "contraste_std_mean": 44.491,
+      "entropia_mean": 5.982,
+      "pct_saturados_mean": 16.228
+    },
+    "1.1": {
+      "contraste_std_mean": 48.78,
+      "entropia_mean": 6.047,
+      "pct_saturados_mean": 14.182
+    }
+  },
+  "FINAL_CONTRAST_BETA": {
+    "-20": {
+      "contraste_std_mean": 37.978,
+      "entropia_mean": 4.672,
+      "pct_saturados_mean": 40.58
+    },
+    "-10": {
+      "contraste_std_mean": 39.893,
+      "entropia_mean": 5.656,
+      "pct_saturados_mean": 21.405
+    },
+    "0": {
+      "contraste_std_mean": 40.466,
+      "entropia_mean": 6.049,
+      "pct_saturados_mean": 4.918
+    },
+    "10": {
+      "contraste_std_mean": 40.466,
+      "entropia_mean": 6.049,
+      "pct_saturados_mean": 0.0
+    }
+  }
+}

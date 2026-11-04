@@ -68,15 +68,17 @@
       a la inversión puede recuperarla. Documentado como causa conocida sin solución barata
       (mismo criterio que el hallazgo 2/BoneXpert), no como pendiente. Detalle completo en
       `preprocesamiento_diagnostico/diagnostico.md`, hallazgo 7
-- [ ] 4.1.10 **Siguiente tarea concreta**: ablación pendiente de los parámetros restantes. De los
-      10 parámetros en `config/preprocessing.py`, solo `CLAHE_CLIP_LIMIT` (1.0/2.0/4.0) y
-      `CLAHE_TILE_GRID_SIZE`
-      (4×4/8×8/16×16) se compararon contra alternativas (clipLimit validado también a escala
-      completa; tileGridSize solo en la muestra de 800). Sin ablacionar todavía:
-      `GAUSSIAN_BLUR_KERNEL`, `DILATION_KERNEL_SIZE`, `DILATION_ITERATIONS`,
-      `MIN_CROP_AREA_RATIO`, `ANGLE_BOUNDARY_TOLERANCE`, `BLEND_CLAHE_WEIGHT`,
-      `FINAL_CONTRAST_ALPHA`, `FINAL_CONTRAST_BETA`. Siguen en su valor original (no fueron
-      bugs); barrerlos queda pendiente
+- [x] 4.1.10 Ablacionados los 8 parámetros restantes de `config/preprocessing.py`, barrido
+      uno-a-la-vez sobre la muestra de 800 (hallazgo 8 de `preprocesamiento_diagnostico/
+      diagnostico.md`). Resultado: `GAUSSIAN_BLUR_KERNEL` tiene una mejora modesta disponible
+      (kernel más grande → menos descarte); `DILATION_KERNEL_SIZE`/`DILATION_ITERATIONS`
+      insensibles en el rango probado; `MIN_CROP_AREA_RATIO` confirmado seguro;
+      `ANGLE_BOUNDARY_TOLERANCE` no bien evaluado por esta muestra puntual (0 casos de frontera
+      capturados); `BLEND_CLAHE_WEIGHT`/`FINAL_CONTRAST_ALPHA`/`FINAL_CONTRAST_BETA` mejoran en
+      las 3 métricas cuantitativas con valores más extremos, pero **requieren validación visual
+      antes de adoptar** porque su diseño original era por criterio cualitativo (evitar
+      sobre-realce/sobreexposición), no capturado por estas métricas. Sin cambios aplicados a
+      `config/preprocessing.py`
 - [ ] 4.1.11 Etapa 5 de `fase_segmentacion.md` (síntesis y adopción). Experimentos de fusión
       end-to-end (mismo split/seed que experimentos previos) confirmando la mejora acumulada de
       los fixes de preprocesamiento en RSNA y MEX; actualizar `config/segmentation.py` y la

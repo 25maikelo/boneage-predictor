@@ -1,11 +1,11 @@
 # Fase: Preprocesamiento y Segmentación
 
-> **Estado:** en curso, iniciada 2026-10-11. Etapas 1 y 2 completas. Etapa 4 mayormente completa:
-> los 4 bugs reales encontrados están corregidos y verificados, pero de los 6 parámetros
-> planteados para ablacionar en la tabla de abajo solo el de CLAHE (`clipLimit`/`tileGridSize`)
-> se barrió de verdad; blur, dilatación, proporción de mezcla y el ajuste final de contraste
-> quedan centralizados en `config/preprocessing.py` pero sin ablacionar todavía. Etapa 3 (grilla
-> de arquitecturas) en pausa, sin justificación clara tras el diagnóstico de la Etapa 2.
+> **Estado:** en curso, iniciada 2026-10-11. Etapas 1, 2 y 4 completas (los 4 bugs reales
+> encontrados están corregidos y verificados, y los 10 parámetros de
+> `config/preprocessing.py` están centralizados y ablacionados; 3 de ellos, de mezcla y ajuste
+> final de contraste, tienen valores más extremos pendientes de validar visualmente antes de
+> adoptarse). Etapa 3 (grilla de arquitecturas) en pausa, sin justificación clara tras el
+> diagnóstico de la Etapa 2. Etapa 5 (síntesis y adopción) es la siguiente tarea concreta.
 >
 > **Corrección de rumbo (2026-10-11):** el orden original saltaba directo a rehacer la grilla de
 > arquitecturas sin antes diagnosticar qué falla realmente en el modelo que está en producción
@@ -284,3 +284,14 @@ documentación del pipeline con la configuración ganadora y su justificación f
   clara. El bug de franja de borde queda documentado como causa conocida sin solución barata
   (mismo criterio que BoneXpert/hallazgo 2), no como pendiente de resolver. Sin fix aplicado a
   producción.
+- **Tarea 4.1.10 completa, hallazgo 8**: ablación de los 8 parámetros de preprocesamiento que
+  quedaban sin barrer. `GAUSSIAN_BLUR_KERNEL` tiene una mejora modesta disponible (kernel más
+  grande reduce la tasa de descarte, fill ratio invariante); `DILATION_KERNEL_SIZE`/
+  `DILATION_ITERATIONS` insensibles en el rango probado; `MIN_CROP_AREA_RATIO=0.2` confirmado en
+  zona segura de la distribución; `ANGLE_BOUNDARY_TOLERANCE` no evaluado útilmente por esta
+  muestra puntual (0 casos de frontera capturados en 800 imágenes, a diferencia del hallazgo 5);
+  `BLEND_CLAHE_WEIGHT`/`FINAL_CONTRAST_ALPHA`/`FINAL_CONTRAST_BETA` mejoran simultáneamente en
+  contraste/entropía/saturación con valores más extremos que los actuales, pero su diseño
+  original respondía a un criterio visual (evitar sobre-realce/sobreexposición) que estas
+  métricas no capturan, así que no se recomienda adoptarlos sin revisión visual. Sin cambios
+  aplicados a `config/preprocessing.py`.

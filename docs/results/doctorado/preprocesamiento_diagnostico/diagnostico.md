@@ -500,6 +500,73 @@ producción**; siguiendo el mismo precedente que BoneXpert y que el hallazgo 2 (
 registrar en vez de forzar), el bug de franja de borde queda documentado como causa conocida sin
 solución barata, no como trabajo pendiente a resolver a cualquier costo.
 
+## Hallazgo 8: ablación de los 8 parámetros de preprocesamiento restantes
+
+Tarea 4.1.10 del checklist del doctorado. De los 10 parámetros centralizados en
+`config/preprocessing.py`, solo `CLAHE_CLIP_LIMIT`/`CLAHE_TILE_GRID_SIZE` se habían
+ablacionado (hallazgo 3). Este hallazgo barre uno-a-la-vez los 8 restantes, sobre la misma
+muestra de 800 imágenes raw (`random_state=42`) usada en la auditoría original, replicando la
+lógica **actual** de producción (con los fixes de canvas expandido y tolerancia de ángulo ya
+aplicados). Script:
+[`scripts/ablacion_parametros_restantes.py`](scripts/ablacion_parametros_restantes.py).
+Resultados crudos en `results_json/ablacion_parametros_restantes.json`.
+
+### Parámetros de `02_frame_and_zoom.py`
+
+![Ablación de parámetros geométricos](figures/ablacion_parametros_02.png)
+
+- **`GAUSSIAN_BLUR_KERNEL`** (actual `(5,5)`): la tasa de descarte baja de forma monótona con
+  kernels más grandes (2.12% en `(3,3)` → 1.62% en `(9,9)`), con fill ratio prácticamente
+  invariante (0.738–0.741). Mejora modesta y de bajo riesgo si se adopta un kernel mayor.
+- **`DILATION_KERNEL_SIZE`** (actual `(9,9)`) y **`DILATION_ITERATIONS`** (actual `4`): la tasa
+  de descarte es **constante** (1.88%) en todo el rango probado (`(5,5)`–`(15,15)`, 2–6
+  iteraciones); el fill ratio mejora muy levemente con valores mayores (0.731→0.745). Parámetros
+  poco sensibles en este rango: no hay evidencia de que valerle la pena cambiarlos.
+- **`ANGLE_BOUNDARY_TOLERANCE`** (actual `1.0°`): **0% de las 800 imágenes cambia su ángulo
+  final** en todo el rango probado (0.5°–5.0°). Esto contrasta con el hallazgo 5, donde una
+  muestra de 600–800 imágenes tenía 2.5–3.5% de casos en el rango de frontera [89°, 91°]; esta
+  muestra específica de 800 (misma semilla, pero construida para esta tarea, no la del hallazgo
+  5) simplemente no capturó casos de frontera. No es evidencia de que el parámetro no importe,
+  es una limitación de esta muestra puntual; el hallazgo 5 (validado sobre 800 imágenes con el
+  método que sí mide el rango de frontera directamente) sigue siendo la fuente de verdad sobre
+  la sensibilidad real de este parámetro.
+- **`MIN_CROP_AREA_RATIO`** (actual `0.2`): muy insensible en el rango 0.1–0.3 (1.75%–1.88% de
+  descarte). Confirma que el umbral actual cae en una zona estable de la distribución de
+  fracciones de área (el hueco entre el grupo de recortes casi vacíos y el grupo de recortes
+  normales ya documentado en `validacion_canvas_expandido.png`), no en un corte arbitrario
+  sobre una región densa.
+
+### Parámetros de `03_histogram_equalization.py`
+
+![Ablación de parámetros de ecualización](figures/ablacion_parametros_03.png)
+
+- **`BLEND_CLAHE_WEIGHT`** (actual `0.4`), **`FINAL_CONTRAST_ALPHA`** (actual `0.9`) y
+  **`FINAL_CONTRAST_BETA`** (actual `-10`): los tres muestran el mismo patrón, valores más
+  extremos que los actuales mejoran **simultáneamente** las tres métricas (más contraste, más
+  entropía, menos saturación): `blend=1.0` (45.7 std, 6.39 entropía, 8.8% saturados) vs.
+  `blend=0.4` actual (39.9 / 5.66 / 21.4%); `alpha=1.1` (48.8 / 6.05 / 14.2%) vs. `alpha=0.9`
+  actual; `beta=0` o `beta=10` (40.5 / 6.05 / 0–4.9%) vs. `beta=-10` actual.
+- **Advertencia importante, no se recomienda adoptar estos valores sin más validación**: el
+  diseño original de `BLEND_CLAHE_WEIGHT=0.4` fue explícitamente para evitar un "aspecto
+  sobre-realzado" al aplicar CLAHE puro, y el ajuste final de contraste/brillo buscaba reducir
+  sobreexposición; ambos son criterios **visuales/cualitativos** que contraste/entropía/
+  saturación numérica no capturan directamente. Es el mismo patrón que ya se vio con
+  `clipLimit`: una métrica cuantitativa simple puede favorecer configuraciones más agresivas
+  que en inspección visual real resulten sobre-realzadas. Antes de adoptar cualquiera de estos
+  tres valores, hace falta una revisión visual sobre casos reales (no solo las métricas
+  agregadas), que no se hizo en esta tarea.
+
+### Conclusión del hallazgo 8
+
+De los 8 parámetros ablacionados: 1 (`GAUSSIAN_BLUR_KERNEL`) tiene una mejora modesta y de bajo
+riesgo disponible; 2 (`DILATION_KERNEL_SIZE`, `DILATION_ITERATIONS`) son insensibles en el rango
+probado, no justifican cambiar; 1 (`MIN_CROP_AREA_RATIO`) confirma que el valor actual es seguro;
+1 (`ANGLE_BOUNDARY_TOLERANCE`) no fue bien evaluado por esta muestra puntual, el hallazgo 5 sigue
+siendo la referencia; 3 (`BLEND_CLAHE_WEIGHT`, `FINAL_CONTRAST_ALPHA`, `FINAL_CONTRAST_BETA`)
+muestran que valores más extremos mejoran las métricas cuantitativas, pero requieren validación
+visual antes de adoptarse porque el criterio de diseño original era cualitativo. **No se
+modificó ningún valor en `config/preprocessing.py`** como parte de esta tarea.
+
 ## Próximos pasos
 
 - ~~Adoptar `clipLimit=4.0`~~ **hecho**: aplicado en `03_histogram_equalization.py`.
@@ -521,3 +588,8 @@ solución barata, no como trabajo pendiente a resolver a cualquier costo.
 - Parámetros centralizados en [`config/preprocessing.py`](../../../../config/preprocessing.py)
   para poder ablacionarlos sin editar el código del pipeline (motivado por la pregunta de la
   defensa de maestría sobre los parámetros de CLAHE/Otsu).
+- ~~Ablacionar los 8 parámetros restantes~~ **hecho** (hallazgo 8): 1 mejora modesta disponible
+  (`GAUSSIAN_BLUR_KERNEL`), 2 insensibles en el rango probado, 1 confirmado seguro
+  (`MIN_CROP_AREA_RATIO`), 1 sin evaluar bien por la muestra, 3 requieren validación visual antes
+  de adoptar valores más extremos (`BLEND_CLAHE_WEIGHT`, `FINAL_CONTRAST_ALPHA`,
+  `FINAL_CONTRAST_BETA`). Sin cambios aplicados a `config/preprocessing.py` todavía.

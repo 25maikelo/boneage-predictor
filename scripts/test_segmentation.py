@@ -24,7 +24,7 @@ tf.get_logger().setLevel("ERROR")
 os.environ["TF_CPP_MIN_LOG_LEVEL"] = "3"
 
 from tensorflow.keras.models import load_model
-from config.paths import VALIDATION_CSV, VALIDATION_IMAGES_DIR, SEGMENTATION_MODEL_PATH
+from config.paths import VALIDATION_CSV, VALIDATION_IMAGES_DIR
 
 SEGMENTS_ORDER = ["pinky", "middle", "thumb", "wrist"]
 COLORS = {

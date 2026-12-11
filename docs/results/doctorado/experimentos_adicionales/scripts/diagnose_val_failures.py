@@ -14,7 +14,6 @@ import importlib.util
 spec = importlib.util.spec_from_file_location("val_mod", "/lustre/home/mlozano/boneage-predictor/src/07_validation.py")
 val_mod = importlib.util.module_from_spec(spec)
 # avoid running main() on import
-import types
 sys.modules["val_mod"] = val_mod
 spec.loader.exec_module(val_mod)
 

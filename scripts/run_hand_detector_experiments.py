@@ -254,7 +254,7 @@ def main():
         print(f"\nExperimentos fallidos: {failed}")
         sys.exit(1)
     else:
-        print(f"\nTodos los experimentos completados correctamente.")
+        print("\nTodos los experimentos completados correctamente.")
 
 
 if __name__ == "__main__":

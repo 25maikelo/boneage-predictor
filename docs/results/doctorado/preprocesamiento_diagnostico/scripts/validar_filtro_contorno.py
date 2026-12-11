@@ -98,8 +98,6 @@ def rotar_y_recortar(img, kernel_size=(9, 9), dilation_iters=4, filtrar_contorno
     new_h = int(h * cos + w * sin)
     M[0, 2] += (new_w / 2) - cx
     M[1, 2] += (new_h / 2) - cy
-    rotated = cv2.warpAffine(img, M, (new_w, new_h), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
-
     ones = np.ones((len(box), 1))
     box_h = np.hstack([box, ones])
     box_r = np.dot(M, box_h.T).T.astype(int)

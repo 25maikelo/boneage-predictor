@@ -23,13 +23,12 @@ import tensorflow as tf
 tf.get_logger().setLevel("ERROR")
 
 import matplotlib.pyplot as plt
-from concurrent.futures import ProcessPoolExecutor
 from tensorflow.keras.models import load_model
 import json
 import shutil
 from sklearn.model_selection import train_test_split, KFold
 
-from config.paths import SEGMENTED_IMAGES_DIR, EQUALIZED_IMAGES_DIR, EXPERIMENTS_DIR, TRAINING_CSV
+from config.paths import SEGMENTED_IMAGES_DIR, EQUALIZED_IMAGES_DIR, TRAINING_CSV
 from config.experiment import load_experiment_config, get_experiment_output_dir
 from src.utils.losses import LOSS_MAP, dynamic_attention_loss
 from src.utils.timing import report_timing, setup_logging, timer
@@ -419,7 +418,7 @@ def fusion_data_generator(df, cfg, augment=False):
     datagen = ImageDataGenerator(rescale=cfg.AUG_RESCALE) if augment else None
 
     while True:
-        df_sh = df.sample(frac=1).reset_index(drop=True)
+        df_sh = df.sample(frac=1).reset_index(drop=True)  # check: ignore[random-state] barajado distinto en cada época; fijarlo repetiría el mismo orden
         for i in range(0, len(df_sh), cfg.BATCH_SIZE):
             batch = df_sh.iloc[i: i + cfg.BATCH_SIZE]
             inputs = []

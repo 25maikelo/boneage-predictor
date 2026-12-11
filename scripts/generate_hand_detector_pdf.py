@@ -183,7 +183,7 @@ def _draw_unet(ax, enc_color, dec_color, enc_label, dec_label,
     _arrow(ax, EX, ys[0] + 0.120 - H * 0.425, EX, ys[0] + H / 2)
 
     # Encoder blocks
-    for i, (res, ch_e, ch_d) in enumerate(levels):
+    for i, (res, ch_e, _ch_d) in enumerate(levels):
         label2 = f"{res}×{ch_e}"
         if i == 0 and pretrained:
             _block(ax, EX, ys[i], W, H, enc_label, label2, C["mnv2"])
@@ -194,11 +194,11 @@ def _draw_unet(ax, enc_color, dec_color, enc_label, dec_label,
 
     # Bottleneck
     _arrow(ax, EX, ys[-1] - H / 2, BX - W / 2 + 0.01, by + H * 0.3)
-    _block(ax, BX, by, W * 1.05, H, "Bottleneck", f"14×14×1024", C["bottleneck"])
+    _block(ax, BX, by, W * 1.05, H, "Bottleneck", "14×14×1024", C["bottleneck"])
     _arrow(ax, BX + W / 2 - 0.01, by + H * 0.3, DX, ys[-1] - H / 2)
 
     # Decoder blocks
-    for i, (res, ch_e, ch_d) in enumerate(reversed(levels)):
+    for i, (res, _ch_e, ch_d) in enumerate(reversed(levels)):
         dy = ys[n - 1 - i]
         _block(ax, DX, dy, W, H, dec_label, f"{res}×{ch_d}", dec_color)
         if i < n - 1:
@@ -541,7 +541,7 @@ def page_architecture_descriptions(pdf):
     PAD_Y    = 0.20   # padding interno vertical
     X0, X1  = 0.5, 99.5  # márgenes horizontales (espacio de datos 0–100)
 
-    for arch, info in ARCH_PSEUDOCODE.items():
+    for _arch, info in ARCH_PSEUDOCODE.items():
         pasos = info["pasos"]
         color = info["color"]
 
@@ -650,7 +650,7 @@ def page_cover(pdf, runs):
     rank_headers = ["Pos.", "Experimento", "Arquitectura", "Weights", "Aug",
                     "Loss ↓", "Accuracy ↑", "IoU ↑", "Dice ↑"]
     rank_rows = []
-    for pos, (idx, r) in enumerate(scored, 1):
+    for pos, (_idx, r) in enumerate(scored, 1):
         c = r["cfg"]
         m = r["metrics"]
         arch    = c.get("ARCHITECTURE", "?")
@@ -682,7 +682,6 @@ def page_cover(pdf, runs):
         rank_table[i, 0].set_text_props(fontweight="bold")
 
     # ── Descripción de métricas en subaxes separados ─────────────────────────
-    import textwrap
     metric_descs = [
         ("Loss ↓",     "#c0392b",
          "Error promedio del modelo. Menor es mejor.\n"

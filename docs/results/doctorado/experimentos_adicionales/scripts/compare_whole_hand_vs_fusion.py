@@ -4,7 +4,6 @@ sys.path.insert(0, "/lustre/home/mlozano/boneage-predictor")
 import numpy as np
 import pandas as pd
 import cv2
-import tensorflow as tf
 from sklearn.model_selection import train_test_split
 from tensorflow.keras.models import load_model
 

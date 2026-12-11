@@ -117,7 +117,7 @@ def main():
     tmp_file = os.path.join(tmp_dir, "radimagenet_download")
 
     try:
-        print(f"\nDescargando desde Google Drive...")
+        print("\nDescargando desde Google Drive...")
         print(f"  https://drive.google.com/file/d/{FILE_ID}/view")
         gdown.download(FILE_URL, tmp_file, quiet=False, fuzzy=True)
 
@@ -149,7 +149,7 @@ def main():
                 shutil.move(tmp_file, raw_dest)
                 size_mb = os.path.getsize(raw_dest) / (1024 ** 2)
                 print(f"\nArchivo .h5 descargado ({size_mb:.1f} MB) pero su nombre no permite")
-                print(f"identificar la arquitectura automáticamente.")
+                print("identificar la arquitectura automáticamente.")
                 print(f"Guardado como: {raw_dest}")
                 print("Renómbralo manualmente a:")
                 print("  radimagenet_resnet50.h5   o   radimagenet_densenet121.h5")

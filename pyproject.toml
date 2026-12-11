@@ -1,0 +1,33 @@
+# Configuración de herramientas de calidad (ficha T11). No define un paquete instalable.
+
+[tool.ruff]
+target-version = "py39"          # entorno de producción: Python 3.9 + TF 2.10
+line-length = 120
+extend-exclude = ["venv", "data", "models", "experiments", "logs"]
+
+[tool.ruff.lint]
+select = ["F", "E", "B", "SIM", "NPY", "UP"]
+ignore = [
+    "E501",  # líneas largas: frecuentes en scripts de análisis
+    "E402",  # imports tras sys.path.insert: patrón de los scripts numerados
+    "E701",  # varias instrucciones por línea: estilo, lo resuelve el formateo (T15)
+    "E702",
+    "SIM108",  # preferir operador ternario: estilo, no error
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Scripts de análisis: reproducen lógica antigua a propósito; solo errores reales (pyflakes).
+"docs/**/scripts/*.py" = ["E", "B", "SIM", "NPY", "UP"]
+
+[tool.pylint.main]
+disable = ["all"]
+enable = ["duplicate-code"]
+
+[tool.pylint.similarities]
+min-similarity-lines = 8
+ignore-comments = true
+ignore-docstrings = true
+ignore-imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

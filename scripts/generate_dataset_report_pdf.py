@@ -2,7 +2,6 @@
 Genera docs/dataset_report.pdf con la información completa del dataset.
 """
 
-import numpy as np
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -250,7 +249,6 @@ def page_distributions(pdf):
         nrows = (n + ncols - 1) // ncols
 
         # Construir matriz de datos: 2 col reales por grupo
-        real_cols = ncols * 2
         col_labels = []
         for _ in range(ncols):
             col_labels += ["Edad (m)", "n"]
@@ -302,9 +300,7 @@ def page_distributions(pdf):
                 cell.set_edgecolor("#DDDDDD")
 
                 # Resaltar edades en highlight_set
-                if c % 2 == 0 and idx < n and ages[idx] in set_bal_local:
-                    cell.set_text_props(fontweight="bold", color=color)
-                elif c % 2 == 1 and idx < n and ages[idx] in set_bal_local:
+                if idx < n and ages[idx] in set_bal_local:
                     cell.set_text_props(fontweight="bold", color=color)
 
     # ── Página 3: Training raw (160 edades) ─────────────────────────

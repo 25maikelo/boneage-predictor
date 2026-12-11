@@ -1,0 +1,5 @@
+# Herramientas de calidad de código (no se usan en el pipeline).
+# Instalar en el venv de desarrollo:  venv/bin/pip install -r requirements-dev.txt
+ruff==0.17.7
+pylint==4.2.0
+pytest==9.2.0

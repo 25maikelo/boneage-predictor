@@ -439,7 +439,7 @@ def _generate_validation_plots(folder, L, suffix, is_mex=False):
         # Remapear claves Masculino/Femenino al idioma actual
         remap = {"Masculino": L["male"], "Femenino": L["female"],
                  "Male": L["male"], "Female": L["female"]}
-        labels = [remap.get(k, k) for k in gender.keys()]
+        labels = [remap.get(k, k) for k in gender]
         values = list(gender.values())
         import matplotlib.cm as cm
         fig, ax = plt.subplots(figsize=(5, 5))
@@ -542,7 +542,7 @@ def generate_performance_plots(exp_dir, L, suffix):
     fig.patch.set_visible(False); ax.axis("off")
     tbl = ax.table(cellText=rows, colLabels=cols, cellLoc="center", loc="center")
     tbl.scale(1, 2)
-    for (i, j), cell in tbl.get_celld().items():
+    for (i, _j), cell in tbl.get_celld().items():
         if i == 0:
             cell.set_facecolor("#40466e")
             cell.set_text_props(color="white", weight="bold")

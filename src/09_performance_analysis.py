@@ -146,7 +146,7 @@ def generate_comparative_table(fusion_model, segment_models, cfg, evaluation_pat
     fig.patch.set_visible(False); ax.axis("off")
     tbl = ax.table(cellText=df_res.values, colLabels=cols, cellLoc="center", loc="center")
     tbl.scale(1, 2)
-    for (i, j), cell in tbl.get_celld().items():
+    for (i, _j), cell in tbl.get_celld().items():
         if i == 0:
             cell.set_facecolor("#40466e")
             cell.set_text_props(color="white", weight="bold")

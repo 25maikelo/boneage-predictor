@@ -7,7 +7,7 @@ import pandas as pd
 import tensorflow as tf
 
 from config.paths import MEX_CSV, MEX_IMAGES_DIR
-from config.experiment import load_experiment_config, get_experiment_output_dir
+from config.experiment import load_experiment_config
 
 import importlib.util
 spec = importlib.util.spec_from_file_location("mex_mod", "/lustre/home/mlozano/boneage-predictor/src/08_mex_validation.py")

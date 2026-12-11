@@ -422,9 +422,7 @@ def build_unet_resnet50(input_size=(*IMAGE_SIZE, INPUT_CHANNELS), num_classes=NU
     """
     h, w, channels = input_size
 
-    if ENCODER_WEIGHTS == "radimagenet":
-        keras_weights = None
-    elif ENCODER_WEIGHTS in (None, "None"):
+    if ENCODER_WEIGHTS == "radimagenet" or ENCODER_WEIGHTS in (None, "None"):
         keras_weights = None
     else:
         keras_weights = ENCODER_WEIGHTS  # "imagenet"
@@ -502,9 +500,7 @@ def build_unet_densenet121(input_size=(*IMAGE_SIZE, INPUT_CHANNELS), num_classes
     """
     h, w, channels = input_size
 
-    if ENCODER_WEIGHTS == "radimagenet":
-        keras_weights = None
-    elif ENCODER_WEIGHTS in (None, "None"):
+    if ENCODER_WEIGHTS == "radimagenet" or ENCODER_WEIGHTS in (None, "None"):
         keras_weights = None
     else:
         keras_weights = ENCODER_WEIGHTS  # "imagenet"
@@ -824,7 +820,7 @@ def main():
             # bordes entre clases; se reconstruye a clases discretas tras transformar.
             mask = to_categorical(mask.argmax(axis=-1), num_classes=mask.shape[-1])
             if AUG_BRIGHTNESS_RANGE is not None:
-                factor = np.random.uniform(
+                factor = np.random.uniform(  # noqa: NPY002  # cambiar el generador alteraría la aleatoriedad de corridas previas
                     AUG_BRIGHTNESS_RANGE[0], AUG_BRIGHTNESS_RANGE[1],
                     size=(img.shape[0], 1, 1, 1)
                 )
@@ -869,7 +865,7 @@ def main():
         tbl = ax.table(cellText=perf_df.values, colLabels=perf_df.columns,
                        cellLoc="center", loc="center")
         tbl.scale(1, 2)
-        for (i, j), cell in tbl.get_celld().items():
+        for (i, _j), cell in tbl.get_celld().items():
             cell.set_facecolor("#40466e" if i == 0 else ("#f1f1f2" if i % 2 == 0 else "#e0e0e0"))
             if i == 0:
                 cell.set_text_props(color="white", weight="bold")

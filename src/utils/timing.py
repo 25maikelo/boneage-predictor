@@ -21,7 +21,7 @@ class _Tee:
         self._stream = io.TextIOWrapper(
             stream.buffer, encoding="utf-8", errors="replace", line_buffering=True
         ) if hasattr(stream, "buffer") else stream
-        self._file = open(filepath, "a", encoding="utf-8", buffering=1)
+        self._file = open(filepath, "a", encoding="utf-8", buffering=1)  # noqa: SIM115  # abierto mientras dure el logger
 
     def write(self, data):
         self._stream.write(data)

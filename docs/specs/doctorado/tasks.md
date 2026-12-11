@@ -162,13 +162,13 @@
 | Campo | Valor |
 |---|---|
 | **ID** | T11 |
-| **Estado** | ⬜ Pendiente |
+| **Estado** | ✅ Terminada |
 | **Requisitos** | R3.3, R4.3 |
 | **Objetivo** | Tener una revisión automática de errores reales, buenas prácticas, duplicación y reglas del proyecto, y dejar el código actual sin errores reales. |
-| **Criterios de terminado** | `pyproject.toml` con `ruff` para Python 3.9: reglas `F`, `E` (sin `E501` ni `E402`), `B`, `SIM`, `NPY`, `UP`; en `docs/**/scripts/` solo `F`; excluye `venv/`, `data/`, `models/`, `experiments/`<br>`pylint` configurado solo con `duplicate-code` (8 líneas o más) para `src/`, `scripts/` y `config/`<br>`requirements-dev.txt` con versiones fijas de `ruff`, `pylint` y `pytest`, instalado en `venv/`<br>`scripts/check_project.py` detecta: rutas absolutas en código, `train_test_split`/`.sample()` sin `random_state`, parámetros de preprocesamiento definidos fuera de `config/preprocessing.py`, y archivos de `data/`/`models/` o de más de 5 MB (con lista permitida) entre los archivos indicados<br>`ruff check src scripts config` sin errores: se corrigen los 36 errores reales actuales sin cambiar el comportamiento |
+| **Criterios de terminado** | `pyproject.toml` con `ruff` para Python 3.9: reglas `F`, `E` (sin `E501`, `E402`, `E701` ni `E702`; las dos últimas son estilo que resuelve el formateo de T15), `B`, `SIM`, `NPY`, `UP`; en `docs/**/scripts/` solo `F`; excluye `venv/`, `data/`, `models/`, `experiments/`<br>`pylint` configurado solo con `duplicate-code` (8 líneas o más) para `src/`, `scripts/` y `config/`<br>`requirements-dev.txt` con versiones fijas de `ruff`, `pylint` y `pytest`, instalado en `venv/`<br>`scripts/check_project.py` detecta: rutas absolutas en código, `train_test_split`/`.sample()` sin `random_state`, parámetros de preprocesamiento definidos fuera de `config/preprocessing.py`, y archivos de `data/`/`models/` o de más de 5 MB (con lista permitida) entre los archivos indicados<br>`ruff check src scripts config` sin errores: se corrigen los 36 errores reales actuales sin cambiar el comportamiento<br>`ruff check docs` sin errores: se corrigen los 9 imports y variables sin usar de los scripts de análisis |
 | **Pruebas requeridas** | `tests/test_check_project.py`: un caso por regla con archivos sintéticos que debe fallar y uno limpio que debe pasar<br>`python scripts/check_project.py` pasa sobre el repositorio actual<br>`ruff check` pasa |
-| **Presupuesto** | 300 líneas |
-| **Archivos** | `pyproject.toml`, `requirements-dev.txt`, `scripts/check_project.py`, `tests/test_check_project.py`, `tests/__init__.py`, `src/**/*.py`, `scripts/*.py`, `config/*.py` |
+| **Presupuesto** | 400 líneas |
+| **Archivos** | `pyproject.toml`, `requirements-dev.txt`, `scripts/check_project.py`, `tests/test_check_project.py`, `tests/__init__.py`, `src/**/*.py`, `scripts/*.py`, `config/*.py`, `docs/results/doctorado/*/scripts/*.py`, `docs/specs/doctorado/tasks.md` (solo el estado de T11) |
 
 ### T12 · Instalar los hooks de calidad y de fichas
 

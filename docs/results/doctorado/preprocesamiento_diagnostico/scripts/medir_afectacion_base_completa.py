@@ -131,7 +131,6 @@ def procesar(fn):
             h, w = img.shape
             br2, W2, H2 = caja_rotada(img, box, a_fix, True)
             M = cv2.getRotationMatrix2D((w / 2, h / 2), a_fix, 1.0)
-            cos, sin = abs(M[0, 0]), abs(M[0, 1])
             M[0, 2] += W2 / 2 - w / 2
             M[1, 2] += H2 / 2 - h / 2
             rot = cv2.warpAffine(img, M, (W2, H2), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)

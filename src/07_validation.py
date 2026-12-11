@@ -32,7 +32,7 @@ from matplotlib import cm
 from tensorflow.keras.models import load_model
 
 
-from config.paths import VALIDATION_CSV, VALIDATION_IMAGES_DIR, EXPERIMENTS_DIR
+from config.paths import VALIDATION_CSV, VALIDATION_IMAGES_DIR
 from config.experiment import load_experiment_config, get_experiment_output_dir
 from src.utils.losses import LOSS_MAP, dynamic_attention_loss
 from src.utils.timing import report_timing, setup_logging, timer
@@ -94,7 +94,7 @@ def frame_and_zoom(img, kernel_size=(9, 9), dilation_iters=4):
 
 def clahe_equalize(img):
     """Ecualización CLAHE — lógica de src/preprocessing/03_histogram_equalization.py."""
-    clahe = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8))
+    clahe = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8))  # check: ignore[param-preproc] ERROR CONOCIDO: copia del preprocesamiento anterior a C02-C06; debe usar el de producción antes de validar un modelo reentrenado
     eq = clahe.apply(img)
     blended = cv2.addWeighted(img, 0.6, eq, 0.4, 0)
     return cv2.convertScaleAbs(blended, alpha=0.9, beta=-10)
@@ -331,7 +331,6 @@ def main():
         for i, (_, row) in enumerate(df.iterrows()):
             sid = str(row["id"])
             real_age = float(row["boneage"])
-            t0 = time.time()
             img_path = os.path.join(VALIDATION_IMAGES_DIR, f"{sid}.png")
             gray = cv2.imread(img_path, cv2.IMREAD_GRAYSCALE)
             if gray is None:

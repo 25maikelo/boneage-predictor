@@ -29,7 +29,7 @@ tf.get_logger().setLevel("ERROR")
 from matplotlib import cm
 from tensorflow.keras.models import load_model
 
-from config.paths import MEX_CSV, MEX_IMAGES_DIR, EXPERIMENTS_DIR
+from config.paths import MEX_CSV, MEX_IMAGES_DIR
 from config.experiment import load_experiment_config, get_experiment_output_dir
 from src.utils.losses import LOSS_MAP, dynamic_attention_loss
 from src.utils.timing import report_timing, setup_logging, timer
@@ -90,7 +90,7 @@ def frame_and_zoom(img, kernel_size=(9, 9), dilation_iters=4):
 
 
 def clahe_equalize(img):
-    clahe = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8))
+    clahe = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8))  # check: ignore[param-preproc] ERROR CONOCIDO: copia del preprocesamiento anterior a C02-C06; debe usar el de producción antes de validar un modelo reentrenado
     eq = clahe.apply(img)
     return cv2.convertScaleAbs(cv2.addWeighted(img, 0.6, eq, 0.4, 0), alpha=0.9, beta=-10)
 

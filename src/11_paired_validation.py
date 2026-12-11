@@ -210,10 +210,11 @@ def main():
             cfg_path = os.path.join(base_dir, str(eid), "config.py")
             backbone = "?"
             if os.path.exists(cfg_path):
-                for line in open(cfg_path):
-                    if line.startswith("BASE_MODEL_CHOICE"):
-                        backbone = line.split('"')[1]
-                        break
+                with open(cfg_path) as f:
+                    for line in f:
+                        if line.startswith("BASE_MODEL_CHOICE"):
+                            backbone = line.split('"')[1]
+                            break
             exp_configs[eid] = backbone
             print(f"  Exp {eid} ({backbone}): {len(datasets[eid])} muestras")
         except Exception as e:

@@ -25,7 +25,6 @@ import cv2
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
-import matplotlib.colors as mcolors
 import tensorflow as tf
 tf.get_logger().setLevel("ERROR")
 
@@ -104,7 +103,7 @@ def frame_and_zoom(img, kernel_size=(9, 9), dilation_iters=4):
 
 
 def clahe_equalize(img):
-    clahe = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8))
+    clahe = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8))  # check: ignore[param-preproc] ERROR CONOCIDO: copia del preprocesamiento anterior a C02-C06; debe usar el de producción antes de validar un modelo reentrenado
     eq = clahe.apply(img)
     blended = cv2.addWeighted(img, 0.6, eq, 0.4, 0)
     return cv2.convertScaleAbs(blended, alpha=0.9, beta=-10)
@@ -291,7 +290,6 @@ def run_inference(df, images_dir, seg_model, fusion_model, cfg, dataset_label):
 # ESTADÍSTICAS POR BIN
 # ============================================================
 def compute_bin_stats(df_ok, bin_size):
-    min_age = int(df_ok["real_age"].min())
     max_age = int(df_ok["real_age"].max()) + 1
     edges = list(range(0, max_age + bin_size, bin_size))
 
@@ -499,7 +497,7 @@ def plot_summary_table(bin_stats, pediatric_stats, global_mae, output_dir):
         tbl = ax.table(cellText=df_t.values, colLabels=df_t.columns,
                        cellLoc="center", loc="center", bbox=[0, 0, 1, 1])
         tbl.auto_set_font_size(False); tbl.set_fontsize(9)
-        for (r, c), cell in tbl.get_celld().items():
+        for (r, _c), cell in tbl.get_celld().items():
             if r == 0:
                 cell.set_facecolor(color); cell.set_text_props(color="white", fontweight="bold")
             cell.set_edgecolor("#BDC3C7")

@@ -6,7 +6,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import matplotlib.patches as mpatches
 from matplotlib.backends.backend_pdf import PdfPages
-from matplotlib.patches import FancyBboxPatch, FancyArrowPatch
+from matplotlib.patches import FancyBboxPatch
 
 # ── Paleta ───────────────────────────────────────────────────────────
 C_IMG    = "#AED6F1"   # entrada imagen
@@ -362,7 +362,6 @@ def page_unified_cnn(pdf):
     ys_conv = [0.86, 0.76, 0.66, 0.56]
     y_flat  = 0.46
     y_cat   = 0.33
-    y_g     = 0.33
     y_d1    = 0.22
     y_d2    = 0.12
 
@@ -439,23 +438,6 @@ def page_comparison(pdf):
         ["Experimentos",            "34, 37, 40",        "33, 36, 39, 42",    "35, 38, 41, 43",     "44, 45, 46"],
     ]
 
-    col_labels = ["Fase / Etapa",
-                  "1 · Segmentos", "2 · Fusión", "3 · Fine-tuning"]
-    phase_rows = [
-        ["backbone",          "Backbone → escalar\n(CV 5-fold)",
-                               "4 escalares → Dense(128)",
-                               "Descongelar N capas\nbajo LR"],
-        ["simple_cnn",        "CNN → flatten\n(CV 5-fold)",
-                               "4 flattens → Dense(512)",
-                               "Descongelar extractores\nbajo LR"],
-        ["backbone_vectors",  "Backbone → vector 256\n(CV 5-fold)",
-                               "4 × 256 → Dense(512)",
-                               "Descongelar N capas\nbajo LR"],
-        ["unified_cnn",       "—\n(no existe)",
-                               "—\n(no existe)",
-                               "—\n(todo en 1 fase)"],
-    ]
-
     col_widths = [0.28, 0.18, 0.18, 0.18, 0.18]
     col_colors = [C_HEADER, C_CONV, C_FEAT, C_FUSE, C_GENDER]
     text_colors = ["white", "black", "black", "black", "black"]
@@ -466,7 +448,7 @@ def page_comparison(pdf):
 
     # Header
     x = 0.0
-    for ci, (hdr, cw, cc, tc) in enumerate(zip(headers, col_widths, col_colors, text_colors)):
+    for hdr, cw, cc, tc in zip(headers, col_widths, col_colors, text_colors):
         ax.add_patch(FancyBboxPatch((x + 0.002, y0 - row_h + 0.005), cw - 0.004, row_h - 0.005,
                                    boxstyle="round,pad=0.005",
                                    facecolor=cc, edgecolor="white", lw=0.5,

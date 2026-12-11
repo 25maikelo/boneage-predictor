@@ -226,6 +226,19 @@ sbatch slurm/11_paired_validation.slurm --experiments 26 37
 
 ---
 
+## Calidad de código y hooks
+
+`bash scripts/install_hooks.sh` instala las herramientas (`requirements-dev.txt`) y activa el hook
+`pre-commit`, que revisa los archivos de cada commit con `ruff`, `scripts/check_project.py` y la
+detección de duplicados de `pylint`. Pruebas: `venv/bin/pytest`.
+
+Al abrir Claude Code **dentro de este directorio**, `.claude/settings.json` activa además:
+`task-guard` (hace cumplir las fichas de `docs/specs/*/tasks.md` en ramas `<rama>-T<n>` y registra las
+frases de autorización en `.git/claude-task-guard.json`), la revisión de cada `.py` editado y una
+puerta de calidad al terminar cada respuesta.
+
+---
+
 ## Configuración
 
 ### Rutas: `config/paths.py`

@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Hook pre-commit (T12): ruff, check_project.py y duplicación sobre los archivos del commit.
+# Instalar con scripts/install_hooks.sh. Saltarlo (solo en emergencias): git commit --no-verify
+ROOT="$(git rev-parse --show-toplevel)"
+exec "$ROOT/venv/bin/python" "$ROOT/.claude/hooks/quality.py" --staged

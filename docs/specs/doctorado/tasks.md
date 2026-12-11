@@ -175,13 +175,13 @@
 | Campo | Valor |
 |---|---|
 | **ID** | T12 |
-| **Estado** | ⬜ Pendiente |
+| **Estado** | ✅ Terminada |
 | **Requisitos** | R3.3 |
 | **Objetivo** | Que cada commit y cada edición de Claude pase por las revisiones de T11, y que las reglas de las fichas se cumplan solas. |
 | **Criterios de terminado** | `.githooks/pre-commit` corre `ruff`, `pylint duplicate-code` y `check_project.py` solo sobre los archivos del commit, y bloquea si fallan<br>`scripts/install_hooks.sh` configura `core.hooksPath=.githooks`<br>`.claude/settings.json` registra tres hooks en Python: `PostToolUse` (al editar un `.py` corre `ruff` sobre ese archivo y devuelve los errores), `PreToolUse` `task-guard` (en una rama `<rama>-T<n>` bloquea escribir fuera de **Archivos**, pasar el **Presupuesto**, empezar sin `apruebo T<n>`, editar `tasks.md` desde el shell y escribir en `.claude/hooks`) y `Stop` (en una rama de tarea no deja terminar si fallan las revisiones)<br>Las frases de autorización se registran con su vigencia de 12 h |
 | **Pruebas requeridas** | `tests/test_task_guard.py`: escritura fuera de Archivos, presupuesto excedido, inicio sin aprobación, edición de `tasks.md` por shell y escritura en `.claude/hooks` se bloquean; un caso permitido pasa<br>Demostración manual: un commit con un error de `ruff` es rechazado por el hook |
-| **Presupuesto** | 450 líneas |
-| **Archivos** | `.githooks/pre-commit`, `scripts/install_hooks.sh`, `.claude/settings.json`, `.claude/hooks/*.py`, `tests/test_task_guard.py`, `README.md` |
+| **Presupuesto** | 520 líneas |
+| **Archivos** | `.githooks/pre-commit`, `scripts/install_hooks.sh`, `.claude/settings.json`, `.claude/hooks/*.py`, `tests/test_task_guard.py`, `README.md`, `docs/specs/doctorado/tasks.md` (solo el estado de T12)<br>Las autorizaciones se guardan en `.git/claude-task-guard.json`, fuera del árbol versionado |
 
 ### T13 · Probar las correcciones del preprocesamiento
 

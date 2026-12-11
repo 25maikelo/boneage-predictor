@@ -236,3 +236,16 @@
 | **Pruebas requeridas** | `tests/test_transforms.py`: la variante `maestria` da exactamente la misma salida que la copia antigua de `07` (copiada al test desde el commit anterior) con imágenes sintéticas; la variante `actual` da la misma salida que `02`/`03` antes del cambio<br>`08_mex_validation.py --preproc maestria` con el modelo publicado reproduce 16.38 meses en la cohorte mexicana (job SLURM registrado)<br>Suite completa de `pytest` |
 | **Presupuesto** | 450 líneas |
 | **Archivos** | `src/preprocessing/transforms.py`, `config/preprocessing.py`, `src/preprocessing/02_frame_and_zoom.py`, `src/preprocessing/03_histogram_equalization.py`, `src/07_validation.py`, `src/08_mex_validation.py`, `src/10_age_range_analysis.py`, `slurm/07_validation.slurm`, `slurm/08_mex_validation.slurm`, `tests/test_transforms.py`, `docs/cambios.md`, `docs/specs/doctorado/tasks.md` (solo el estado de T16) |
+
+### T17 · Evitar los falsos positivos del task-guard en el shell
+
+| Campo | Valor |
+|---|---|
+| **ID** | T17 |
+| **Estado** | ⬜ Pendiente |
+| **Requisitos** | R3.3 |
+| **Objetivo** | Que el task-guard bloquee solo los comandos de shell que de verdad escriben en `tasks.md` o en `.claude/hooks`, sin frenar lecturas ni commits. |
+| **Criterios de terminado** | `check_bash` deja de buscar en el comando completo y revisa solo los destinos de escritura: el destino de cada redirección `>`/`>>`, los argumentos de `tee`, `sed -i`, `perl -i`, `truncate` y `dd of=`, el destino de `cp`, `mv` y `ln`, y los argumentos de `rm` y de `git checkout`/`git restore`<br>No cuentan como escritura: `/dev/null`, la duplicación de descriptores (`2>&1`, `>&2`), el cuerpo de un heredoc, el texto entre comillas y los argumentos de `git add` y `git commit`<br>Si el comando no se puede analizar (error de `shlex`, sustitución `$(...)` o comillas invertidas que mencionan una ruta protegida), y si `python -c`, `perl -e` o `bash -c` mencionan una ruta protegida, se sigue bloqueando como hoy<br>Los mensajes de bloqueo no cambian |
+| **Pruebas requeridas** | En `tests/test_task_guard.py`, comandos que deben pasar: `grep … .claude/hooks/quality.py 2>/dev/null`, `cmd >/dev/null 2>&1`, `git commit -F - <<'EOF'` con un mensaje que menciona `tasks.md` y contiene `<correo@dominio>`, y `git add docs/specs/doctorado/tasks.md`<br>Comandos que se deben seguir bloqueando: `echo x > docs/specs/doctorado/tasks.md`, `echo x >> …/tasks.md`, `sed -i … tasks.md`, `tee …/tasks.md`, `cp a docs/specs/doctorado/tasks.md`, `mv a .claude/hooks/x.py`, `rm .claude/hooks/guardlib.py`, `git checkout -- …/tasks.md`, `python -c "open('…/tasks.md','w')"` y `cat <<EOF > …/tasks.md`<br>Las 8 pruebas actuales del task-guard siguen pasando<br>Suite completa de `pytest` |
+| **Presupuesto** | 180 líneas |
+| **Archivos** | `.claude/hooks/guardlib.py`, `tests/test_task_guard.py`, `docs/specs/doctorado/tasks.md` (solo el estado de T17) |

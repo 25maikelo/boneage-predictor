@@ -17,8 +17,8 @@ Siguiente: regenerar la segmentación, reentrenar y medir el impacto de las corr
 | A | Revisión de la literatura | 🔄 | [referencias.md](planning/doctorado/referencias.md) | — |
 | B | Registro del protocolo | ⛔ Espera dictamen (acuse recibido) | — | T1 |
 | C | Análisis del procedimiento existente | 🔄 Falta cuantificar la pérdida de la fusión | D01–D10 | — |
-| D | Corrección del flujo de procesamiento | 🔄 Preprocesamiento corregido; fusión sin iniciar | C01–C07 | T4–T9 |
-| E | Evaluación con nuevos criterios | ⬜ | — | T3, T6 |
+| D | Corrección del flujo de procesamiento | 🔄 Preprocesamiento corregido; fusión sin iniciar | C01–C07 | T4–T9, T13, T16 |
+| E | Evaluación con nuevos criterios | ⬜ | — | T3, T6, T16 |
 | F | Validación en población mexicana | ⬜ | M07 (n = 99) | T2 |
 | G | Comparación entre poblaciones | ⬜ | — | — |
 | H | Prototipo final | ⬜ | — | — |
@@ -28,9 +28,10 @@ Siguiente: regenerar la segmentación, reentrenar y medir el impacto de las corr
 
 ## Siguientes pasos
 
-1. **T4:** regenerar la segmentación sobre la base corregida.
-2. **T3:** fijar el protocolo de comparación (baseline, conjuntos, prueba pareada).
-3. **T2:** gestionar la base de datos mexicana ampliada con variables clínicas.
+1. **T13:** probar las correcciones del preprocesamiento (antes de retomar T2–T4).
+2. **T4:** regenerar la segmentación sobre la base corregida.
+3. **T3 y T16:** fijar el protocolo de comparación y usar el preprocesamiento de producción en la validación (ambas antes de T6).
+4. **T2:** gestionar la base de datos mexicana ampliada con variables clínicas.
 
 ## Referencia
 

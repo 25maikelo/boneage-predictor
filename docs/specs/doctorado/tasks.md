@@ -25,7 +25,7 @@
 | **Criterios de terminado** | Dictamen de aprobación recibido y archivado<br>Si el comité pide ajustes, el cambio y su justificación quedan registrados en el plan |
 | **Pruebas requeridas** | Ninguna (trámite administrativo). |
 | **Presupuesto** | 0 líneas |
-| **Archivos** | — |
+| **Archivos** | `docs/specs/doctorado/tasks.md` (solo el estado de T1) |
 
 ### T2 · Gestionar la base de datos mexicana ampliada
 
@@ -38,7 +38,7 @@
 | **Criterios de terminado** | Al menos una institución con acuerdo o carta de colaboración firmada<br>Dictamen de ética obtenido, o confirmación escrita de que no se requiere<br>Documento con las variables clínicas disponibles, su formato, el número de pacientes y el procedimiento de anonimización |
 | **Pruebas requeridas** | Ninguna (gestión y documentación). |
 | **Presupuesto** | 80 líneas |
-| **Archivos** | `docs/planning/doctorado/datos_mexicanos.md` |
+| **Archivos** | `docs/planning/doctorado/datos_mexicanos.md`, `docs/specs/doctorado/tasks.md` (solo el estado de T2) |
 
 ## Fase 2. Reentrenamiento con el preprocesamiento corregido
 
@@ -53,7 +53,7 @@
 | **Criterios de terminado** | Documento que fija el modelo baseline exacto (experimento y pesos)<br>Fija los conjuntos de evaluación: validación interna (n = 2,357), prueba independiente RSNA 10.8% (n = 1,393) y cohorte mexicana (n = 99)<br>Fija la semilla y el split, idénticos a los del baseline<br>Fija las métricas (MAE, sesgo, % dentro de ±6 y ±12 meses) y la prueba pareada (Wilcoxon con IC por bootstrap)<br>Fija el criterio de decisión, incluido cómo se reporta una mejora no significativa |
 | **Pruebas requeridas** | Ninguna (tarea sin código). |
 | **Presupuesto** | 120 líneas |
-| **Archivos** | `docs/planning/doctorado/protocolo_comparacion.md` |
+| **Archivos** | `docs/planning/doctorado/protocolo_comparacion.md`, `docs/specs/doctorado/tasks.md` (solo el estado de T3) |
 
 ### T4 · Regenerar la segmentación sobre la base corregida
 
@@ -66,7 +66,7 @@
 | **Criterios de terminado** | `04_segment_images.py` corrido sobre `data/images/equalized/` (job SLURM registrado)<br>`data/images/segmented/` y `segmented_cropped/` tienen las 4 regiones para cada imagen procesada, con fecha posterior a la ecualización (25 oct 2026)<br>Job, conteo de imágenes por región y de fallos registrados en `docs/cambios.md` (nota de regeneración) |
 | **Pruebas requeridas** | Revisión visual de al menos 20 imágenes al azar (semilla 42) antes de dar por buena la corrida. |
 | **Presupuesto** | 20 líneas |
-| **Archivos** | `docs/cambios.md` |
+| **Archivos** | `docs/cambios.md`, `docs/specs/doctorado/tasks.md` (solo el estado de T4) |
 
 ### T5 · Reentrenar el modelo de partida
 
@@ -79,7 +79,7 @@
 | **Criterios de terminado** | `experiments/100/config.py` idéntico al del baseline salvo la ruta de datos (diff revisado)<br>Entrenamiento completo con `metrics.json` y curvas guardadas en `experiments/100/`<br>Job SLURM registrado |
 | **Pruebas requeridas** | Corrida de humo de 1 época con `slurm/quicktest.slurm` antes de la corrida completa. |
 | **Presupuesto** | 80 líneas |
-| **Archivos** | `experiments/100/config.py`, `slurm/06_training.slurm` |
+| **Archivos** | `experiments/100/config.py`, `slurm/06_training.slurm`, `docs/specs/doctorado/tasks.md` (solo el estado de T5) |
 
 ### T6 · Medir el impacto de las correcciones
 
@@ -90,9 +90,9 @@
 | **Requisitos** | R5.1, R5.2, R5.3, R5.4 |
 | **Objetivo** | Saber si las correcciones de preprocesamiento mejoran la estimación de edad ósea, con la prueba fijada en T3. |
 | **Criterios de terminado** | MAE, sesgo y % dentro de ±6/±12 meses del modelo nuevo y del baseline en los tres conjuntos de T3<br>Prueba pareada con p-valor e IC 95% por conjunto<br>Conclusión explícita por conjunto, incluida la frase "no significativa" cuando corresponda<br>Reporte por imagen con mejores y peores casos por grupo de edad |
-| **Pruebas requeridas** | Reproducir con el script de evaluación la cifra publicada del baseline (13.70 meses en la prueba RSNA, 16.38 en la cohorte mexicana) antes de comparar. |
+| **Pruebas requeridas** | Reproducir con el script de evaluación y `--preproc maestria` (T16) la cifra publicada del baseline (13.70 meses en la prueba RSNA, 16.38 en la cohorte mexicana) antes de comparar<br>En la comparación, el baseline se evalúa con `--preproc maestria` y el modelo nuevo con `--preproc actual` (cada uno con el preprocesamiento con el que se entrenó); la variante usada queda registrada en cada salida |
 | **Presupuesto** | 250 líneas |
-| **Archivos** | `docs/results/doctorado/reentrenamiento/**`, `slurm/07_validation.slurm`, `slurm/08_mex_validation.slurm`, `slurm/11_paired_validation.slurm` |
+| **Archivos** | `docs/results/doctorado/reentrenamiento/**`, `slurm/07_validation.slurm`, `slurm/08_mex_validation.slurm`, `slurm/11_paired_validation.slurm`, `docs/specs/doctorado/tasks.md` (solo el estado de T6) |
 
 ## Fase 3. Fusión multimodal
 
@@ -107,7 +107,7 @@
 | **Criterios de terminado** | `design.md` sección 2 responde: variables clínicas a usar y su codificación<br>Entrenamiento de extremo a extremo o por etapas, con justificación<br>Tratamiento del sexo (entrada, estratificación o ambos)<br>Las tres estrategias (temprana, intermedia, tardía) descritas con su punto de unión en la arquitectura |
 | **Pruebas requeridas** | Ninguna (tarea sin código). |
 | **Presupuesto** | 100 líneas |
-| **Archivos** | `docs/planning/doctorado/design.md` |
+| **Archivos** | `docs/planning/doctorado/design.md`, `docs/specs/doctorado/tasks.md` (solo el estado de T7) |
 
 ### T8 · Implementar y comparar las estrategias de fusión
 
@@ -133,7 +133,7 @@
 | **Criterios de terminado** | Decisión registrada en `design.md` con las cifras de T8 que la justifican<br>Estrategias descartadas listadas con su motivo |
 | **Pruebas requeridas** | Ninguna (tarea sin código). |
 | **Presupuesto** | 60 líneas |
-| **Archivos** | `docs/planning/doctorado/design.md` |
+| **Archivos** | `docs/planning/doctorado/design.md`, `docs/specs/doctorado/tasks.md` (solo el estado de T9) |
 
 ## Fase 4. Documentación
 
@@ -178,7 +178,7 @@
 | **Estado** | ✅ Terminada |
 | **Requisitos** | R3.3 |
 | **Objetivo** | Que cada commit y cada edición de Claude pase por las revisiones de T11, y que las reglas de las fichas se cumplan solas. |
-| **Criterios de terminado** | `.githooks/pre-commit` corre `ruff`, `pylint duplicate-code` y `check_project.py` solo sobre los archivos del commit, y bloquea si fallan<br>`scripts/install_hooks.sh` configura `core.hooksPath=.githooks`<br>`.claude/settings.json` registra tres hooks en Python: `PostToolUse` (al editar un `.py` corre `ruff` sobre ese archivo y devuelve los errores), `PreToolUse` `task-guard` (en una rama `<rama>-T<n>` bloquea escribir fuera de **Archivos**, pasar el **Presupuesto**, empezar sin `apruebo T<n>`, editar `tasks.md` desde el shell y escribir en `.claude/hooks`) y `Stop` (en una rama de tarea no deja terminar si fallan las revisiones)<br>Las frases de autorización se registran con su vigencia de 12 h |
+| **Criterios de terminado** | `.githooks/pre-commit` corre `ruff` y `check_project.py` solo sobre los archivos del commit, y bloquea si fallan; con `pylint duplicate-code` bloquea solo si la duplicación aumenta respecto de la base (la deuda previa no bloquea, la unifica T14)<br>`scripts/install_hooks.sh` configura `core.hooksPath=.githooks`<br>`.claude/settings.json` registra tres hooks en Python: `PostToolUse` (al editar un `.py` corre `ruff` sobre ese archivo y devuelve los errores), `PreToolUse` `task-guard` (en una rama `<rama>-T<n>` bloquea escribir fuera de **Archivos**, pasar el **Presupuesto**, empezar sin `apruebo T<n>`, editar `tasks.md` desde el shell y escribir en `.claude/hooks`) y `Stop` (en una rama de tarea no deja terminar si fallan las revisiones)<br>Las frases de autorización se registran con su vigencia de 12 h |
 | **Pruebas requeridas** | `tests/test_task_guard.py`: escritura fuera de Archivos, presupuesto excedido, inicio sin aprobación, edición de `tasks.md` por shell y escritura en `.claude/hooks` se bloquean; un caso permitido pasa<br>Demostración manual: un commit con un error de `ruff` es rechazado por el hook |
 | **Presupuesto** | 520 líneas |
 | **Archivos** | `.githooks/pre-commit`, `scripts/install_hooks.sh`, `.claude/settings.json`, `.claude/hooks/*.py`, `tests/test_task_guard.py`, `README.md`, `docs/specs/doctorado/tasks.md` (solo el estado de T12)<br>Las autorizaciones se guardan en `.git/claude-task-guard.json`, fuera del árbol versionado |
@@ -194,7 +194,7 @@
 | **Criterios de terminado** | Una prueba por corrección con imágenes sintéticas pequeñas: mano lejos del centro no pierde contenido al rotar (C04); rectángulo ya alineado con ángulo 90 no se gira (C05); los tonos oscuros quedan en 0 y no se reflejan (C06); CLAHE usa el `clipLimit` de `config/preprocessing.py` (C02)<br>Las pruebas corren en menos de 30 s sin GPU |
 | **Pruebas requeridas** | `pytest tests/test_preprocessing.py` pasa<br>Cada prueba falla contra la versión anterior a su corrección (se comprueba con `git stash`/`git show` del commit previo y se anota el resultado) |
 | **Presupuesto** | 200 líneas |
-| **Archivos** | `tests/test_preprocessing.py`, `tests/conftest.py` |
+| **Archivos** | `tests/test_preprocessing.py`, `tests/conftest.py`, `docs/specs/doctorado/tasks.md` (solo el estado de T13) |
 
 ### T14 · Unificar las funciones duplicadas
 
@@ -207,7 +207,7 @@
 | **Criterios de terminado** | Cada función definida una sola vez en `src/utils/` e importada desde los scripts<br>Antes de unificar, se comprueba que las copias son equivalentes; si alguna difiere, se documenta y se conserva la variante necesaria<br>`pylint duplicate-code` sin reportes en `src/` |
 | **Pruebas requeridas** | `tests/test_common.py`: la función unificada da la misma salida que cada copia anterior con entradas fijas<br>Corrida de humo con `slurm/quicktest.slurm` sin errores<br>Suite completa de `pytest` |
 | **Presupuesto** | 300 líneas |
-| **Archivos** | `src/utils/common.py`, `src/06_training.py`, `src/07_validation.py`, `src/08_mex_validation.py`, `src/09_performance_analysis.py`, `src/10_age_range_analysis.py`, `src/preprocessing/00_download_dataset.py`, `src/preprocessing/01_train_hand_detector.py`, `src/preprocessing/04_segment_images.py`, `tests/test_common.py` |
+| **Archivos** | `src/utils/common.py`, `src/06_training.py`, `src/07_validation.py`, `src/08_mex_validation.py`, `src/09_performance_analysis.py`, `src/10_age_range_analysis.py`, `src/preprocessing/00_download_dataset.py`, `src/preprocessing/01_train_hand_detector.py`, `src/preprocessing/04_segment_images.py`, `tests/test_common.py`, `docs/specs/doctorado/tasks.md` (solo el estado de T14) |
 
 ### T15 · Formatear el código de una sola vez (opcional)
 
@@ -217,10 +217,10 @@
 | **Estado** | ⬜ Pendiente |
 | **Requisitos** | R3.3 |
 | **Objetivo** | Dar formato uniforme a todo el código en un solo commit sin cambios de lógica, para que después el formateo se pueda exigir en cada archivo. |
-| **Criterios de terminado** | `ruff format --check src scripts config` pasa<br>El commit solo contiene cambios de formato<br>Commit registrado en `.git-blame-ignore-revs` para que `git blame` lo ignore<br>El hook de T12 pasa a exigir formato |
-| **Pruebas requeridas** | Script que compara el AST de cada archivo antes y después (debe ser idéntico)<br>Suite completa de `pytest` |
-| **Presupuesto** | 7,000 líneas (todo formato) |
-| **Archivos** | `src/**/*.py`, `scripts/*.py`, `config/*.py`, `.git-blame-ignore-revs`, `.githooks/pre-commit` |
+| **Criterios de terminado** | `ruff format --check src scripts config` pasa<br>El commit solo contiene cambios de formato<br>Commit registrado en `.git-blame-ignore-revs` para que `git blame` lo ignore<br>La puerta de calidad (`.claude/hooks/quality.py`, que usan el pre-commit y el hook Stop) y el hook PostToolUse (`.claude/hooks/post_edit_lint.py`) pasan a exigir `ruff format --check` en los archivos cambiados; esa parte va en un commit aparte del de formato |
+| **Pruebas requeridas** | Script que compara el AST de cada archivo antes y después (debe ser idéntico)<br>Suite completa de `pytest`<br>Demostración manual: un commit con un archivo sin formato es rechazado |
+| **Presupuesto** | 7,000 líneas (todo formato). Antes de `apruebo T15`, medir con `ruff format --diff src scripts config`: el presupuesto cuenta cada línea reformateada dos veces (− y +), y hoy hay 27 archivos por reformatear sobre ≈8,200 líneas |
+| **Archivos** | `src/**/*.py`, `scripts/*.py`, `config/*.py`, `.git-blame-ignore-revs`, `.claude/hooks/quality.py`, `.claude/hooks/post_edit_lint.py`, `docs/specs/doctorado/tasks.md` (solo el estado de T15) |
 
 ## Fase 6. Correcciones derivadas de la revisión de código
 
@@ -232,7 +232,7 @@
 | **Estado** | ⬜ Pendiente |
 | **Requisitos** | R4.1, R5.2 |
 | **Objetivo** | Que la validación preprocese las imágenes igual que el entrenamiento, para que la comparación de T6 sea válida. |
-| **Criterios de terminado** | Las funciones de recorte y ecualización viven en un solo módulo, `src/preprocessing/transforms.py`, en dos variantes: `actual` (con C02–C06) y `maestria` (la lógica anterior, idéntica a la que usaron los resultados publicados)<br>`02_frame_and_zoom.py` y `03_histogram_equalization.py` usan la variante `actual` de ese módulo, sin cambiar sus salidas<br>`07_validation.py`, `08_mex_validation.py` y `10_age_range_analysis.py` ya no definen `frame_and_zoom` ni `clahe_equalize`; aceptan `--preproc {actual,maestria}` (por defecto `actual`) y registran la variante usada en su salida<br>Se quitan las tres excepciones `ERROR CONOCIDO` de `check_project.py` y el verificador sigue pasando<br>Fila nueva en `docs/cambios.md` |
+| **Criterios de terminado** | Las funciones de recorte y ecualización viven en un solo módulo, `src/preprocessing/transforms.py`, en dos variantes: `actual` (con C02–C06) y `maestria` (la lógica anterior, idéntica a la que usaron los resultados publicados)<br>Los parámetros de la variante `maestria` (p. ej. `clipLimit` 2.0) se definen en `config/preprocessing.py` con prefijo `MAESTRIA_`, junto a los actuales (R4.3)<br>`02_frame_and_zoom.py` y `03_histogram_equalization.py` usan la variante `actual` de ese módulo, sin cambiar sus salidas<br>`07_validation.py`, `08_mex_validation.py` y `10_age_range_analysis.py` ya no definen `frame_and_zoom` ni `clahe_equalize`; aceptan `--preproc {actual,maestria}` (por defecto `actual`) y registran la variante usada en su salida<br>Desaparecen los tres comentarios `# check: ignore[param-preproc] ERROR CONOCIDO` de 07, 08 y 10, sin añadir otros `check: ignore`, y `check_project.py` sigue pasando<br>Fila nueva en `docs/cambios.md` |
 | **Pruebas requeridas** | `tests/test_transforms.py`: la variante `maestria` da exactamente la misma salida que la copia antigua de `07` (copiada al test desde el commit anterior) con imágenes sintéticas; la variante `actual` da la misma salida que `02`/`03` antes del cambio<br>`08_mex_validation.py --preproc maestria` con el modelo publicado reproduce 16.38 meses en la cohorte mexicana (job SLURM registrado)<br>Suite completa de `pytest` |
 | **Presupuesto** | 450 líneas |
-| **Archivos** | `src/preprocessing/transforms.py`, `src/preprocessing/02_frame_and_zoom.py`, `src/preprocessing/03_histogram_equalization.py`, `src/07_validation.py`, `src/08_mex_validation.py`, `src/10_age_range_analysis.py`, `slurm/07_validation.slurm`, `slurm/08_mex_validation.slurm`, `tests/test_transforms.py`, `docs/cambios.md`, `docs/specs/doctorado/tasks.md` (solo el estado de T16) |
+| **Archivos** | `src/preprocessing/transforms.py`, `config/preprocessing.py`, `src/preprocessing/02_frame_and_zoom.py`, `src/preprocessing/03_histogram_equalization.py`, `src/07_validation.py`, `src/08_mex_validation.py`, `src/10_age_range_analysis.py`, `slurm/07_validation.slurm`, `slurm/08_mex_validation.slurm`, `tests/test_transforms.py`, `docs/cambios.md`, `docs/specs/doctorado/tasks.md` (solo el estado de T16) |

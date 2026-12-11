@@ -12,7 +12,7 @@
 | [requirements.md](requirements.md) | Los 11 objetivos del cronograma oficial (A–K), cada uno como un requirement con historia de usuario y criterios de aceptación. Es la traducción funcional de `Protocolo.pdf`. | Solo si el protocolo oficial cambia (poco frecuente) |
 | [design.md](design.md) | Arquitectura actual del sistema, arquitectura objetivo (fusión multimodal), decisiones de diseño ya tomadas y preguntas abiertas | Cada vez que se tome una decisión de diseño nueva o se resuelva una pregunta abierta |
 | [tasks.md](tasks.md) | Checklist granular de tareas, cada una referenciando el requirement que satisface. Es el documento de trabajo del día a día | Cada vez que se empiece o cierre una tarea |
-| [referencias.md](referencias.md) | Glosario de las referencias bibliográficas citadas en `Tesis.pdf` y `Protocolo.pdf`, con resumen y etiquetas por técnica para búsqueda | Solo si se comparten nuevos documentos fuente con citas |
+| [referencias.md](referencias.md) | Glosario de las referencias citadas en `Tesis.pdf`, `Protocolo.pdf` y el artículo publicado, con resumen y etiquetas por técnica; más una sección de candidatas "por revisar" encontradas por búsqueda para las tareas 1.3/1.4/1.5. Versión para imprimir/compartir: [`pdfs/referencias.pdf`](pdfs/referencias.pdf) (regenerar con `scripts/generar_pdf_referencias.py` tras editar el `.md`) | Cuando se comparten nuevos documentos fuente, o se encuentran/leen candidatas nuevas |
 | [avance_presentacion.md](avance_presentacion.md) | Hallazgos clave con datos, tablas, imágenes y referencias, listo para copiar a una presentación de avance | Cada vez que se cierre un hallazgo o hito presentable |
 
 ## Contexto en una página
@@ -21,8 +21,8 @@ Este es un doctorado en Ciencias de la Electrónica y la Computación (CUCEI, Ud
 **continúa** el trabajo de una maestría ya concluida y publicada: *Propuesta de un Sistema
 Automatizado para la Estimación de la Edad a partir de Radiografías de Mano* (nov. 2025),
 publicada como artículo JCR en *Technologies* (MDPI). Ese sistema (pipeline de preprocesamiento
-+ segmentación U-Net + 4 modelos CNN por segmento + fusión) alcanzó MAE = 5.7 meses (validación
-interna) y 13.70 meses (validación externa RSNA), pero la propia tesis reconoció limitaciones:
++ segmentación U-Net + 4 modelos CNN por segmento + fusión) alcanzó MAE = 5.77 meses (validación
+interna) y 13.70 meses (prueba independiente RSNA, 10.8% reservado; la validación externa es la cohorte mexicana), pero la propia tesis reconoció limitaciones:
 preprocesamiento sin explorar alternativas, fallos de segmentación sin analizar, y **pérdida de
 información al fusionar las 4 salidas de segmento de forma simple** (concatenación + sexo).
 

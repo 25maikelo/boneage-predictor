@@ -5,6 +5,11 @@
 > una nota breve de evidencia (commit, documento, resultado) en vez de solo tachar. No reordenar
 > ni borrar tareas cerradas; si una tarea deja de ser necesaria, tachar el texto y anotar por
 > qué, no eliminarla (mismo criterio que la bitácora de `fase_segmentacion.md`).
+>
+> **Desde 2026-12-11**, las tareas abiertas de corto plazo se trabajan como fichas en
+> [`docs/specs/doctorado/tasks.md`](../../specs/doctorado/tasks.md): 2.1 → T1, 6.1 → T2,
+> 5.1 → T3, 4.1.11 → T4–T6, 5.2–5.3 → T6, 4.2.1–4.2.3 → T7–T9. Al cerrar una ficha, marcar aquí
+> la tarea correspondiente con la referencia `T<n>`.
 
 ## 1. Revisión de la literatura (Requirement 1)
 
@@ -12,9 +17,19 @@
 - [x] 1.2 Revisión de literatura de preprocesamiento: Otsu, CLAHE, BoneXpert (sección "Revisión
       de literatura" dentro de
       `docs/results/doctorado/preprocesamiento_diagnostico/diagnostico.md`)
-- [ ] 1.3 Revisión de literatura de fusión multimodal (imagen + variables clínicas tabulares)
-- [ ] 1.4 Revisión de literatura de pruebas estadísticas no paramétricas aplicadas a BAA
-- [ ] 1.5 Revisión de literatura de segmentación de mano en poblaciones no occidentales/no-RSNA
+- [ ] 1.3 Revisión de literatura de fusión multimodal (imagen + variables clínicas tabulares). 5
+      candidatas encontradas por búsqueda (2024-2025), `referencias.md` R1-R5, **por leer
+      completas y citar formalmente**; la más relevante es R4 (edad ósea + sexo como variable,
+      población brasileña, MAD 15→10 meses)
+- [ ] 1.4 Revisión de literatura de pruebas estadísticas no paramétricas aplicadas a BAA. 1
+      candidata encontrada (`referencias.md` R10, MIDL 2023), **por leer completa**: reporta
+      significancia espuria en ~15% de comparaciones entre corridas idénticas, consistente con
+      la varianza de 5.77 vs. 13.13 meses ya observada en este proyecto (comentario #15 de
+      `experimentos_adicionales/analisis.md`)
+- [ ] 1.5 Revisión de literatura de segmentación de mano en poblaciones no occidentales/no-RSNA.
+      4 candidatas encontradas (`referencias.md` R6-R9), **por leer completas**; R7 es el
+      precedente metodológico más cercano a lo que pide el objetivo F (entrenar/validar y probar
+      en cohorte externa geográficamente distinta)
 
 ## 2. Registro de Protocolo de Investigación (Requirement 2)
 

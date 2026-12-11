@@ -141,7 +141,7 @@ Resultado con significancia estadística pareada en las tres condiciones de eval
 | Evaluación | ΔMAE (whole-hand − fusión) | Significativo |
 |---|---:|:---:|
 | Interna (n=2,357) | +0.39m | No (p=0.11) |
-| RSNA externa (n=1,393) | +0.86m | Sí (p=0.016) |
+| Prueba independiente RSNA (n=1,393) | +0.86m | Sí (p=0.016) |
 | MEX externa (n=99) | +7.67m | Sí, fuerte (p<0.0001) |
 
 La segmentación anatómica aporta poco en validación interna pero se vuelve significativa y

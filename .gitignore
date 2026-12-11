@@ -85,3 +85,7 @@ desktop.ini
 *.ckpt
 *.pt
 *.pth
+
+# Material local no versionable (presentaciones fuente, artículos de terceros)
+docs/planning/doctorado/*.pptx
+docs/planning/doctorado/pdfs/R[0-9]*_*.pdf

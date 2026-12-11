@@ -7,6 +7,14 @@
 > documento se indica explícitamente (vigente, histórico/completado, o superado) para que no
 > haya que adivinar cuál es la fuente de verdad actual.
 
+## publicaciones/: Artículos publicados
+
+| Archivo | Contenido | Estado |
+|---|---|---|
+| [2026_Lozano-Lopez_Technologies_14_520.pdf](publicaciones/2026_Lozano-Lopez_Technologies_14_520.pdf) | Lozano-López, Román-Rojas, Gálvez y Espinoza-Valdez (2026). *A Multi-Segment Fusion Architecture for Bone Age Estimation: Comparative Backbone Analysis and External Validation in a Single-Center Mexican Clinical Cohort*. *Technologies* 14, 520. doi: [10.3390/technologies14090520](https://doi.org/10.3390/technologies14090520). Aceptado 2026-08-21, publicado 2026-08-23 | Publicado (artículo JCR de la maestría) |
+
+---
+
 ## planning/: Flujo del proyecto y próximos pasos
 
 | Archivo | Contenido | Estado |

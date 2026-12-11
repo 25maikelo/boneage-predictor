@@ -28,7 +28,7 @@ que no eran obvios de antemano:
 - **La segmentación anatómica sí importa, pero no donde se esperaría.** Un baseline nuevo
   (mano completa sin segmentar, mismo protocolo) tiene una diferencia de MAE no significativa
   contra el modelo de fusión en validación interna (+0.39 meses, p=0.11), pero la diferencia se
-  vuelve significativa y sustancial bajo *distribution shift*: +0.86 meses en RSNA externa
+  vuelve significativa y sustancial bajo *distribution shift*: +0.86 meses en la prueba independiente RSNA
   (p=0.016) y **+7.67 meses en México** (p<0.0001). Refuerza la tesis central del artículo sobre
   la brecha entre validación interna y externa.
 - **DenseNet121 e InceptionV3 son estadísticamente indistinguibles en MAE, pero tienen sesgos

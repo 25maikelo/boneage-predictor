@@ -372,6 +372,13 @@ de este patrón (contorno más grande con relación de aspecto >4:1 que cubre >8
 imagen). Las dos causas se solapan en 35 casos; juntas explican **200/220 (90.9%)** del descarte
 restante. El **9.1% (20/220)** restante no tiene una causa única identificada todavía.
 
+Desglose sin solapamiento de las 220: 121 solo contraste bajo, 44 solo franja de borde, 35 ambas
+causas y 20 sin causa identificada. Catálogo visual de las 220 agrupadas por causa en
+[`fallos_recorte_220.pdf`](fallos_recorte_220.pdf); clasificación por imagen en
+`results_json/clasificacion_220_descartes.json`
+([`scripts/clasificar_descartes_220.py`](scripts/clasificar_descartes_220.py),
+[`scripts/pdf_descartes_220.py`](scripts/pdf_descartes_220.py)).
+
 **Esto es un bug distinto del hallazgo 2**, con dos posibles correcciones: preferir el contorno
 más cercano al centro de la imagen en vez de simplemente el de mayor área (filtrando contornos
 con la firma de franja antes de elegir), o corregir `verificar_inversion()` en sí. No se aplicó
@@ -566,6 +573,28 @@ siendo la referencia; 3 (`BLEND_CLAHE_WEIGHT`, `FINAL_CONTRAST_ALPHA`, `FINAL_CO
 muestran que valores más extremos mejoran las métricas cuantitativas, pero requieren validación
 visual antes de adoptarse porque el criterio de diseño original era cualitativo. **No se
 modificó ningún valor en `config/preprocessing.py`** como parte de esta tarea.
+
+## Afectación de cada causa sobre la base completa (12,811 imágenes)
+
+Las cifras de los hallazgos 4–6 venían de muestras distintas (1,500, 800 y una sola imagen) y de
+métricas distintas, así que no eran comparables entre sí. Se midió cada causa sobre la misma base
+completa, reproduciendo la lógica anterior y la actual imagen por imagen (job SLURM 563894).
+Script: [`scripts/medir_afectacion_base_completa.py`](scripts/medir_afectacion_base_completa.py);
+resultados por imagen en `results_json/afectacion_base_completa.json`.
+
+| Causa | Imágenes afectadas (de 12,811) | Criterio |
+|---|---:|---|
+| Rotación con lienzo del mismo tamaño (hallazgo 4) | 817 (6.4%) | La caja de la mano rotada se sale del lienzo, con el ángulo que calculaba la lógica anterior; 463 con el ángulo ya corregido |
+| Giro de 90° espurio (hallazgo 5) | 362 (2.8%) | El ángulo final difiere entre la lógica anterior y la corregida; 357 coinciden con la fila anterior |
+| Tonos negros reflejados (hallazgo 6) | 12,722 (99.3%) | Algún píxel con `blended*alpha+beta < 0`; mediana 14% de los píxeles de la imagen (10,312 con más de 1%) |
+| CLAHE `clipLimit` 2.0 → 4.0 (hallazgo 3) | 10,717 (83.7%) con más contraste | Desviación estándar de la salida de 03 mayor con 4.0 que con 2.0, sobre el recorte actual |
+| Contraste bajo (hallazgo 2, sin fix) | 156 (1.2%) | Ver hallazgo 7 |
+| Franja negra de la placa (hallazgo 7, sin fix) | 79 (0.6%) | Ver hallazgo 7; 35 coinciden con la fila anterior |
+
+Descartes por área: **641 con la lógica anterior completa → 220 con la actual** (5.0% → 1.7%),
+consistente con los 642 de la validación de propuestas y con los 220 de producción. La cifra de
+CLAHE (83.7%) difiere del 85.4% reportado antes porque aquí se mide sobre el recorte actual y con
+la salida completa de 03 (mezcla y ajuste final incluidos).
 
 ## Próximos pasos
 

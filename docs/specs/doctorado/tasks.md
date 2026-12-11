@@ -86,7 +86,7 @@
 | Campo | Valor |
 |---|---|
 | **ID** | T6 |
-| **Estado** | ⛔ Bloqueada: espera T5 |
+| **Estado** | ⛔ Bloqueada: espera T5 y T16 |
 | **Requisitos** | R5.1, R5.2, R5.3, R5.4 |
 | **Objetivo** | Saber si las correcciones de preprocesamiento mejoran la estimación de edad ósea, con la prueba fijada en T3. |
 | **Criterios de terminado** | MAE, sesgo y % dentro de ±6/±12 meses del modelo nuevo y del baseline en los tres conjuntos de T3<br>Prueba pareada con p-valor e IC 95% por conjunto<br>Conclusión explícita por conjunto, incluida la frase "no significativa" cuando corresponda<br>Reporte por imagen con mejores y peores casos por grupo de edad |
@@ -175,7 +175,7 @@
 | Campo | Valor |
 |---|---|
 | **ID** | T12 |
-| **Estado** | ⛔ Bloqueada: espera T11 |
+| **Estado** | ⬜ Pendiente |
 | **Requisitos** | R3.3 |
 | **Objetivo** | Que cada commit y cada edición de Claude pase por las revisiones de T11, y que las reglas de las fichas se cumplan solas. |
 | **Criterios de terminado** | `.githooks/pre-commit` corre `ruff`, `pylint duplicate-code` y `check_project.py` solo sobre los archivos del commit, y bloquea si fallan<br>`scripts/install_hooks.sh` configura `core.hooksPath=.githooks`<br>`.claude/settings.json` registra tres hooks en Python: `PostToolUse` (al editar un `.py` corre `ruff` sobre ese archivo y devuelve los errores), `PreToolUse` `task-guard` (en una rama `<rama>-T<n>` bloquea escribir fuera de **Archivos**, pasar el **Presupuesto**, empezar sin `apruebo T<n>`, editar `tasks.md` desde el shell y escribir en `.claude/hooks`) y `Stop` (en una rama de tarea no deja terminar si fallan las revisiones)<br>Las frases de autorización se registran con su vigencia de 12 h |
@@ -188,7 +188,7 @@
 | Campo | Valor |
 |---|---|
 | **ID** | T13 |
-| **Estado** | ⛔ Bloqueada: espera T11 |
+| **Estado** | ⬜ Pendiente |
 | **Requisitos** | R4.1 |
 | **Objetivo** | Que cada corrección del preprocesamiento (C02, C04, C05, C06) tenga un caso de prueba, como exige R4.1. |
 | **Criterios de terminado** | Una prueba por corrección con imágenes sintéticas pequeñas: mano lejos del centro no pierde contenido al rotar (C04); rectángulo ya alineado con ángulo 90 no se gira (C05); los tonos oscuros quedan en 0 y no se reflejan (C06); CLAHE usa el `clipLimit` de `config/preprocessing.py` (C02)<br>Las pruebas corren en menos de 30 s sin GPU |
@@ -201,7 +201,7 @@
 | Campo | Valor |
 |---|---|
 | **ID** | T14 |
-| **Estado** | ⛔ Bloqueada: espera T11 y T13 |
+| **Estado** | ⛔ Bloqueada: espera T13 y T16 (T16 toca los mismos scripts) |
 | **Requisitos** | R3.3, R5.2 |
 | **Objetivo** | Que `setup_gpu`, `get_optimizer`, `normalize_image`, `segment_spatial` y `load_all_models` existan una sola vez, sin cambiar los resultados del pipeline. |
 | **Criterios de terminado** | Cada función definida una sola vez en `src/utils/` e importada desde los scripts<br>Antes de unificar, se comprueba que las copias son equivalentes; si alguna difiere, se documenta y se conserva la variante necesaria<br>`pylint duplicate-code` sin reportes en `src/` |
@@ -214,10 +214,25 @@
 | Campo | Valor |
 |---|---|
 | **ID** | T15 |
-| **Estado** | ⛔ Bloqueada: espera T11 |
+| **Estado** | ⬜ Pendiente |
 | **Requisitos** | R3.3 |
 | **Objetivo** | Dar formato uniforme a todo el código en un solo commit sin cambios de lógica, para que después el formateo se pueda exigir en cada archivo. |
 | **Criterios de terminado** | `ruff format --check src scripts config` pasa<br>El commit solo contiene cambios de formato<br>Commit registrado en `.git-blame-ignore-revs` para que `git blame` lo ignore<br>El hook de T12 pasa a exigir formato |
 | **Pruebas requeridas** | Script que compara el AST de cada archivo antes y después (debe ser idéntico)<br>Suite completa de `pytest` |
 | **Presupuesto** | 7,000 líneas (todo formato) |
 | **Archivos** | `src/**/*.py`, `scripts/*.py`, `config/*.py`, `.git-blame-ignore-revs`, `.githooks/pre-commit` |
+
+## Fase 6. Correcciones derivadas de la revisión de código
+
+### T16 · Usar el preprocesamiento de producción en la validación
+
+| Campo | Valor |
+|---|---|
+| **ID** | T16 |
+| **Estado** | ⬜ Pendiente |
+| **Requisitos** | R4.1, R5.2 |
+| **Objetivo** | Que la validación preprocese las imágenes igual que el entrenamiento, para que la comparación de T6 sea válida. |
+| **Criterios de terminado** | Las funciones de recorte y ecualización viven en un solo módulo, `src/preprocessing/transforms.py`, en dos variantes: `actual` (con C02–C06) y `maestria` (la lógica anterior, idéntica a la que usaron los resultados publicados)<br>`02_frame_and_zoom.py` y `03_histogram_equalization.py` usan la variante `actual` de ese módulo, sin cambiar sus salidas<br>`07_validation.py`, `08_mex_validation.py` y `10_age_range_analysis.py` ya no definen `frame_and_zoom` ni `clahe_equalize`; aceptan `--preproc {actual,maestria}` (por defecto `actual`) y registran la variante usada en su salida<br>Se quitan las tres excepciones `ERROR CONOCIDO` de `check_project.py` y el verificador sigue pasando<br>Fila nueva en `docs/cambios.md` |
+| **Pruebas requeridas** | `tests/test_transforms.py`: la variante `maestria` da exactamente la misma salida que la copia antigua de `07` (copiada al test desde el commit anterior) con imágenes sintéticas; la variante `actual` da la misma salida que `02`/`03` antes del cambio<br>`08_mex_validation.py --preproc maestria` con el modelo publicado reproduce 16.38 meses en la cohorte mexicana (job SLURM registrado)<br>Suite completa de `pytest` |
+| **Presupuesto** | 450 líneas |
+| **Archivos** | `src/preprocessing/transforms.py`, `src/preprocessing/02_frame_and_zoom.py`, `src/preprocessing/03_histogram_equalization.py`, `src/07_validation.py`, `src/08_mex_validation.py`, `src/10_age_range_analysis.py`, `slurm/07_validation.slurm`, `slurm/08_mex_validation.slurm`, `tests/test_transforms.py`, `docs/cambios.md`, `docs/specs/doctorado/tasks.md` (solo el estado de T16) |

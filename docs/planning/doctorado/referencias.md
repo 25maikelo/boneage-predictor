@@ -265,8 +265,7 @@ Lozano López M.Á. (2025). *Propuesta de un sistema automatizado para la estima
 partir de radiografías de mano*. Tesis de maestría no publicada, Universidad de Guadalajara.
 
 Resumen: autorreferencia. Es el propio `Tesis.pdf` de este proyecto: el sistema previo que el
-doctorado analiza, corrige y extiende (ver `docs/planning/doctorado/README.md`, sección
-"Contexto en una página").
+doctorado analiza, corrige y extiende (ver `docs/README.md`, estado del proyecto).
 
 `#autorreferencia` `#tesis-maestria` `#sistema-previo`
 
@@ -453,7 +452,7 @@ este proyecto.
 ## Referencias citadas en documentos de trabajo del doctorado
 
 > No vienen de `Tesis.pdf`/`Protocolo.pdf`/artículo: se citan en los diagnósticos y avances del
-> doctorado (`docs/results/doctorado/`, `avance_presentacion.md`). IDs `D1`, `D2`...
+> doctorado (`docs/results/doctorado/`). IDs `D1`, `D2`...
 
 ### D1
 Thodberg H.H., Kreiborg S., Juul A., Pedersen K.D. (2009). "The BoneXpert method for automated

@@ -4,7 +4,7 @@
 > [requirements.md](requirements.md) que satisface. Marcar `[x]` al cerrar una tarea y añadir
 > una nota breve de evidencia (commit, documento, resultado) en vez de solo tachar. No reordenar
 > ni borrar tareas cerradas; si una tarea deja de ser necesaria, tachar el texto y anotar por
-> qué, no eliminarla (mismo criterio que la bitácora de `fase_segmentacion.md`).
+> qué, no eliminarla (mismo criterio que la bitácora).
 >
 > **Desde 2026-12-11**, las tareas abiertas de corto plazo se trabajan como fichas en
 > [`docs/specs/doctorado/tasks.md`](../../specs/doctorado/tasks.md): 2.1 → T1, 6.1 → T2,
@@ -63,7 +63,7 @@
 - [x] 4.1.6 Parámetros de preprocesamiento centralizados en `config/preprocessing.py` (10
       parámetros documentados; centralizarlos no es lo mismo que ablacionarlos, ver 4.1.10)
 - [x] 4.1.7 Dataset completo (12,811 imágenes) regenerado en disco con los fixes aplicados
-- [ ] 4.1.8 Rehacer la grilla de segmentación (Etapa 3, condicional, de `fase_segmentacion.md`):
+- [ ] 4.1.8 Rehacer la grilla de segmentación (condicional):
       agregar `spatial`/`cropped` como eje adicional y evaluar por Dice/IoU por clase + MAE
       downstream + Dice en subconjunto mexicano anotado. **Pausada**: el diagnóstico de fallos de
       la Etapa 2 (`segmentacion_diagnostico/diagnostico.md`) no dio evidencia clara de que el
@@ -94,7 +94,7 @@
       antes de adoptar** porque su diseño original era por criterio cualitativo (evitar
       sobre-realce/sobreexposición), no capturado por estas métricas. Sin cambios aplicados a
       `config/preprocessing.py`
-- [ ] 4.1.11 Etapa 5 de `fase_segmentacion.md` (síntesis y adopción). Experimentos de fusión
+- [ ] 4.1.11 Síntesis y adopción. Experimentos de fusión
       end-to-end (mismo split/seed que experimentos previos) confirmando la mejora acumulada de
       los fixes de preprocesamiento en RSNA y MEX; actualizar `config/segmentation.py` y la
       documentación del pipeline con la configuración ganadora

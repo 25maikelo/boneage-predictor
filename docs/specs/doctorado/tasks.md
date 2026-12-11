@@ -63,10 +63,10 @@
 | **Estado** | ⬜ Pendiente |
 | **Requisitos** | R4.2 |
 | **Objetivo** | Que las regiones segmentadas que usa el predictor salgan de las 12,811 imágenes ya recortadas y ecualizadas con las correcciones, no de las anteriores. |
-| **Criterios de terminado** | `04_segment_images.py` corrido sobre `data/images/equalized/` (job SLURM registrado)<br>`data/images/segmented/` y `segmented_cropped/` tienen las 4 regiones para cada imagen procesada, con fecha posterior a la ecualización (25 oct 2026)<br>Conteo de imágenes por región y de fallos registrado en la bitácora de `fase_segmentacion.md` |
+| **Criterios de terminado** | `04_segment_images.py` corrido sobre `data/images/equalized/` (job SLURM registrado)<br>`data/images/segmented/` y `segmented_cropped/` tienen las 4 regiones para cada imagen procesada, con fecha posterior a la ecualización (25 oct 2026)<br>Job, conteo de imágenes por región y de fallos registrados en `docs/cambios.md` (nota de regeneración) |
 | **Pruebas requeridas** | Revisión visual de al menos 20 imágenes al azar (semilla 42) antes de dar por buena la corrida. |
 | **Presupuesto** | 20 líneas |
-| **Archivos** | `docs/planning/doctorado/fase_segmentacion.md` |
+| **Archivos** | `docs/cambios.md` |
 
 ### T5 · Reentrenar el modelo de partida
 
@@ -142,7 +142,7 @@
 | Campo | Valor |
 |---|---|
 | **ID** | T10 |
-| **Estado** | ⬜ Pendiente |
+| **Estado** | ✅ Terminada |
 | **Requisitos** | R3.2, R3.3, R4.1 |
 | **Objetivo** | Reducir la documentación a cuatro archivos de lectura (índice, experimentos, cambios y fichas) y dejar el resto solo como evidencia enlazada. |
 | **Criterios de terminado** | `docs/README.md` de 40 líneas o menos con: estado en 3 líneas, tabla de requisitos A–K (estado, evidencia `D##`/`C##`, fichas `T<n>`) y siguientes pasos enlazados a este `tasks.md`<br>`docs/experimentos.md` de 80 líneas o menos con columnas ID, fecha, pregunta, datos (n), resultado, conclusión y enlace a la evidencia; maestría como `M##` resumida por fase (mejor experimento de cada fase, enlazando a `experiments_master.md`) y doctorado como `D##`, uno por análisis (D01 diagnóstico de segmentación … D09 afectación en la base completa)<br>`docs/cambios.md` de 30 líneas o menos con una fila `C##` por cada commit `fix:`/`feat:` de código desde 2026-10-11: fecha, commit, archivo, cambio, `D##` que lo motivó, requisito y efecto medido<br>Eliminados (22 archivos, ≈1,800 líneas; quedan en el historial de git): `docs/scripts/*.md`, `fase_segmentacion.md`, `avance_presentacion.md`, `planning/doctorado/README.md`, los dos `resumen_avance.md`, `results/maestria/2026-05-28_*.md`, `results/maestria/2026-06-18_optimizacion.md`, `planning/maestria/plan_exploracion.md` y `arquitectura/propuesta_densenet_vector_fusion.md`; cualquier dato único que contengan queda antes en las tablas<br>Se conservan sin mover como evidencia o referencia: `results/doctorado/**`, `experiments_master.md`, `ablacion_backbones/`, `pipeline.md`, `arquitecturas.md`, `dataset_report.md`, `referencias.md`, `requirements.md`, `design.md` y `guion_presentacion.md` |

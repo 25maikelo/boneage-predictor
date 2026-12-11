@@ -1,6 +1,6 @@
 # Diagnóstico de fallos: segmentación en producción (`hand-detector_00`)
 
-> Etapa 2 de [`fase_segmentacion.md`](../../../planning/doctorado/fase_segmentacion.md). Objetivo: caracterizar
+> Experimento D01 de [`experimentos.md`](../../../experimentos.md). Objetivo: caracterizar
 > dónde y por qué falla el modelo de segmentación realmente usado en el pipeline, antes de decidir
 > si vale la pena rehacer la grilla de arquitecturas o ablacionar el preprocesamiento.
 
@@ -83,3 +83,15 @@ región en piezas separadas, ej. el dedo medio partido en dos en `10534`), no re
   técnicas dirigidas al hallazgo 1 (loss con término de borde, post-procesamiento de componente
   conexo) en vez de un barrido genérico de backbones.
 - Pendiente de decidir con el usuario antes de ejecutar cualquiera de las dos.
+
+## Nota: colapso con `ENCODER_WEIGHTS=None`
+
+Experimento D02. Las configuraciones con backbone sin pesos preentrenados colapsan aun sin aumento
+de datos (runs 04 y 06), pero **no es un bug de código**: son dos causas distintas de un mismo
+síntoma. Con `trainable=False` (run 06) se congela un backbone aleatorio y el decoder converge
+al óptimo trivial de predecir solo fondo, que es lo esperable para esa configuración. Con
+`trainable=True` (run 04) el loss de entrenamiento baja de forma monótona (1.66 → 0.19), pero la
+exactitud de validación oscila entre épocas (0.878 → 0.106 → 0.848 → 0.164): inestabilidad al
+entrenar backbone y BatchNorm desde cero con el LR y las épocas actuales, y `EarlyStopping` se
+queda con una época mala por azar. Baja prioridad (nadie usa backbone sin preentrenar); sin
+corrección, documentado como limitación conocida.

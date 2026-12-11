@@ -211,7 +211,7 @@ Genera tabla comparativa de métricas, mapas de saliencia por segmento y anális
 **Uso:**
 `python src/10_age_range_analysis.py --experiment N [--bin-size 12] [--dataset both]`
 
-Descompone el error por intervalo de edad e identifica sesgos sistemáticos por rango etario. Ver [10_age_range_analysis.md](../scripts/10_age_range_analysis.md) para documentación completa.
+Descompone el error por intervalo de edad e identifica sesgos sistemáticos por rango etario.
 
 **Entrada:**
 `data/validation/`, `data/mex-validation/`, `experiments/N/models/`
@@ -228,7 +228,7 @@ Descompone el error por intervalo de edad e identifica sesgos sistemáticos por 
 **Uso:**
 `python src/11_paired_validation.py --experiments N1 N2 [N3 ...] [--source rsna|mex] [--test wilcoxon|bootstrap|both]`
 
-Compara dos o más experimentos sobre los mismos pacientes (Wilcoxon + bootstrap pareado, corrección de Holm). Ver [11_paired_validation.md](../scripts/11_paired_validation.md) para documentación completa.
+Compara dos o más experimentos sobre los mismos pacientes (Wilcoxon + bootstrap pareado, corrección de Holm).
 
 **Entrada:**
 `experiments/N/validation/plot_data.json`, `experiments/N/mex-validation/plot_data.json` (requiere haber corrido 07/08 primero)

@@ -149,3 +149,75 @@
 | **Pruebas requeridas** | Verificación de enlaces: todos los enlaces Markdown relativos de `docs/**/*.md` apuntan a archivos existentes (falla si se borran los archivos sin corregir sus referencias)<br>`grep` sin coincidencias de los nombres de los archivos eliminados en `docs/`, `src/` y `config/`<br>Cada cifra de `experimentos.md` y `cambios.md` coincide con su documento de evidencia (revisión fila por fila) |
 | **Presupuesto** | 2,100 líneas (≈1,800 son eliminaciones) |
 | **Archivos** | `docs/README.md`, `docs/experimentos.md`, `docs/cambios.md`, `docs/scripts/*.md`, `docs/planning/doctorado/README.md`, `docs/planning/doctorado/avance_presentacion.md`, `docs/planning/doctorado/fase_segmentacion.md`, `docs/planning/doctorado/tasks.md`, `docs/planning/doctorado/referencias.md`, `docs/planning/doctorado/design.md`, `docs/planning/pipeline.md`, `docs/planning/maestria/plan_exploracion.md`, `docs/results/maestria/2026-05-28_*.md`, `docs/results/maestria/2026-06-18_optimizacion.md`, `docs/arquitectura/propuesta_densenet_vector_fusion.md`, `docs/results/doctorado/*/resumen_avance.md`, `docs/results/doctorado/*/diagnostico.md`, `src/preprocessing/01_train_hand_detector.py`, `docs/specs/doctorado/tasks.md`<br>(en `design.md` y en `01_train_hand_detector.py` solo se corrigen enlaces o comentarios; editar `design.md` requiere además `autorizo especificación`) |
+
+## Fase 5. Calidad de código
+
+> Se recomienda hacer T11 → T12 → T13 antes de retomar T2–T4, para que los hooks ya revisen esas
+> tareas. T14 y T15 pueden esperar. Herramientas solo en Python (`ruff`, `pylint`, `pytest`): no
+> hay Node en el clúster. Las verificaciones se aplican a los archivos que cambian, no al código
+> antiguo completo, para no bloquear trabajo por deuda previa.
+
+### T11 · Configurar el linter y las reglas propias del proyecto
+
+| Campo | Valor |
+|---|---|
+| **ID** | T11 |
+| **Estado** | ⬜ Pendiente |
+| **Requisitos** | R3.3, R4.3 |
+| **Objetivo** | Tener una revisión automática de errores reales, buenas prácticas, duplicación y reglas del proyecto, y dejar el código actual sin errores reales. |
+| **Criterios de terminado** | `pyproject.toml` con `ruff` para Python 3.9: reglas `F`, `E` (sin `E501` ni `E402`), `B`, `SIM`, `NPY`, `UP`; en `docs/**/scripts/` solo `F`; excluye `venv/`, `data/`, `models/`, `experiments/`<br>`pylint` configurado solo con `duplicate-code` (8 líneas o más) para `src/`, `scripts/` y `config/`<br>`requirements-dev.txt` con versiones fijas de `ruff`, `pylint` y `pytest`, instalado en `venv/`<br>`scripts/check_project.py` detecta: rutas absolutas en código, `train_test_split`/`.sample()` sin `random_state`, parámetros de preprocesamiento definidos fuera de `config/preprocessing.py`, y archivos de `data/`/`models/` o de más de 5 MB (con lista permitida) entre los archivos indicados<br>`ruff check src scripts config` sin errores: se corrigen los 36 errores reales actuales sin cambiar el comportamiento |
+| **Pruebas requeridas** | `tests/test_check_project.py`: un caso por regla con archivos sintéticos que debe fallar y uno limpio que debe pasar<br>`python scripts/check_project.py` pasa sobre el repositorio actual<br>`ruff check` pasa |
+| **Presupuesto** | 300 líneas |
+| **Archivos** | `pyproject.toml`, `requirements-dev.txt`, `scripts/check_project.py`, `tests/test_check_project.py`, `tests/__init__.py`, `src/**/*.py`, `scripts/*.py`, `config/*.py` |
+
+### T12 · Instalar los hooks de calidad y de fichas
+
+| Campo | Valor |
+|---|---|
+| **ID** | T12 |
+| **Estado** | ⛔ Bloqueada: espera T11 |
+| **Requisitos** | R3.3 |
+| **Objetivo** | Que cada commit y cada edición de Claude pase por las revisiones de T11, y que las reglas de las fichas se cumplan solas. |
+| **Criterios de terminado** | `.githooks/pre-commit` corre `ruff`, `pylint duplicate-code` y `check_project.py` solo sobre los archivos del commit, y bloquea si fallan<br>`scripts/install_hooks.sh` configura `core.hooksPath=.githooks`<br>`.claude/settings.json` registra tres hooks en Python: `PostToolUse` (al editar un `.py` corre `ruff` sobre ese archivo y devuelve los errores), `PreToolUse` `task-guard` (en una rama `<rama>-T<n>` bloquea escribir fuera de **Archivos**, pasar el **Presupuesto**, empezar sin `apruebo T<n>`, editar `tasks.md` desde el shell y escribir en `.claude/hooks`) y `Stop` (en una rama de tarea no deja terminar si fallan las revisiones)<br>Las frases de autorización se registran con su vigencia de 12 h |
+| **Pruebas requeridas** | `tests/test_task_guard.py`: escritura fuera de Archivos, presupuesto excedido, inicio sin aprobación, edición de `tasks.md` por shell y escritura en `.claude/hooks` se bloquean; un caso permitido pasa<br>Demostración manual: un commit con un error de `ruff` es rechazado por el hook |
+| **Presupuesto** | 450 líneas |
+| **Archivos** | `.githooks/pre-commit`, `scripts/install_hooks.sh`, `.claude/settings.json`, `.claude/hooks/*.py`, `tests/test_task_guard.py`, `README.md` |
+
+### T13 · Probar las correcciones del preprocesamiento
+
+| Campo | Valor |
+|---|---|
+| **ID** | T13 |
+| **Estado** | ⛔ Bloqueada: espera T11 |
+| **Requisitos** | R4.1 |
+| **Objetivo** | Que cada corrección del preprocesamiento (C02, C04, C05, C06) tenga un caso de prueba, como exige R4.1. |
+| **Criterios de terminado** | Una prueba por corrección con imágenes sintéticas pequeñas: mano lejos del centro no pierde contenido al rotar (C04); rectángulo ya alineado con ángulo 90 no se gira (C05); los tonos oscuros quedan en 0 y no se reflejan (C06); CLAHE usa el `clipLimit` de `config/preprocessing.py` (C02)<br>Las pruebas corren en menos de 30 s sin GPU |
+| **Pruebas requeridas** | `pytest tests/test_preprocessing.py` pasa<br>Cada prueba falla contra la versión anterior a su corrección (se comprueba con `git stash`/`git show` del commit previo y se anota el resultado) |
+| **Presupuesto** | 200 líneas |
+| **Archivos** | `tests/test_preprocessing.py`, `tests/conftest.py` |
+
+### T14 · Unificar las funciones duplicadas
+
+| Campo | Valor |
+|---|---|
+| **ID** | T14 |
+| **Estado** | ⛔ Bloqueada: espera T11 y T13 |
+| **Requisitos** | R3.3, R5.2 |
+| **Objetivo** | Que `setup_gpu`, `get_optimizer`, `normalize_image`, `segment_spatial` y `load_all_models` existan una sola vez, sin cambiar los resultados del pipeline. |
+| **Criterios de terminado** | Cada función definida una sola vez en `src/utils/` e importada desde los scripts<br>Antes de unificar, se comprueba que las copias son equivalentes; si alguna difiere, se documenta y se conserva la variante necesaria<br>`pylint duplicate-code` sin reportes en `src/` |
+| **Pruebas requeridas** | `tests/test_common.py`: la función unificada da la misma salida que cada copia anterior con entradas fijas<br>Corrida de humo con `slurm/quicktest.slurm` sin errores<br>Suite completa de `pytest` |
+| **Presupuesto** | 300 líneas |
+| **Archivos** | `src/utils/common.py`, `src/06_training.py`, `src/07_validation.py`, `src/08_mex_validation.py`, `src/09_performance_analysis.py`, `src/10_age_range_analysis.py`, `src/preprocessing/00_download_dataset.py`, `src/preprocessing/01_train_hand_detector.py`, `src/preprocessing/04_segment_images.py`, `tests/test_common.py` |
+
+### T15 · Formatear el código de una sola vez (opcional)
+
+| Campo | Valor |
+|---|---|
+| **ID** | T15 |
+| **Estado** | ⛔ Bloqueada: espera T11 |
+| **Requisitos** | R3.3 |
+| **Objetivo** | Dar formato uniforme a todo el código en un solo commit sin cambios de lógica, para que después el formateo se pueda exigir en cada archivo. |
+| **Criterios de terminado** | `ruff format --check src scripts config` pasa<br>El commit solo contiene cambios de formato<br>Commit registrado en `.git-blame-ignore-revs` para que `git blame` lo ignore<br>El hook de T12 pasa a exigir formato |
+| **Pruebas requeridas** | Script que compara el AST de cada archivo antes y después (debe ser idéntico)<br>Suite completa de `pytest` |
+| **Presupuesto** | 7,000 líneas (todo formato) |
+| **Archivos** | `src/**/*.py`, `scripts/*.py`, `config/*.py`, `.git-blame-ignore-revs`, `.githooks/pre-commit` |

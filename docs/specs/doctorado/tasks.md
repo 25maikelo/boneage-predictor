@@ -264,3 +264,16 @@
 | **Pruebas requeridas** | `tests/test_estado_fichas.py` sobre un repositorio temporal: los campos del JSON, la ficha activa (paso, aprobación, presupuesto), la lectura de salidas de ejemplo de `squeue` y `sacct`, y la asociación de un trabajo con su ficha<br>`claude plugin validate .claude/skills/boneage-fichas` sin errores<br>`.claude/skills/boneage-fichas/hooks/register.test.tsx` con estado sembrado: el aviso aparece al 85 % del presupuesto y no al 50 %; la barra de estado muestra el texto esperado<br>Demostración manual: una sesión nueva en el repo abre el panel |
 | **Presupuesto** | 750 líneas |
 | **Archivos** | `.claude/skills/boneage-fichas/**`, `scripts/estado_fichas.py`, `tests/test_estado_fichas.py`, `README.md`, `docs/specs/doctorado/tasks.md` (solo el estado de T18) |
+
+### T19 · Limitar las rutas protegidas del task-guard al repositorio
+
+| Campo | Valor |
+|---|---|
+| **ID** | T19 |
+| **Estado** | ⬜ Pendiente |
+| **Requisitos** | R3.3 |
+| **Objetivo** | Que el task-guard proteja solo `.claude/hooks` y `docs/specs/*/tasks.md` de este repositorio, y no cualquier ruta que contenga `.claude`, `hooks` o `tasks.md`. |
+| **Criterios de terminado** | `task_guard.py` pasa a `check_bash` el directorio de trabajo del evento y la raíz del repositorio<br>Cada destino de escritura se resuelve contra ese directorio (rutas relativas, `~`, `..` y enlaces simbólicos con `realpath`) y solo se bloquea si cae dentro de `<raíz>/.claude/hooks` o es `<raíz>/docs/specs/*/tasks.md`, o si es un directorio que los contiene (`rm -r .claude`, `rm -r docs/specs`)<br>Un `cd` cambia el directorio contra el que se resuelven los destinos siguientes del mismo comando, en lugar de marcar todo como protegido<br>Se mantiene lo conservador de T17 cuando no se puede resolver el destino: comodines o variables en un destino que puede caer en una ruta protegida, `$(...)`, comillas invertidas e intérpretes (`python -c`, `bash -c`, etc.) que mencionan una ruta protegida<br>Los mensajes de bloqueo no cambian |
+| **Pruebas requeridas** | En `tests/test_task_guard.py`, comandos que deben pasar: escribir en `~/.claude/dev-mods/x/hooks/a.ts`, `rm -r /tmp/otro/.claude/hooks`, `echo x > /tmp/tasks.md`, y `cd /tmp && echo x > hooks/a` aunque el repo tenga `.claude/hooks`<br>Comandos que se deben seguir bloqueando: `echo x > .claude/hooks/a.py` desde la raíz, `rm ../.claude/hooks/guardlib.py` desde `src/`, la ruta absoluta del repo a `.claude/hooks/x.py`, `cd .claude && rm -r hooks`, `rm -r .claude`, `rm -r docs/specs` y `cp a.md docs/specs/x/tasks.md`<br>Las pruebas actuales del task-guard (T12 y T17) siguen pasando<br>Suite completa de `pytest` |
+| **Presupuesto** | 150 líneas |
+| **Archivos** | `.claude/hooks/guardlib.py`, `.claude/hooks/task_guard.py`, `tests/test_task_guard.py`, `docs/specs/doctorado/tasks.md` (solo el estado de T19) |

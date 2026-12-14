@@ -73,7 +73,7 @@
 | Campo | Valor |
 |---|---|
 | **ID** | T5 |
-| **Estado** | ⛔ Bloqueada: espera T3 y T4 |
+| **Estado** | ⛔ Bloqueada: espera T3 |
 | **Requisitos** | R4.2, R5.2 |
 | **Objetivo** | Entrenar el mismo modelo que el baseline, cambiando solo los datos de entrada por los corregidos, para aislar el efecto de las correcciones. |
 | **Criterios de terminado** | `experiments/100/config.py` idéntico al del baseline salvo la ruta de datos (diff revisado)<br>Entrenamiento completo con `metrics.json` y curvas guardadas en `experiments/100/`<br>Job SLURM registrado |
@@ -202,7 +202,7 @@
 | Campo | Valor |
 |---|---|
 | **ID** | T14 |
-| **Estado** | ⛔ Bloqueada: espera T13 y T16 (T16 toca los mismos scripts) |
+| **Estado** | ⛔ Bloqueada: espera T16 (toca los mismos scripts) |
 | **Requisitos** | R3.3, R5.2 |
 | **Objetivo** | Que `setup_gpu`, `get_optimizer`, `normalize_image`, `segment_spatial` y `load_all_models` existan una sola vez, sin cambiar los resultados del pipeline. |
 | **Criterios de terminado** | Cada función definida una sola vez en `src/utils/` e importada desde los scripts<br>Antes de unificar, se comprueba que las copias son equivalentes; si alguna difiere, se documenta y se conserva la variante necesaria<br>`pylint duplicate-code` sin reportes en `src/` |

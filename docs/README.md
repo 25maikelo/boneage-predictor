@@ -2,7 +2,7 @@
 
 **Estado (2026-12-14).** El sistema de maestría está publicado ([*Technologies* 14, 520](publicaciones/2026_Lozano-Lopez_Technologies_14_520.pdf)): 5.77 / 13.70 / 16.38 meses de error en validación interna, prueba RSNA y cohorte mexicana.
 En el doctorado se encontró que los fallos de segmentación vienen del recorte, y se corrigió el preprocesamiento en las 12,811 imágenes: recortes fallidos 641 → 220.
-Protocolo doctoral aprobado. Siguiente: probar las correcciones, regenerar la segmentación, reentrenar y medir su impacto.
+Protocolo aprobado; correcciones con pruebas (T13) y segmentación regenerada (T4: imágenes con regiones vacías 130 → 38). Siguiente: reentrenar y medir el impacto.
 
 | Leer | Para qué |
 |---|---|
@@ -17,7 +17,7 @@ Protocolo doctoral aprobado. Siguiente: probar las correcciones, regenerar la se
 | A | Revisión de la literatura | 🔄 | [referencias.md](planning/doctorado/referencias.md) | — |
 | B | Registro del protocolo | ✅ Protocolo aprobado | — | T1 |
 | C | Análisis del procedimiento existente | 🔄 Falta cuantificar la pérdida de la fusión | D01–D10 | — |
-| D | Corrección del flujo de procesamiento | 🔄 Preprocesamiento corregido; fusión sin iniciar | C01–C07 | T4–T9, T13, T16 |
+| D | Corrección del flujo de procesamiento | 🔄 Preprocesamiento y segmentación regenerados; fusión sin iniciar | C01–C08 | T4–T9, T13, T16 |
 | E | Evaluación con nuevos criterios | ⬜ | — | T3, T6, T16 |
 | F | Validación en población mexicana | ⬜ | M07 (n = 99) | T2 |
 | G | Comparación entre poblaciones | ⬜ | — | — |
@@ -28,8 +28,8 @@ Protocolo doctoral aprobado. Siguiente: probar las correcciones, regenerar la se
 
 ## Siguientes pasos
 
-1. **T4:** regenerar la segmentación sobre la base corregida (en curso: trabajo SLURM 566737).
-2. **T3 y T16:** fijar el protocolo de comparación y usar el preprocesamiento de producción en la validación (ambas antes de T6).
+1. **T3:** fijar el protocolo de comparación (desbloquea T5, el reentrenamiento).
+2. **T16:** usar el preprocesamiento de producción en la validación (antes de T6; desbloquea T14).
 3. **T2:** gestionar la base de datos mexicana ampliada con variables clínicas.
 
 ## Referencia

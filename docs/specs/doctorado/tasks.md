@@ -277,3 +277,16 @@
 | **Pruebas requeridas** | En `tests/test_task_guard.py`, comandos que deben pasar: escribir en `~/.claude/dev-mods/x/hooks/a.ts`, `rm -r /tmp/otro/.claude/hooks`, `echo x > /tmp/tasks.md`, y `cd /tmp && echo x > hooks/a` aunque el repo tenga `.claude/hooks`<br>Comandos que se deben seguir bloqueando: `echo x > .claude/hooks/a.py` desde la raíz, `rm ../.claude/hooks/guardlib.py` desde `src/`, la ruta absoluta del repo a `.claude/hooks/x.py`, `cd .claude && rm -r hooks`, `rm -r .claude`, `rm -r docs/specs` y `cp a.md docs/specs/x/tasks.md`<br>Las pruebas actuales del task-guard (T12 y T17) siguen pasando<br>Suite completa de `pytest` |
 | **Presupuesto** | 150 líneas |
 | **Archivos** | `.claude/hooks/guardlib.py`, `.claude/hooks/task_guard.py`, `tests/test_task_guard.py`, `docs/specs/doctorado/tasks.md` (solo el estado de T19) |
+
+### T20 · Skill para mantener la documentación al día
+
+| Campo | Valor |
+|---|---|
+| **ID** | T20 |
+| **Estado** | ⬜ Pendiente |
+| **Requisitos** | R3.2, R3.3 |
+| **Objetivo** | Que la documentación de lectura (`docs/README.md`, `experimentos.md`, `cambios.md`) se mantenga al día después de cada ficha, con una revisión automática que diga qué falta y una skill que lo corrija. |
+| **Criterios de terminado** | `scripts/revisar_docs.py` informa, sin escribir nada: enlaces Markdown relativos rotos en `docs/**/*.md` y `README.md`; `docs/README.md` de más de 40 líneas, `experimentos.md` de más de 80 y `cambios.md` de más de 30; commits desde 2026-10-11 que tocan `src/` o `config/` sin fila `C##` con su hash en `cambios.md`; carpetas de `docs/results/doctorado/` sin enlace desde `experimentos.md`; fichas terminadas que siguen en "Siguientes pasos" del README y fichas citadas en el README que no existen. Sale con 1 si hay avisos; `--json` para el panel<br>Skill `.claude/skills/actualizar-docs/SKILL.md`: corre el script, corrige cada aviso respetando las reglas de T10 (columnas, límites de líneas, `C##`/`D##`), actualiza la fecha y el estado del README, busca menciones viejas del estado de las fichas terminadas desde la última corrida, y nunca toca `tasks.md` salvo líneas de Estado<br>Integración: el panel `boneage-fichas` muestra el número de avisos de documentación; la secuencia de cierre de una ficha corre la skill en la rama base después de integrar (en la rama de tarea el task-guard no deja tocar docs fuera de Archivos) y hace un commit `docs:` aparte; `README.md` lo explica en la sección de hooks<br>Tras integrar, una primera corrida en `master` deja `revisar_docs.py` sin avisos |
+| **Pruebas requeridas** | `tests/test_revisar_docs.py` sobre un repositorio temporal: un caso por cada aviso (debe aparecer) y un repositorio limpio sin avisos<br>`python scripts/revisar_docs.py` corre en menos de 5 s<br>`claude plugin test` del panel sigue pasando<br>Suite completa de `pytest` |
+| **Presupuesto** | 400 líneas |
+| **Archivos** | `.claude/skills/actualizar-docs/SKILL.md`, `scripts/revisar_docs.py`, `tests/test_revisar_docs.py`, `scripts/estado_fichas.py`, `.claude/skills/boneage-fichas/**`, `README.md`, `docs/specs/doctorado/tasks.md` (solo el estado de T20) |

@@ -21,5 +21,5 @@ recortes fallidos 641 → 220 (D10). La segmentación se regeneró con `hand-det
 0 sin cargar; regiones vacías meñique 0, medio 34, pulgar 8, carpo 6 (antes 88, 34, 26, 39):
 imágenes con alguna vacía 130 → 38. En 20 al azar (semilla 42), 2 con máscara fragmentada (6515, 11892).
 
-Sin cambio de comportamiento (lint, comentarios o rutas en comentarios): `dc49090`, `ab408d5` (T10) y
-`3f4cff9` (T11).
+Sin cambio de comportamiento (lint, comentarios o rutas en comentarios): `dc49090`, `ab408d5` (T10),
+`3f4cff9` (T11) y `f49af75` (T21, docstrings de 02–04).

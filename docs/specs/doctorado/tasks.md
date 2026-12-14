@@ -257,7 +257,7 @@
 | Campo | Valor |
 |---|---|
 | **ID** | T18 |
-| **Estado** | ⬜ Pendiente |
+| **Estado** | ✅ Terminada |
 | **Requisitos** | R3.3 |
 | **Objetivo** | Que el panel de fichas se cargue en cada sesión del repo, muestre los trabajos de SLURM y avise de los problemas de la ficha activa antes de que el task-guard bloquee. |
 | **Criterios de terminado** | El mod vive en `.claude/skills/boneage-fichas/` y se carga solo al abrir una sesión en el repo; se borra la copia de `dev-mods`<br>La instantánea pasa a ser `scripts/estado_fichas.py` (ruff y `check_project` la revisan) y el mod la ejecuta, en vez de llevar el Python incrustado<br>Sección SLURM: trabajos de `squeue -u $USER` y los de los últimos 3 días de `sacct` (id, nombre, estado, duración); un fallido se ve en rojo; cada trabajo se asocia a la ficha cuyos Archivos incluyen `slurm/<nombre>.slurm`; sin SLURM la sección no aparece<br>Barra de estado en una rama de tarea: `T<n> · usadas/presupuesto · aprobada` o `sin apruebo`<br>Aviso encima del prompt solo cuando falta `apruebo`, se pasa del 80 % del presupuesto o hay archivos fuera de Archivos; dice cuál de los tres y qué hacer<br>Sección breve en `README.md` sobre el panel y `/fichas` |

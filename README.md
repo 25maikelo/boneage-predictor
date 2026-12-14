@@ -237,6 +237,13 @@ Al abrir Claude Code **dentro de este directorio**, `.claude/settings.json` acti
 frases de autorización en `.git/claude-task-guard.json`), la revisión de cada `.py` editado y una
 puerta de calidad al terminar cada respuesta.
 
+**Panel de fichas.** Claude Code carga solo el mod `.claude/skills/boneage-fichas/`: un panel con la
+ficha activa (paso, presupuesto, aprobación, archivos fuera de Archivos), las fichas y sus esperas, las
+autorizaciones vigentes, las ramas de tarea, los trabajos de SLURM de los últimos 3 días y la actividad.
+Se actualiza al terminar cada respuesta; `/fichas` lo abre si se cerró. En una rama de tarea muestra
+`T<n> · usadas/presupuesto` en la barra de estado y avisa sobre el prompt si falta `apruebo`, se pasa
+del 80 % del presupuesto o hay archivos fuera. Los datos salen de `scripts/estado_fichas.py`.
+
 ---
 
 ## Configuración

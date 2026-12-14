@@ -1,0 +1,6 @@
+{
+  "name": "boneage-fichas",
+  "version": "0.2.0",
+  "description": "Panel con el estado de las fichas T<n> de boneage-predictor: ficha activa, presupuesto, aprobaciones, ramas, SLURM y actividad.",
+  "types": "./types/index.d.ts"
+}

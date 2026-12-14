@@ -291,3 +291,16 @@
 | **Pruebas requeridas** | `tests/test_revisar_docs.py` sobre un repositorio temporal: un caso por cada aviso (debe aparecer) y un repositorio limpio sin avisos<br>`python scripts/revisar_docs.py` corre en menos de 5 s<br>`claude plugin test` del panel sigue pasando<br>Suite completa de `pytest` |
 | **Presupuesto** | 400 líneas |
 | **Archivos** | `.claude/skills/actualizar-docs/SKILL.md`, `scripts/revisar_docs.py`, `tests/test_revisar_docs.py`, `scripts/estado_fichas.py`, `.claude/skills/boneage-fichas/**`, `README.md`, `docs/specs/doctorado/tasks.md` (solo el estado de T20) |
+
+### T21 · Avisar de rutas inexistentes en la documentación y corregir los docstrings de 02–04
+
+| Campo | Valor |
+|---|---|
+| **ID** | T21 |
+| **Estado** | ⬜ Pendiente |
+| **Requisitos** | R3.2, R3.3 |
+| **Objetivo** | Que la documentación y los docstrings de los scripts no citen archivos o carpetas que ya no existen. |
+| **Criterios de terminado** | `scripts/revisar_docs.py` agrega el aviso "ruta inexistente" para: rutas en comillas invertidas de `docs/**/*.md` y `README.md` que empiezan por `src/`, `config/`, `scripts/`, `slurm/`, `tests/`, `docs/`, `experiments/`, `.claude/`, `.githooks/`, `data/` o `models/`; y rutas en las líneas `Entrada:`/`Salida:` de los docstrings de `src/**/*.py`. Se saltan `docs/results/**`, `docs/specs/**` (las fichas citan archivos por crear) y los marcadores (`<…>`, `{…}`, `*`, `N`, `NN`, `_NN`). Las rutas de código se comparan con `git ls-files`; las de `data/` y `models/`, con el disco, solo si esa carpeta existe<br>Los docstrings de `02_frame_and_zoom.py`, `03_histogram_equalization.py` y `04_segment_images.py` citan las rutas reales (`data/images/raw`, `cropped`, `equalized`, `segmented`, `segmented_cropped`, `masks`); el de 04 dice además que una región vacía se guarda como 1×1 en modo `cropped` y que la corrida sale de `HAND_DETECTOR_RUN`<br>Tras integrar, `revisar_docs.py` en `master` sin avisos |
+| **Pruebas requeridas** | `tests/test_revisar_docs.py`: una ruta inexistente en un `.md` da aviso; un marcador y una ruta en `docs/specs/` no; un docstring con una salida inexistente da aviso<br>`python scripts/revisar_docs.py` corre en menos de 5 s<br>Suite completa de `pytest` |
+| **Presupuesto** | 150 líneas |
+| **Archivos** | `scripts/revisar_docs.py`, `tests/test_revisar_docs.py`, `src/preprocessing/02_frame_and_zoom.py`, `src/preprocessing/03_histogram_equalization.py`, `src/preprocessing/04_segment_images.py`, `docs/specs/doctorado/tasks.md` (solo el estado de T21) |

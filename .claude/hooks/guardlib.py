@@ -176,13 +176,33 @@ def _mention(text):
     return MSG_TASKS if "tasks.md" in text else MSG_HOOKS if ".claude" in text else None
 
 
-def _protected(target, in_claude):
-    """Motivo de bloqueo si escribir en target toca tasks.md o .claude/hooks; si no, None."""
-    norm, glob_chars = os.path.normpath(target), any(c in target for c in "*?[")
-    if fnmatch.fnmatch("tasks.md", os.path.basename(norm)):
+def _protected(path, root, destructive):
+    """Motivo de bloqueo si la ruta absoluta path es una protegida de root (o la contiene, si destructive)."""
+    hooks = os.path.realpath(os.path.join(root, ".claude", "hooks"))
+    specs = os.path.realpath(os.path.join(root, "docs", "specs"))
+    if os.path.dirname(os.path.dirname(path)) == specs and os.path.basename(path) == "tasks.md":
         return MSG_TASKS
-    if in_claude or (".claude" in norm and (glob_chars or "hooks" in norm or norm.endswith(".claude"))):
+    if path == hooks or path.startswith(hooks + os.sep):
         return MSG_HOOKS
+    if destructive and (path == specs or specs.startswith(path + os.sep) or (
+            path.startswith(specs + os.sep) and glob.glob(os.path.join(path, "**", "tasks.md"), recursive=True))):
+        return MSG_TASKS
+    if destructive and hooks.startswith(path + os.sep):
+        return MSG_HOOKS
+    return None
+
+
+def _resolve(target, cwd, root, destructive):
+    """Motivo de bloqueo de escribir en target desde cwd. Un comodín se expande como bash: si no
+    coincide con nada, queda literal. Con cwd desconocido, una ruta relativa se juzga por su texto."""
+    target = os.path.expanduser(target)
+    if cwd is None and not os.path.isabs(target):
+        return _mention(target) or (MSG_HOOKS if "hooks" in target else None)
+    pattern = os.path.join(cwd or "/", target)
+    for path in (glob.glob(pattern) if re.search(r"[*?\[]", target) else []) or [pattern]:
+        reason = _protected(os.path.realpath(path), root, destructive)
+        if reason:
+            return reason
     return None
 
 
@@ -204,13 +224,13 @@ def _split(cmd):
 
 
 def _write_targets(toks):
-    """(nombre del programa, argumentos, destinos de escritura) de un comando simple."""
+    """(nombre del programa, argumentos, [(destino de escritura, si borra lo que contiene)]) de un comando."""
     argv, targets, i = [], [], 0
     while i < len(toks):
         tok, nxt = toks[i], toks[i + 1] if i + 1 < len(toks) else ""
         if set(tok) <= set("<>&|") and ">" in tok:
             if not (tok.endswith("&") and (nxt.isdigit() or nxt == "-")) and nxt != "/dev/null":
-                targets.append(nxt)
+                targets.append((nxt, False))
             i += 2
         elif set(tok) <= set("<>&|") and "<" in tok:
             i += 2
@@ -223,39 +243,44 @@ def _write_targets(toks):
         return "", [], targets
     name, args = os.path.basename(argv[0]), argv[1:]
     paths = [a for a in args if not a.startswith("-")]
-    if name in ("tee", "rm", "rmdir", "unlink", "truncate", "shred", "mv"):
-        targets += paths
+    if name in ("rm", "rmdir", "unlink"):
+        targets += [(p, True) for p in paths]
+    elif name in ("tee", "truncate", "shred"):
+        targets += [(p, False) for p in paths]
     elif name == "sed" and any(re.match(r"^-[a-zA-Z]*i|^--in-place", a) for a in args):
-        targets += args
+        targets += [(a, False) for a in args]
     elif name == "dd":
-        targets += [a[3:] for a in args if a.startswith("of=")]
-    elif name in ("cp", "ln", "install") and paths:
+        targets += [(a[3:], False) for a in args if a.startswith("of=")]
+    elif name in ("cp", "ln", "install", "mv") and paths:
         dest = args[args.index("-t") + 1] if "-t" in args[:-1] else paths[-1]
-        is_dir = dest.endswith("/") or "." not in os.path.basename(dest) or os.path.isdir(dest)
-        targets += [dest] + [os.path.join(dest, os.path.basename(p)) for p in paths if p != dest and is_dir]
+        srcs = [p for p in paths if p != dest]
+        is_dir = dest.endswith("/") or "." not in os.path.basename(dest)
+        targets += [(dest, False)] + [(os.path.join(dest, os.path.basename(p)), False) for p in srcs if is_dir]
+        targets += [(p, True) for p in srcs if name == "mv"]
     elif name == "git" and paths and paths[0] in ("checkout", "restore", "rm", "mv"):
-        targets += args
+        targets += [(a, True) for a in args if a != "--"]
     return name, args, targets
 
 
-def check_bash(cmd):
-    """None si el comando de shell no escribe en tasks.md ni en .claude/hooks; si no, el motivo."""
-    if _mention(cmd) is None and not re.search(r"[*?\[]", cmd):
-        return None
+def check_bash(cmd, cwd=None, root=None):
+    """None si el comando, corrido en cwd, no escribe en tasks.md ni en .claude/hooks de root; si no, el motivo."""
+    cwd = os.path.realpath(cwd or os.getcwd())
+    root = os.path.realpath(root or repo_root(cwd) or cwd)
     try:
         commands = _split(cmd)
     except ValueError:
         return _mention(HEREDOC.sub("", cmd)) or _mention(cmd)
-    in_claude = False
     for toks in commands:
         name, args, targets = _write_targets(toks)
         if name == "cd":
-            in_claude = any(".claude" in a for a in args)
+            dest = os.path.expanduser(args[0] if args else "~")
+            known = (cwd is not None or os.path.isabs(dest)) and dest != "-" and not re.search(r"[$*?\[]", dest)
+            cwd = os.path.realpath(os.path.join(cwd or "/", dest)) if known else None
             continue
         if (name in OPAQUE or re.fullmatch(r"python[\d.]*", name)) and _mention(" ".join(toks)):
             return _mention(" ".join(toks))
-        for target in targets:
-            reason = _mention(cmd) if "$" in target else _protected(target, in_claude)
+        for target, destructive in targets:
+            reason = _mention(cmd) if "$" in target else _resolve(target, cwd, root, destructive)
             if reason:
                 return reason
     return None

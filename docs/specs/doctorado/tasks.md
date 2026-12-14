@@ -270,7 +270,7 @@
 | Campo | Valor |
 |---|---|
 | **ID** | T19 |
-| **Estado** | ⬜ Pendiente |
+| **Estado** | ✅ Terminada |
 | **Requisitos** | R3.3 |
 | **Objetivo** | Que el task-guard proteja solo `.claude/hooks` y `docs/specs/*/tasks.md` de este repositorio, y no cualquier ruta que contenga `.claude`, `hooks` o `tasks.md`. |
 | **Criterios de terminado** | `task_guard.py` pasa a `check_bash` el directorio de trabajo del evento y la raíz del repositorio<br>Cada destino de escritura se resuelve contra ese directorio (rutas relativas, `~`, `..` y enlaces simbólicos con `realpath`) y solo se bloquea si cae dentro de `<raíz>/.claude/hooks` o es `<raíz>/docs/specs/*/tasks.md`, o si es un directorio que los contiene (`rm -r .claude`, `rm -r docs/specs`)<br>Un `cd` cambia el directorio contra el que se resuelven los destinos siguientes del mismo comando, en lugar de marcar todo como protegido<br>Se mantiene lo conservador de T17 cuando no se puede resolver el destino: comodines o variables en un destino que puede caer en una ruta protegida, `$(...)`, comillas invertidas e intérpretes (`python -c`, `bash -c`, etc.) que mencionan una ruta protegida<br>Los mensajes de bloqueo no cambian |

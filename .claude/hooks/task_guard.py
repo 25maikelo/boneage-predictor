@@ -34,7 +34,7 @@ def main():
         return 0
     tool, inp = data.get("tool_name", ""), data.get("tool_input", {})
     if tool == "Bash":
-        reason = g.check_bash(inp.get("command", ""))
+        reason = g.check_bash(inp.get("command", ""), data.get("cwd") or os.getcwd(), root)
     elif tool in ("Edit", "Write", "MultiEdit", "NotebookEdit"):
         rel, text = new_content(root, tool, inp)
         reason = None if rel.startswith("..") else g.check_write(root, rel, text)

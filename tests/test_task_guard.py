@@ -103,6 +103,42 @@ def test_shell_con_escritura_protegida_bloquea(cmd, motivo):
     assert motivo in (g.check_bash(cmd) or "")
 
 
+@pytest.fixture
+def raiz(tmp_path):
+    for d in (".claude/hooks", "docs/specs/x", "src"):
+        os.makedirs(tmp_path / d)
+    (tmp_path / "docs/specs/x/tasks.md").write_text(TASKS, encoding="utf-8")
+    return os.path.realpath(tmp_path)
+
+
+@pytest.mark.parametrize("cmd, sub", [
+    ("echo x > ~/.claude/dev-mods/x/hooks/a.ts", ""),
+    ("rm -r /tmp/otro/.claude/hooks", ""),
+    ("echo x > /tmp/tasks.md", ""),
+    ("cd /tmp && echo x > hooks/a", ""),
+    ("rm *.pyc", ""),
+    ("mv src/a.py ..", "src"),
+])
+def test_rutas_fuera_del_repo_pasan(raiz, cmd, sub):
+    assert g.check_bash(cmd, os.path.join(raiz, sub), raiz) is None
+
+
+@pytest.mark.parametrize("cmd, sub, motivo", [
+    ("echo x > .claude/hooks/a.py", "", "hooks"),
+    ("rm ../.claude/hooks/guardlib.py", "src", "hooks"),
+    ("echo x > {raiz}/.claude/hooks/x.py", "/tmp", "hooks"),
+    ("cd .claude && rm -r hooks", "", "hooks"),
+    ("rm -r .claude", "", "hooks"),
+    ("rm -r ..", "src", "tasks.md"),
+    ("rm -r docs/specs", "", "tasks.md"),
+    ("rm docs/specs/*/task*", "", "tasks.md"),
+    ("cp a.md docs/specs/x/tasks.md", "", "tasks.md"),
+    ("cd - && rm -r hooks", "", "hooks"),
+])
+def test_rutas_protegidas_del_repo_bloquean(raiz, cmd, sub, motivo):
+    assert motivo in (g.check_bash(cmd.format(raiz=raiz), os.path.join(raiz, sub), raiz) or "")
+
+
 def test_hooks_bloqueados(repo):
     g.record_prompt(repo, "apruebo T1")
     assert "hooks" in g.check_write(repo, ".claude/hooks/x.py", "pass\n")

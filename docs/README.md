@@ -28,10 +28,9 @@ Protocolo doctoral aprobado. Siguiente: probar las correcciones, regenerar la se
 
 ## Siguientes pasos
 
-1. **T13:** probar las correcciones del preprocesamiento (antes de retomar T2–T4).
-2. **T4:** regenerar la segmentación sobre la base corregida.
-3. **T3 y T16:** fijar el protocolo de comparación y usar el preprocesamiento de producción en la validación (ambas antes de T6).
-4. **T2:** gestionar la base de datos mexicana ampliada con variables clínicas.
+1. **T4 y T13 en paralelo:** lanzar la regeneración de la segmentación en SLURM y probar las correcciones mientras corre.
+2. **T3 y T16:** fijar el protocolo de comparación y usar el preprocesamiento de producción en la validación (ambas antes de T6).
+3. **T2:** gestionar la base de datos mexicana ampliada con variables clínicas.
 
 ## Referencia
 

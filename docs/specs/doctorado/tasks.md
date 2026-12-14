@@ -152,8 +152,9 @@
 
 ## Fase 5. Calidad de código
 
-> Se recomienda hacer T11 → T12 → T13 antes de retomar T2–T4, para que los hooks ya revisen esas
-> tareas. T14 y T15 pueden esperar. Herramientas solo en Python (`ruff`, `pylint`, `pytest`): no
+> T13 y T4 van en paralelo: T4 no escribe código (corre `04_segment_images.py` en SLURM), así que
+> T13 se hace mientras corre su trabajo; si T13 encuentra un defecto en una corrección, se cancela el
+> trabajo antes de que termine. T14 y T15 pueden esperar. Herramientas solo en Python (`ruff`, `pylint`, `pytest`): no
 > hay Node en el clúster. Las verificaciones se aplican a los archivos que cambian, no al código
 > antiguo completo, para no bloquear trabajo por deuda previa.
 
@@ -190,10 +191,10 @@
 | **ID** | T13 |
 | **Estado** | ⬜ Pendiente |
 | **Requisitos** | R4.1 |
-| **Objetivo** | Que cada corrección del preprocesamiento (C02, C04, C05, C06) tenga un caso de prueba, como exige R4.1. |
-| **Criterios de terminado** | Una prueba por corrección con imágenes sintéticas pequeñas: mano lejos del centro no pierde contenido al rotar (C04); rectángulo ya alineado con ángulo 90 no se gira (C05); los tonos oscuros quedan en 0 y no se reflejan (C06); CLAHE usa el `clipLimit` de `config/preprocessing.py` (C02)<br>Las pruebas corren en menos de 30 s sin GPU |
-| **Pruebas requeridas** | `pytest tests/test_preprocessing.py` pasa<br>Cada prueba falla contra la versión anterior a su corrección (se comprueba con `git stash`/`git show` del commit previo y se anota el resultado) |
-| **Presupuesto** | 200 líneas |
+| **Objetivo** | Que cada corrección del preprocesamiento y de la ruta del segmentador (C02, C03, C04, C05, C06, C08) tenga un caso de prueba, como exige R4.1. |
+| **Criterios de terminado** | Una prueba por corrección con imágenes sintéticas pequeñas: mano lejos del centro no pierde contenido al rotar (C04); rectángulo ya alineado con ángulo 90 no se gira (C05); los tonos oscuros quedan en 0 y no se reflejan (C06); CLAHE usa el `clipLimit` de `config/preprocessing.py` (C02)<br>Con una carpeta de corridas falsa: `get_segmentation_model_path(run)` devuelve la corrida pedida aunque exista una más nueva (C03), y `HAND_DETECTOR_RUN` es `hand-detector_00` y `SEGMENTATION_MODEL_PATH` apunta a ella (C08)<br>C01 queda fuera: su lógica vive dentro de `main()` de `01_train_hand_detector.py` y probarla exige refactorizar código (ficha aparte)<br>Las pruebas corren en menos de 30 s sin GPU |
+| **Pruebas requeridas** | `pytest tests/test_preprocessing.py` pasa<br>Cada prueba falla contra la versión anterior a su corrección (`git show <commit>^:<archivo>` cargado en un módulo temporal); el docstring de cada prueba anota el commit de su corrección y que falló contra el anterior |
+| **Presupuesto** | 260 líneas |
 | **Archivos** | `tests/test_preprocessing.py`, `tests/conftest.py`, `docs/specs/doctorado/tasks.md` (solo el estado de T13) |
 
 ### T14 · Unificar las funciones duplicadas

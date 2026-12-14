@@ -1,8 +1,8 @@
 # Bone Age Predictor: documentación
 
-**Estado (2026-12-11).** El sistema de maestría está publicado ([*Technologies* 14, 520](publicaciones/2026_Lozano-Lopez_Technologies_14_520.pdf)): 5.77 / 13.70 / 16.38 meses de error en validación interna, prueba RSNA y cohorte mexicana.
+**Estado (2026-12-14).** El sistema de maestría está publicado ([*Technologies* 14, 520](publicaciones/2026_Lozano-Lopez_Technologies_14_520.pdf)): 5.77 / 13.70 / 16.38 meses de error en validación interna, prueba RSNA y cohorte mexicana.
 En el doctorado se encontró que los fallos de segmentación vienen del recorte, y se corrigió el preprocesamiento en las 12,811 imágenes: recortes fallidos 641 → 220.
-Siguiente: regenerar la segmentación, reentrenar y medir el impacto de las correcciones.
+Protocolo doctoral aprobado. Siguiente: probar las correcciones, regenerar la segmentación, reentrenar y medir su impacto.
 
 | Leer | Para qué |
 |---|---|

@@ -13,6 +13,10 @@
 | C05 | 2026-10-14 · `017d14e` | `02_frame_and_zoom.py` | Tolerancia en el ángulo de frontera de 90° | D06 | R4.1 | Afectaba a 362 de 12,811 (D10) |
 | C06 | 2026-10-14 · `018c402` | `03_histogram_equalization.py` | Saturar a 0 en vez de reflejar los negros | D07 | R4.1 | Afectaba a 12,722 de 12,811 (D10) |
 | C07 | 2026-10-14 · `085e55e` | `config/preprocessing.py` | 10 parámetros centralizados | Permitir ablaciones | R4.3 | Habilitó D09 |
+| C08 | 2026-10-14 · `4f91810` | `config/segmentation.py` | Corrida del segmentador fija en `hand-detector_00` (antes, la más nueva) | Con los nombres de modelo corregidos, la elección automática tomaría `hand-detector_34`, una corrida desechable | R4.3 | — |
 
 Con C02, C04, C05 y C06 se regeneraron las 12,811 imágenes (jobs SLURM 560591 y 561442):
 recortes fallidos 641 → 220 (D10). La segmentación todavía no se regenera ([T4](specs/doctorado/tasks.md)).
+
+Sin cambio de comportamiento (lint, comentarios o rutas en comentarios): `dc49090`, `ab408d5` (T10) y
+`3f4cff9` (T11).

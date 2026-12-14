@@ -36,7 +36,9 @@ Entrena el modelo UNet + MobileNetV2 para segmentación semántica de la mano en
 **Tiempo:**
 ~29 min (GPU)
 
-> El modelo activo es `hand-detector_00`. Se selecciona automáticamente vía `get_segmentation_model_path()`.
+> El modelo activo es `hand-detector_00`, fijado en `HAND_DETECTOR_RUN` de `config/segmentation.py`
+> (C03, C08). Si esa corrida falta, `get_segmentation_model_path()` cae en silencio a la más nueva.
+> C01 corrigió el aumento de datos (Dice 0.19 → 0.91 en la corrida 34, que es desechable).
 
 ---
 
@@ -45,6 +47,9 @@ Entrena el modelo UNet + MobileNetV2 para segmentación semántica de la mano en
 `src/preprocessing/02_frame_and_zoom.py`
 
 Rotación y recorte de las imágenes de rayos X. Incluye revisión manual de calidad (13 imágenes eliminadas, 190 volteadas — mano izquierda).
+Rota sobre un lienzo ampliado (C04) y no suma un giro de 90° cuando el rectángulo ya está alineado (C05).
+Las imágenes que no logra recortar se copian sin recortar y se registran con su causa en
+`data/images/crop_fallbacks.json` (C02): 220 de 12,811 (D08, D10).
 
 **Entrada:**
 `data/images/raw/` (12,811 imágenes tras revisión)
@@ -61,7 +66,8 @@ Rotación y recorte de las imágenes de rayos X. Incluye revisión manual de cal
 **Script:**
 `src/preprocessing/03_histogram_equalization.py`
 
-Ecualización adaptativa CLAHE para mejorar el contraste de las radiografías.
+Ecualización adaptativa CLAHE para mejorar el contraste de las radiografías. Los parámetros viven en
+`config/preprocessing.py` (C07): `clipLimit` 4.0 (C02) y saturación a [0, 255] sin reflejar los negros (C06).
 
 **Entrada:**
 `data/images/cropped/`
@@ -80,18 +86,39 @@ Ecualización adaptativa CLAHE para mejorar el contraste de las radiografías.
 
 Aplica el modelo de segmentación para extraer las 4 regiones anatómicas de cada imagen: `pinky`, `middle`, `thumb`, `wrist`. Genera también las máscaras de segmentación.
 
+**Uso:**
+`sbatch slurm/04_segment.slurm --mode both --padding 0.15`
+
+- `--mode spatial` (por defecto): cada región conserva su posición en la imagen completa → `segmented/`.
+- `--mode cropped`: cada región se recorta a su caja con `--padding` (fracción de la caja, 0.15) → `segmented_cropped/`. Una región no detectada se guarda como imagen de 1×1.
+- `--mode both`: las dos salidas con una sola inferencia.
+
 **Entrada:**
 `data/images/equalized/`
 
 **Salida:**
 - `data/images/segmented/{pinky,middle,thumb,wrist}/` — 51,244 imágenes (12,811 × 4)
+- `data/images/segmented_cropped/{pinky,middle,thumb,wrist}/` — 51,244 imágenes
 - `data/images/masks/` — 12,811 máscaras PNG
 
 **Modelo:**
 `models/hand-detector/hand-detector_00/models/modelo_segmentacion.h5`
 
 **Tiempo:**
-~2h 05 min (GPU)
+~2h 05 min (GPU); 1 h 49 min con `--mode both` (T4, job 566737)
+
+---
+
+### Versiones de datos
+
+| Versión | Carpetas | Preprocesamiento | Usada por |
+|---|---|---|---|
+| Maestría (jun 2026) | `data/images/maestria_2026-06/{segmented,segmented_cropped,masks}/` | Antes de C02–C08 | M07 y todos los experimentos ≤ 57 |
+| Doctorado (dic 2026) | `data/images/{cropped,equalized}/` (oct 2026), `{segmented,segmented_cropped,masks}/` (T4) | Con C02–C08 | Reentrenamiento (T5) en adelante |
+
+Los recortes y ecualizaciones de la maestría no se conservaron: las correcciones los sobrescribieron.
+`experiments/57/config.py` fija `SEGMENTS_FOLDER` en `data/images/segmented_cropped`, que ahora es la
+versión del doctorado: para reproducir M07, apúntalo a `maestria_2026-06/segmented_cropped`.
 
 ---
 
@@ -161,6 +188,10 @@ Entrena 4 modelos de segmento (uno por región anatómica) con K-Fold CV, luego 
 `python src/07_validation.py --experiment N`
 
 Evalúa el modelo fusionado sobre el dataset de validación RSNA. Genera mapas de saliencia, scatter plots y tabla resumen.
+
+> **Aviso:** 07, 08 y 10 tienen su propia copia del recorte y la ecualización, con la lógica de la
+> maestría, no la de producción (C02–C06). Hasta T16 sus cifras no son comparables con un modelo
+> entrenado con el preprocesamiento corregido.
 
 **Entrada:**
 `data/validation/` (1,425 imágenes), `experiments/N/models/fusion_model`

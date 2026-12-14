@@ -12,7 +12,8 @@ boneage-predictor/
 ├── config/
 │   ├── paths.py           ← Todas las rutas (fuente única de verdad)
 │   ├── experiment.py      ← Cargador de configuraciones de experimento
-│   └── segmentation.py    ← Hiperparámetros del detector de mano
+│   ├── preprocessing.py   ← Parámetros del recorte y la ecualización (02, 03)
+│   └── segmentation.py    ← Hiperparámetros y corrida activa del detector de mano
 ├── src/
 │   ├── preprocessing/
 │   │   ├── 00_download_dataset.py      ← Descarga imágenes de Kaggle
@@ -32,7 +33,10 @@ boneage-predictor/
 │   ├── 10_age_range_analysis.py
 │   └── 11_paired_validation.py
 ├── slurm/                  ← Scripts de SLURM (00–11, uno por paso de pipeline)
-├── scripts/                ← Utilidades sueltas: descarga/sync de datos, generación de reportes, tests manuales
+├── scripts/                ← Utilidades: datos, reportes, check_project.py, estado_fichas.py, revisar_docs.py
+├── tests/                  ← Pruebas con pytest (correcciones del preprocesamiento, hooks, panel)
+├── .claude/                ← Hooks de fichas y calidad, skills y panel de fichas
+├── .githooks/              ← pre-commit (se instala con scripts/install_hooks.sh)
 ├── experiments/
 │   └── NN/
 │       └── config.py       ← Hiperparámetros del experimento N
@@ -42,11 +46,12 @@ boneage-predictor/
 │   ├── training/           ← CSVs de entrenamiento
 │   ├── validation/         ← Dataset de validación estándar
 │   └── mex-validation/     ← Dataset de validación mexicano
-├── models/                 ← (gitignored) Modelos pre-entrenados
+├── models/                 ← (gitignored) Segmentadores (hand-detector_NN) y pesos preentrenados
 ├── logs/                   ← (gitignored) Logs de ejecución
 ├── docs/                   ← Documentación del proyecto, ver docs/README.md
+├── pyproject.toml          ← Configuración de ruff y pytest
 ├── requirements.txt
-└── .gitignore
+└── requirements-dev.txt    ← ruff, pylint, pytest
 ```
 
 > **Documentación completa**: este README cubre instalación y ejecución básica. Para
@@ -55,24 +60,11 @@ boneage-predictor/
 
 ---
 
-## Pipeline: Qué genera cada script y dónde lo guarda
+## Pipeline
 
-| # | Script | Entrada | Genera | Destino |
-|---|--------|---------|--------|---------|
-| 00 | `src/preprocessing/00_download_dataset.py` | Kaggle (RSNA Bone Age) | Imágenes PNG del dataset | `data/images/raw/` |
-| 01 | `src/preprocessing/01_train_hand_detector.py` | `data/hand-detector/images/` + `annotations/` | Modelo segmentador U-Net (×2), curvas de entrenamiento, tabla de métricas (Loss/Accuracy/IoU/Dice), predicción de prueba con overlay, visualizaciones de muestras | `models/modelo_segmentacion.h5`, `models/hand-detector/models/segmentation_model.h5`, `models/hand-detector/training_history/training_history.png`, `models/hand-detector/evaluation/performance_table.png`, `models/hand-detector/evaluation/test_prediction.png`, `models/hand-detector/evaluation/samples/` |
-| 02 | `src/preprocessing/02_frame_and_zoom.py` | `data/images/raw/` | Imágenes rotadas y recortadas | `data/images/cropped/` |
-| 03 | `src/preprocessing/03_histogram_equalization.py` | `data/images/cropped/` | Imágenes con CLAHE aplicado | `data/images/equalized/` |
-| 04 | `src/preprocessing/04_segment_images.py` | `data/images/equalized/` + `models/modelo_segmentacion.h5` | Segmentos: pinky, middle, thumb, wrist | `data/images/segmented/{pinky,middle,thumb,wrist}/` |
-| 05 | `src/05_dataset_analysis.py --experiment N` | `data/training/*.csv` + `data/images/segmented/` | CSV balanceado, estadísticas JSON, histogramas de distribución de edad (original/filtrado/balanceado), gráfico de proporción | `data/training/dataset_analysis/` |
-| 06 | `src/06_training.py --experiment N` | `data/images/segmented/` + `experiments/N/config.py` | Modelos de segmentos (con K-Fold CV opcional) + modelo de fusión, curvas de entrenamiento, métricas CV en JSON | `experiments/N/models/`, `experiments/N/training_history/` |
-| 07 | `src/07_validation.py --experiment N` | `data/validation/` + `experiments/N/models/` | Histograma de edades, pastel de sexo, tabla resumen MAE/tiempos, saliencias sobre muestras, dispersión real vs predicción | `experiments/N/validation/` |
-| 08 | `src/08_mex_validation.py --experiment N` | `data/mex-validation/` + `experiments/N/models/` | Histograma de edades, pastel de sexo, tabla resumen MAE, saliencias sobre muestras, dispersión real vs predicción | `experiments/N/mex-validation/` |
-| 09 | `src/09_performance_analysis.py --experiment N` | `experiments/N/models/` + `data/images/segmented/` | Saliencias sobre muestras del dataset, tabla comparativa (Loss/MAE train-val por modelo) | `experiments/N/evaluation/` |
-| 10 | `src/10_age_range_analysis.py --experiment N` | `data/validation/` + `data/mex-validation/` + `experiments/N/models/` | Error por rango de edad (bin configurable), sesgos sistemáticos | `experiments/N/age_range_analysis/` |
-| 11 | `src/11_paired_validation.py --experiments N1 N2 ...` | `experiments/N/validation/plot_data.json` (y/o `mex-validation/`) de varios experimentos | Pruebas pareadas (Wilcoxon + bootstrap, corrección de Holm) entre experimentos | Consola, o JSON con `--output` |
-
-Ver [`docs/planning/pipeline.md`](docs/planning/pipeline.md) para el detalle completo de cada script (entradas/salidas exactas, parámetros, comandos).
+`00 → 04` preprocesan (descarga, segmentador, recorte, CLAHE, segmentación en 4 regiones),
+`05 → 06` entrenan y `07 → 11` validan y analizan. Entradas, salidas, opciones y versiones de los
+datos de cada script: [`docs/planning/pipeline.md`](docs/planning/pipeline.md).
 
 ---
 
@@ -179,7 +171,7 @@ python src/preprocessing/02_frame_and_zoom.py
 python src/preprocessing/03_histogram_equalization.py
 
 # Paso 4: Segmentación en 4 regiones anatómicas
-python src/preprocessing/04_segment_images.py
+python src/preprocessing/04_segment_images.py --mode both   # spatial y cropped
 
 # Paso 5: Análisis y balanceo del dataset
 python src/05_dataset_analysis.py --experiment 26
@@ -214,7 +206,7 @@ sbatch slurm/00_download.slurm
 sbatch slurm/01_hand_detector.slurm
 sbatch slurm/02_frame_and_zoom.slurm
 sbatch slurm/03_histogram_equalization.slurm
-sbatch slurm/04_segment.slurm
+sbatch slurm/04_segment.slurm --mode both
 sbatch slurm/05_dataset_analysis.slurm 26
 sbatch slurm/06_training.slurm 26
 sbatch slurm/07_validation.slurm 26

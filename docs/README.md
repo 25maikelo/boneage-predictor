@@ -35,5 +35,5 @@ Protocolo aprobado; correcciones con pruebas (T13) y segmentación regenerada (T
 ## Referencia
 
 - **Plan formal:** [requirements.md](planning/doctorado/requirements.md), [design.md](planning/doctorado/design.md), [tasks.md histórico](planning/doctorado/tasks.md).
-- **Técnica:** [pipeline.md](planning/pipeline.md) (los 12 scripts), [arquitecturas.md](arquitectura/arquitecturas.md), [dataset_report.md](data/dataset_report.md).
+- **Técnica:** [pipeline.md](planning/pipeline.md) (los 12 scripts y las versiones de datos), [arquitecturas.md](arquitectura/arquitecturas.md), [dataset_report.md](data/dataset_report.md).
 - **Evidencia:** [`results/doctorado/`](results/doctorado/), [tabla maestra de la maestría](results/maestria/2026-07-22_experiments_master.md).

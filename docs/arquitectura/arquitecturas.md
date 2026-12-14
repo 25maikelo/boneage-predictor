@@ -2,6 +2,13 @@
 
 El pipeline soporta cinco modos de entrenamiento controlados por `MODEL_TYPE` en el `config.py` del experimento.
 
+> **Modelo publicado (M07, F-DenseNet121).** Experimento 57: `MODEL_TYPE = "backbone"` (modo 1) con
+> DenseNet121 a 224×224, género como entrada, `attention_loss`, sin validación cruzada. Segmentos en
+> modo `cropped` con padding 0.15, del segmentador `hand-detector_00`, sobre la segmentación de la
+> maestría (`data/images/maestria_2026-06/segmented_cropped/`, ver
+> [versiones de datos](../planning/pipeline.md#versiones-de-datos)). Error: 5.77 / 13.70 / 16.38 meses
+> en validación interna, prueba RSNA y cohorte mexicana ([experimentos.md](../experimentos.md), M07).
+
 ---
 
 ## Modo 1: Backbone (`MODEL_TYPE = "backbone"`)
@@ -235,3 +242,13 @@ IMAGE_SIZE          = (112, 112)
 DENSE_UNITS         = 256
 DROPOUT_RATE        = 0.5
 ```
+
+---
+
+## Fusión multimodal (doctorado, pendiente)
+
+Los cinco modos combinan las 4 regiones (y el género) con concatenación y capas densas. El doctorado
+reemplaza esa fusión por una que integre variables clínicas, con tres estrategias candidatas
+(temprana, intermedia y tardía) descritas en [design.md](../planning/doctorado/design.md), sección 2.
+La elección depende de las fichas T7–T9 de [tasks.md](../specs/doctorado/tasks.md); este documento se
+actualizará con la arquitectura elegida.

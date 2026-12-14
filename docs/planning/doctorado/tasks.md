@@ -1,4 +1,8 @@
-# Tasks: Doctorado
+# Tasks: Doctorado (histórico)
+
+> **Documento histórico.** Las tareas vigentes son las fichas `T<n>` de
+> [`docs/specs/doctorado/tasks.md`](../../specs/doctorado/tasks.md); aquí solo se marca qué tarea
+> cerró cada ficha. Las tareas de largo plazo (Requirements 7–11) siguen planeándose aquí.
 
 > Checklist accionable. Cada tarea referencia el requirement de
 > [requirements.md](requirements.md) que satisface. Marcar `[x]` al cerrar una tarea y añadir
@@ -33,8 +37,8 @@
 
 ## 2. Registro de Protocolo de Investigación (Requirement 2)
 
-- [ ] 2.1 Protocolo aprobado formalmente ante el comité/institución (trámite administrativo, no
-      requiere trabajo de código en este repositorio)
+- [x] 2.1 Protocolo aprobado formalmente ante el comité/institución (trámite administrativo, no
+      requiere trabajo de código en este repositorio). Cerrada con T1.
 
 ## 3. Análisis de Procedimiento Existente (Requirement 3)
 
@@ -97,7 +101,8 @@
 - [ ] 4.1.11 Síntesis y adopción. Experimentos de fusión
       end-to-end (mismo split/seed que experimentos previos) confirmando la mejora acumulada de
       los fixes de preprocesamiento en RSNA y MEX; actualizar `config/segmentation.py` y la
-      documentación del pipeline con la configuración ganadora
+      documentación del pipeline con la configuración ganadora. Avance: segmentación regenerada
+      sobre la base corregida (T4, job 566737); faltan T5 y T6.
 
 ### 4.2 Fusión multimodal (sub-hilo D2 de `design.md`, no iniciado)
 

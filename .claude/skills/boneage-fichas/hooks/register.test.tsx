@@ -20,7 +20,7 @@ function instantanea(usadas: number, aprobada = true): Estado {
   }
   return {
     generado: '2026-12-14 12:00', rama: 'master-T18', actual, fichas: [], ramas: [], autorizaciones: [],
-    siguientes: [], commitsPorDia: [], eventos: [], slurm: null,
+    siguientes: [], commitsPorDia: [], eventos: [], slurm: null, docs: [],
   }
 }
 

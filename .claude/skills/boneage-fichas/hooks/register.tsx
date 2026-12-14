@@ -8,7 +8,7 @@ const TITULO = 'Fichas · boneage'
 const SCRIPT = 'scripts/estado_fichas.py'
 
 // Cambia la etiqueta de `shape` si cambia la forma de Estado: descarta lo guardado por una versión anterior.
-const estado = atom({ plugin: 'boneage-fichas', key: 'estado' } as const, null, { shape: 'estado-2' })
+const estado = atom({ plugin: 'boneage-fichas', key: 'estado' } as const, null, { shape: 'estado-3' })
 const error = atom({ plugin: 'boneage-fichas', key: 'error' } as const, '', { shape: 'error-1' })
 const verTodas = atom({ plugin: 'boneage-fichas', key: 'verTodas' } as const, false, { shape: 'ver-1' })
 
@@ -236,6 +236,20 @@ export const register: Register = on => {
             ))}
           </Box>
         )}
+
+        <Box flexDirection="column">
+          <Text>
+            <Text bold>Documentación</Text>
+            <Text color={s.docs.length > 0 ? 'warning' : 'success'}>
+              {s.docs.length > 0 ? ` · ${s.docs.length} avisos: corre /actualizar-docs` : ' · al día'}
+            </Text>
+          </Text>
+          {s.docs.slice(0, 3).map(d => (
+            <Text wrap="truncate-end" dimColor>
+              {d.archivo}: {d.detalle}
+            </Text>
+          ))}
+        </Box>
 
         {s.autorizaciones.length > 0 && (
           <Box flexDirection="column">

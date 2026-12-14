@@ -244,6 +244,12 @@ Se actualiza al terminar cada respuesta; `/fichas` lo abre si se cerró. En una 
 `T<n> · usadas/presupuesto` en la barra de estado y avisa sobre el prompt si falta `apruebo`, se pasa
 del 80 % del presupuesto o hay archivos fuera. Los datos salen de `scripts/estado_fichas.py`.
 
+**Documentación al día.** `venv/bin/python scripts/revisar_docs.py` dice qué está desactualizado en
+`docs/` (enlaces rotos, límites de líneas, commits de código sin fila en `cambios.md`, resultados sin
+enlace en `experimentos.md`, fichas terminadas en "Siguientes pasos") sin cambiar nada; el panel muestra
+cuántos avisos hay. La skill `/actualizar-docs` los corrige. Se corre en `master` después de integrar
+cada ficha, con su propio commit `docs:`.
+
 ---
 
 ## Configuración

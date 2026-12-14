@@ -50,6 +50,7 @@ export type Estado = {
   commitsPorDia: number[]
   eventos: { fecha: string; asunto: string }[]
   slurm: Trabajo[] | null
+  docs: { tipo: string; archivo: string; detalle: string }[]
 }
 
 declare module 'claude-code' {

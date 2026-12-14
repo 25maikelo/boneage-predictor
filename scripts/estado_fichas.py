@@ -201,6 +201,15 @@ def trabajos_slurm(root, fichas, cards):
     return asociar(todos[:12], nombres_slurm(root), fichas, cards)
 
 
+def avisos_docs(root):
+    """Avisos de scripts/revisar_docs.py (T20) para el panel; [] si no se puede revisar."""
+    try:
+        import revisar_docs  # noqa: PLC0415 (revisar_docs importa este módulo)
+        return revisar_docs.revisar(root)
+    except Exception:  # noqa: BLE001 (el panel no debe caer por la revisión de docs)
+        return []
+
+
 def estado(root, hoy=None):
     fichas, cards = leer_fichas(root)
     store = g.load_store(root)
@@ -211,7 +220,7 @@ def estado(root, hoy=None):
             "actual": ficha_activa(root, fichas, cards, store), "fichas": fichas, "ramas": ramas_de_tarea(root),
             "autorizaciones": autorizaciones(store, {f["n"] for f in fichas if f["estado"] == "hecha"}),
             "siguientes": siguientes_pasos(root), "commitsPorDia": por_dia, "eventos": eventos,
-            "slurm": trabajos_slurm(root, fichas, cards)}
+            "slurm": trabajos_slurm(root, fichas, cards), "docs": avisos_docs(root)}
 
 
 if __name__ == "__main__":

@@ -11,9 +11,13 @@ Soporta dos estrategias de recorte, seleccionables con --mode:
   - both: genera ambas variantes en una sola pasada (una sola inferencia del
     modelo de segmentación por imagen).
 
-Entrada:  images/imagenes_ecualizadas/
-Salida:   images/segmentos_spatial/{pinky,middle,thumb,wrist}/   (modo spatial)
-          images/segmented_cropped/{pinky,middle,thumb,wrist}/  (modo cropped)
+En modo cropped, una región que el modelo no detecta se guarda como imagen de 1x1.
+La corrida del segmentador sale de HAND_DETECTOR_RUN (config/segmentation.py).
+
+Entrada:  data/images/equalized/
+Salida:   data/images/segmented/{pinky,middle,thumb,wrist}/          (modo spatial)
+          data/images/segmented_cropped/{pinky,middle,thumb,wrist}/  (modo cropped)
+          data/images/masks/                                         (siempre)
 
 Uso:
     python src/preprocessing/04_segment_images.py

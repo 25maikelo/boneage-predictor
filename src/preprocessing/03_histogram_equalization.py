@@ -3,8 +3,8 @@
 Paso 3: Ecualización adaptativa de histograma (CLAHE).
 Mejora el contraste de las imágenes recortadas.
 
-Entrada:  images/imagenes_recortadas/
-Salida:   images/imagenes_ecualizadas/
+Entrada:  data/images/cropped/
+Salida:   data/images/equalized/
 
 Uso:
     python src/preprocessing/03_histogram_equalization.py

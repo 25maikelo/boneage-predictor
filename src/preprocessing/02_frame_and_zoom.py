@@ -3,8 +3,9 @@
 Paso 2: Rotación y recorte de imágenes de rayos X de mano.
 Alinea horizontalmente el eje mayor de la mano y recorta el fondo.
 
-Entrada:  images/boneage-training-dataset/
-Salida:   images/imagenes_recortadas/
+Entrada:  data/images/raw/
+Salida:   data/images/cropped/
+          data/images/crop_fallbacks.json   (imágenes que no se pudieron recortar y su causa)
 
 Uso:
     python src/preprocessing/02_frame_and_zoom.py

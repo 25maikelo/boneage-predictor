@@ -83,3 +83,26 @@ def test_hash_en_nota_de_sin_efecto_cuenta_como_registrado(repo):
 def test_rango_de_fichas_en_readme(repo):
     escribir(repo, "docs/README.md", "Fichas T1–T3\n")
     assert detalles(repo) == ["T3 citada pero no existe"]
+
+
+def test_rutas_inexistentes_en_docs(repo):
+    escribir(repo, "docs/notas.md", "Ver `src/a.py`, `src/b.py`, `src/N/config.py` y `src/{x,y}.py`.\n")
+    escribir(repo, "docs/specs/x/otra.md", "Crear `src/nuevo.py`.\n")
+    commit(repo, "docs: notas")
+    assert detalles(repo) == ["ruta inexistente: src/b.py (línea 1)"]
+
+
+def test_rutas_inexistentes_en_docstrings(repo):
+    escribir(repo, "src/p.py", '"""Paso.\n\nEntrada:  src/a.py\nSalida:   src/\n          salida_vieja/{x,y}/\n'
+             '\nUso: otro/no/cuenta\n"""\n')
+    commit(repo, "src: p")
+    assert [x for x in detalles(repo) if "ruta" in x] == ["ruta inexistente en el docstring: salida_vieja/{x,y}/ (línea 5)"]
+
+
+def test_data_y_models_solo_si_existe_la_carpeta(repo):
+    escribir(repo, "docs/notas.md", "`data/images/raw/` y `models/x.h5`\n")
+    commit(repo, "docs: notas")
+    assert detalles(repo) == []
+    os.makedirs(os.path.join(repo, "data", "images", "raw"))
+    os.makedirs(os.path.join(repo, "models"))
+    assert detalles(repo) == ["ruta inexistente: models/x.h5 (línea 1)"]

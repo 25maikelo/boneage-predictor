@@ -249,3 +249,18 @@
 | **Pruebas requeridas** | En `tests/test_task_guard.py`, comandos que deben pasar: `grep … .claude/hooks/quality.py 2>/dev/null`, `cmd >/dev/null 2>&1`, `git commit -F - <<'EOF'` con un mensaje que menciona `tasks.md` y contiene `<correo@dominio>`, y `git add docs/specs/doctorado/tasks.md`<br>Comandos que se deben seguir bloqueando: `echo x > docs/specs/doctorado/tasks.md`, `echo x >> …/tasks.md`, `sed -i … tasks.md`, `tee …/tasks.md`, `cp a docs/specs/doctorado/tasks.md`, `mv a .claude/hooks/x.py`, `rm .claude/hooks/guardlib.py`, `git checkout -- …/tasks.md`, `python -c "open('…/tasks.md','w')"` y `cat <<EOF > …/tasks.md`<br>Las 8 pruebas actuales del task-guard siguen pasando<br>Suite completa de `pytest` |
 | **Presupuesto** | 180 líneas |
 | **Archivos** | `.claude/hooks/guardlib.py`, `tests/test_task_guard.py`, `docs/specs/doctorado/tasks.md` (solo el estado de T17) |
+
+## Fase 7. Herramientas del flujo de trabajo
+
+### T18 · Hacer permanente el panel de fichas y sumarle SLURM y avisos
+
+| Campo | Valor |
+|---|---|
+| **ID** | T18 |
+| **Estado** | ⬜ Pendiente |
+| **Requisitos** | R3.3 |
+| **Objetivo** | Que el panel de fichas se cargue en cada sesión del repo, muestre los trabajos de SLURM y avise de los problemas de la ficha activa antes de que el task-guard bloquee. |
+| **Criterios de terminado** | El mod vive en `.claude/skills/boneage-fichas/` y se carga solo al abrir una sesión en el repo; se borra la copia de `dev-mods`<br>La instantánea pasa a ser `scripts/estado_fichas.py` (ruff y `check_project` la revisan) y el mod la ejecuta, en vez de llevar el Python incrustado<br>Sección SLURM: trabajos de `squeue -u $USER` y los de los últimos 3 días de `sacct` (id, nombre, estado, duración); un fallido se ve en rojo; cada trabajo se asocia a la ficha cuyos Archivos incluyen `slurm/<nombre>.slurm`; sin SLURM la sección no aparece<br>Barra de estado en una rama de tarea: `T<n> · usadas/presupuesto · aprobada` o `sin apruebo`<br>Aviso encima del prompt solo cuando falta `apruebo`, se pasa del 80 % del presupuesto o hay archivos fuera de Archivos; dice cuál de los tres y qué hacer<br>Sección breve en `README.md` sobre el panel y `/fichas` |
+| **Pruebas requeridas** | `tests/test_estado_fichas.py` sobre un repositorio temporal: los campos del JSON, la ficha activa (paso, aprobación, presupuesto), la lectura de salidas de ejemplo de `squeue` y `sacct`, y la asociación de un trabajo con su ficha<br>`claude plugin validate .claude/skills/boneage-fichas` sin errores<br>`.claude/skills/boneage-fichas/hooks/register.test.tsx` con estado sembrado: el aviso aparece al 85 % del presupuesto y no al 50 %; la barra de estado muestra el texto esperado<br>Demostración manual: una sesión nueva en el repo abre el panel |
+| **Presupuesto** | 750 líneas |
+| **Archivos** | `.claude/skills/boneage-fichas/**`, `scripts/estado_fichas.py`, `tests/test_estado_fichas.py`, `README.md`, `docs/specs/doctorado/tasks.md` (solo el estado de T18) |

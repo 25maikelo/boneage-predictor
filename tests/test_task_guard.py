@@ -64,6 +64,45 @@ def test_tasks_md_por_shell_bloquea():
     assert g.check_bash("grep -n T1 docs/specs/x/tasks.md 2>/dev/null") is None
 
 
+COMMIT_HEREDOC = """git add docs/specs/x/tasks.md && git commit -q -F - <<'EOF'
+docs: cambia tasks.md
+
+Co-Authored-By: Alguien <correo@dominio>
+EOF
+git log --oneline -1"""
+
+
+@pytest.mark.parametrize("cmd", [
+    'grep -n "pylint" .claude/hooks/quality.py 2>/dev/null | head',
+    "python scripts/check_project.py >/dev/null 2>&1; cat docs/specs/x/tasks.md >&2",
+    COMMIT_HEREDOC,
+    "git add docs/specs/x/tasks.md",
+    'git commit -m "edita tasks.md y .claude/hooks > nada"',
+    "cp docs/specs/x/tasks.md.bak /tmp/copia.md && echo ok > /tmp/log",
+])
+def test_shell_sin_escritura_protegida_pasa(cmd):
+    assert g.check_bash(cmd) is None
+
+
+@pytest.mark.parametrize("cmd, motivo", [
+    ("echo x > docs/specs/x/tasks.md", "tasks.md"),
+    ("echo x >> docs/specs/x/tasks.md", "tasks.md"),
+    ("tee -a docs/specs/x/tasks.md", "tasks.md"),
+    ("cp a.md docs/specs/x/tasks.md", "tasks.md"),
+    ("git checkout -- docs/specs/x/tasks.md", "tasks.md"),
+    ("python -c \"open('docs/specs/x/tasks.md','w')\"", "tasks.md"),
+    ("cat <<EOF > docs/specs/x/tasks.md\nhola\nEOF", "tasks.md"),
+    ("rm docs/specs/*/task*", "tasks.md"),
+    ("echo $(cat docs/specs/x/tasks.md)", "tasks.md"),
+    ("mv a.py .claude/hooks/x.py", "hooks"),
+    ("rm .claude/hooks/guardlib.py", "hooks"),
+    ("cd .claude && rm -r hooks", "hooks"),
+    ("cp -t .claude/hooks x.py", "hooks"),
+])
+def test_shell_con_escritura_protegida_bloquea(cmd, motivo):
+    assert motivo in (g.check_bash(cmd) or "")
+
+
 def test_hooks_bloqueados(repo):
     g.record_prompt(repo, "apruebo T1")
     assert "hooks" in g.check_write(repo, ".claude/hooks/x.py", "pass\n")

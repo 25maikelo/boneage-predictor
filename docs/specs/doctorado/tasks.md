@@ -242,7 +242,7 @@
 | Campo | Valor |
 |---|---|
 | **ID** | T17 |
-| **Estado** | ⬜ Pendiente |
+| **Estado** | ✅ Terminada |
 | **Requisitos** | R3.3 |
 | **Objetivo** | Que el task-guard bloquee solo los comandos de shell que de verdad escriben en `tasks.md` o en `.claude/hooks`, sin frenar lecturas ni commits. |
 | **Criterios de terminado** | `check_bash` deja de buscar en el comando completo y revisa solo los destinos de escritura: el destino de cada redirección `>`/`>>`, los argumentos de `tee`, `sed -i`, `perl -i`, `truncate` y `dd of=`, el destino de `cp`, `mv` y `ln`, y los argumentos de `rm` y de `git checkout`/`git restore`<br>No cuentan como escritura: `/dev/null`, la duplicación de descriptores (`2>&1`, `>&2`), el cuerpo de un heredoc, el texto entre comillas y los argumentos de `git add` y `git commit`<br>Si el comando no se puede analizar (error de `shlex`, sustitución `$(...)` o comillas invertidas que mencionan una ruta protegida), y si `python -c`, `perl -e` o `bash -c` mencionan una ruta protegida, se sigue bloqueando como hoy<br>Los mensajes de bloqueo no cambian |

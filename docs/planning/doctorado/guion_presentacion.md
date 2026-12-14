@@ -45,7 +45,7 @@ Próximos pasos. Primero, la recopilación de las imágenes y sus parámetros en
 
 ### 11 · Cronograma  `0:35 · acumulado 7:20`
 
-Cronograma oficial del protocolo, 2026 a 2029, con el semestre actual marcado. El registro del protocolo, actividad B, está pendiente de aprobación: ya se cuenta con el acuse de recepción. Este semestre corresponde a la actividad C, el análisis del procedimiento existente, junto con la revisión de literatura continua. La actividad D, prevista para 2027 a 2028, ya se inició con la corrección del preprocesamiento. Y la actividad I, el artículo JCR, que estaba prevista para 2028, ya está completada: el artículo fue aprobado y publicado en Technologies este semestre.
+Cronograma oficial del protocolo, 2026 a 2029, con el semestre actual marcado. El registro del protocolo, actividad B, ya está completo: el comité aprobó el protocolo. Este semestre corresponde a la actividad C, el análisis del procedimiento existente, junto con la revisión de literatura continua. La actividad D, prevista para 2027 a 2028, ya se inició con la corrección del preprocesamiento. Y la actividad I, el artículo JCR, que estaba prevista para 2028, ya está completada: el artículo fue aprobado y publicado en Technologies este semestre.
 
 ### 12 · Referencias  `0:05 · acumulado 7:25`
 

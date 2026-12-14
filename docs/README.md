@@ -15,7 +15,7 @@ Siguiente: regenerar la segmentación, reentrenar y medir el impacto de las corr
 | Req | Objetivo | Estado | Evidencia | Fichas |
 |---|---|---|---|---|
 | A | Revisión de la literatura | 🔄 | [referencias.md](planning/doctorado/referencias.md) | — |
-| B | Registro del protocolo | ⛔ Espera dictamen (acuse recibido) | — | T1 |
+| B | Registro del protocolo | ✅ Protocolo aprobado | — | T1 |
 | C | Análisis del procedimiento existente | 🔄 Falta cuantificar la pérdida de la fusión | D01–D10 | — |
 | D | Corrección del flujo de procesamiento | 🔄 Preprocesamiento corregido; fusión sin iniciar | C01–C07 | T4–T9, T13, T16 |
 | E | Evaluación con nuevos criterios | ⬜ | — | T3, T6, T16 |

@@ -19,7 +19,7 @@
 | Campo | Valor |
 |---|---|
 | **ID** | T1 |
-| **Estado** | ⛔ Bloqueada: espera el dictamen del comité (acuse de recibo ya entregado) |
+| **Estado** | ✅ Terminada |
 | **Requisitos** | R2.1, R2.2 |
 | **Objetivo** | Tener el protocolo de investigación aprobado formalmente, que es la base de todo el plan doctoral. |
 | **Criterios de terminado** | Dictamen de aprobación recibido y archivado<br>Si el comité pide ajustes, el cambio y su justificación quedan registrados en el plan |

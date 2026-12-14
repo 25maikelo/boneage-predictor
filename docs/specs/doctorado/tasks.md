@@ -189,7 +189,7 @@
 | Campo | Valor |
 |---|---|
 | **ID** | T13 |
-| **Estado** | ⬜ Pendiente |
+| **Estado** | ✅ Terminada |
 | **Requisitos** | R4.1 |
 | **Objetivo** | Que cada corrección del preprocesamiento y de la ruta del segmentador (C02, C03, C04, C05, C06, C08) tenga un caso de prueba, como exige R4.1. |
 | **Criterios de terminado** | Una prueba por corrección con imágenes sintéticas pequeñas: mano lejos del centro no pierde contenido al rotar (C04); rectángulo ya alineado con ángulo 90 no se gira (C05); los tonos oscuros quedan en 0 y no se reflejan (C06); CLAHE usa el `clipLimit` de `config/preprocessing.py` (C02)<br>Con una carpeta de corridas falsa: `get_segmentation_model_path(run)` devuelve la corrida pedida aunque exista una más nueva (C03), y `HAND_DETECTOR_RUN` es `hand-detector_00` y `SEGMENTATION_MODEL_PATH` apunta a ella (C08)<br>C01 queda fuera: su lógica vive dentro de `main()` de `01_train_hand_detector.py` y probarla exige refactorizar código (ficha aparte)<br>Las pruebas corren en menos de 30 s sin GPU |

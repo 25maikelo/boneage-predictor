@@ -16,7 +16,10 @@
 | C08 | 2026-10-14 · `4f91810` | `config/segmentation.py` | Corrida del segmentador fija en `hand-detector_00` (antes, la más nueva) | Con los nombres de modelo corregidos, la elección automática tomaría `hand-detector_34`, una corrida desechable | R4.3 | — |
 
 Con C02, C04, C05 y C06 se regeneraron las 12,811 imágenes (jobs SLURM 560591 y 561442):
-recortes fallidos 641 → 220 (D10). La segmentación todavía no se regenera ([T4](specs/doctorado/tasks.md)).
+recortes fallidos 641 → 220 (D10). La segmentación se regeneró con `hand-detector_00` (job 566737,
+[T4](specs/doctorado/tasks.md)): 12,811 imágenes por región en `segmented/` y `segmented_cropped/`,
+0 sin cargar; regiones vacías meñique 0, medio 34, pulgar 8, carpo 6 (antes 88, 34, 26, 39):
+imágenes con alguna vacía 130 → 38. En 20 al azar (semilla 42), 2 con máscara fragmentada (6515, 11892).
 
 Sin cambio de comportamiento (lint, comentarios o rutas en comentarios): `dc49090`, `ab408d5` (T10) y
 `3f4cff9` (T11).

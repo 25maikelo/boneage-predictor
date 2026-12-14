@@ -60,7 +60,7 @@
 | Campo | Valor |
 |---|---|
 | **ID** | T4 |
-| **Estado** | ⬜ Pendiente |
+| **Estado** | ✅ Terminada |
 | **Requisitos** | R4.2 |
 | **Objetivo** | Que las regiones segmentadas que usa el predictor salgan de las 12,811 imágenes ya recortadas y ecualizadas con las correcciones, no de las anteriores. |
 | **Criterios de terminado** | `04_segment_images.py` corrido sobre `data/images/equalized/` (job SLURM registrado)<br>`data/images/segmented/` y `segmented_cropped/` tienen las 4 regiones para cada imagen procesada, con fecha posterior a la ecualización (25 oct 2026)<br>Job, conteo de imágenes por región y de fallos registrados en `docs/cambios.md` (nota de regeneración) |

@@ -26,7 +26,7 @@ boneage-predictor/
 │   │   ├── fusion_utils.py  ← Capas de fusión con atención
 │   │   └── timing.py        ← Reporte de tiempos y logging a archivo
 │   ├── 05_dataset_analysis.py
-│   ├── 06_training.py       ← 5 modos vía MODEL_TYPE, ver docs/arquitectura/arquitecturas.md
+│   ├── 06_training.py       ← 5 modos vía MODEL_TYPE, ver src/ARQUITECTURAS.md
 │   ├── 07_validation.py
 │   ├── 08_mex_validation.py
 │   ├── 09_performance_analysis.py
@@ -48,15 +48,18 @@ boneage-predictor/
 │   └── mex-validation/     ← Dataset de validación mexicano
 ├── models/                 ← (gitignored) Segmentadores (hand-detector_NN) y pesos preentrenados
 ├── logs/                   ← (gitignored) Logs de ejecución
-├── docs/                   ← Documentación del proyecto, ver docs/README.md
+├── docs/                   ← Qué es el proyecto, su plan y los documentos formales
+├── results/                ← Experimentos y resultados por etapa, y cambios de código
+├── bibliografia/           ← Referencias comentadas
+├── presentaciones/         ← Guion y diapositivas
 ├── pyproject.toml          ← Configuración de ruff y pytest
 ├── requirements.txt
 └── requirements-dev.txt    ← ruff, pylint, pytest
 ```
 
 > **Documentación completa**: este README cubre instalación y ejecución básica. Para
-> arquitecturas, resultados de experimentos, y el estado actual del proyecto, ver
-> [`docs/README.md`](docs/README.md).
+> qué es el proyecto y su plan, ver [`docs/README.md`](docs/README.md); para los resultados,
+> [`results/README.md`](results/README.md).
 
 ---
 
@@ -64,7 +67,7 @@ boneage-predictor/
 
 `00 → 04` preprocesan (descarga, segmentador, recorte, CLAHE, segmentación en 4 regiones),
 `05 → 06` entrenan y `07 → 11` validan y analizan. Entradas, salidas, opciones y versiones de los
-datos de cada script: [`docs/planning/pipeline.md`](docs/planning/pipeline.md).
+datos de cada script: [`src/README.md`](src/README.md).
 
 ---
 
@@ -237,8 +240,9 @@ Se actualiza al terminar cada respuesta; `/fichas` lo abre si se cerró. En una 
 del 80 % del presupuesto o hay archivos fuera. Los datos salen de `scripts/estado_fichas.py`.
 
 **Documentación al día.** `venv/bin/python scripts/revisar_docs.py` dice qué está desactualizado en
-`docs/` (enlaces rotos, límites de líneas, commits de código sin fila en `cambios.md`, resultados sin
-enlace en `experimentos.md`, fichas terminadas en "Siguientes pasos") sin cambiar nada; el panel muestra
+los `.md` (enlaces y rutas rotas, límites de líneas, commits de código sin fila en `results/cambios.md`,
+etapas sin enlace en `results/README.md`, fichas terminadas que siguen pendientes en `docs/plan.md`) sin
+cambiar nada; el panel muestra
 cuántos avisos hay. La skill `/actualizar-docs` los corrige. Se corre en `master` después de integrar
 cada ficha, con su propio commit `docs:`.
 
@@ -276,7 +280,7 @@ Variables clave:
 
 | Variable | Descripción |
 |---|---|
-| `MODEL_TYPE` | Modo de arquitectura: `backbone`, `simple_cnn`, `backbone_vectors`, `unified_cnn`, `whole_hand`. Ver [`docs/arquitectura/arquitecturas.md`](docs/arquitectura/arquitecturas.md) |
+| `MODEL_TYPE` | Modo de arquitectura: `backbone`, `simple_cnn`, `backbone_vectors`, `unified_cnn`, `whole_hand`. Ver [`src/ARQUITECTURAS.md`](src/ARQUITECTURAS.md) |
 | `IMAGE_SIZE` | Tamaño de entrada del modelo (px) |
 | `BASE_MODEL_CHOICE` | Backbone: `vgg16`, `densenet121`, `inceptionv3`, `resnet50` |
 | `LOSS_FUNCTION_NAME` | Pérdida: `attention_loss`, `dynamic_attention_loss`, `custom_mse_loss`, `custom_huber_loss` |

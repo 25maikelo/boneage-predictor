@@ -783,7 +783,7 @@ def main():
     # ocurría porque AUG_BRIGHTNESS_RANGE solo se aplicaba al generador de imagen, nunca
     # al de máscara, lo que rompía la correspondencia imagen-máscara tras la primera
     # transformación geométrica y colapsaba el entrenamiento (ver
-    # docs/cambios.md, C01). El brillo se aplica aparte, con
+    # results/cambios.md, C01). El brillo se aplica aparte, con
     # su propio muestreo aleatorio, solo sobre el canal de imagen ya separado.
     n_img_channels = x_train.shape[-1]
 

@@ -6,7 +6,7 @@ Configuración de los scripts de preprocesamiento:
 
 Centraliza los parámetros que antes estaban fijos dentro de cada función, para
 poder ablacionarlos sin editar el código del pipeline. Ver
-docs/results/doctorado/preprocesamiento_diagnostico/diagnostico.md para el diagnóstico
+results/04_correccion_preprocesamiento/informe.md para el diagnóstico
 que motivó varios de los valores por default actuales.
 """
 
@@ -27,7 +27,7 @@ DILATION_ITERATIONS = 4
 # cv2.minAreaRect devuelve angle=90 como valor de frontera para rectángulos ya
 # alineados a los ejes; dentro de esta tolerancia (grados) alrededor de 90 no
 # se aplica la corrección +90 de la lógica normal, para evitar una rotación
-# espuria de 90° en manos que ya estaban bien orientadas (ver diagnostico.md,
+# espuria de 90° en manos que ya estaban bien orientadas (ver informe.md,
 # hallazgo 5). Subir este valor hace la detección de "ya alineado" más laxa.
 ANGLE_BOUNDARY_TOLERANCE = 1.0
 
@@ -35,7 +35,7 @@ ANGLE_BOUNDARY_TOLERANCE = 1.0
 
 # Si el recorte final ocupa menos de esta fracción del área de la imagen
 # original, se descarta y se conserva la imagen completa sin recortar
-# (estado "discard_area"). Ver diagnostico.md, hallazgo 2: en la práctica esto
+# (estado "discard_area"). Ver informe.md, hallazgo 2: en la práctica esto
 # ocurre sobre todo en imágenes de contraste global muy bajo donde Otsu no
 # logra separar la mano del fondo.
 MIN_CROP_AREA_RATIO = 0.2
@@ -46,7 +46,7 @@ MIN_CROP_AREA_RATIO = 0.2
 # contraste local, pero también puede amplificar ruido. clipLimit=4.0 fue
 # validado contra clipLimit=2.0 (el default de OpenCV) sobre las 12,811
 # imágenes raw: preserva más contraste global y satura menos píxeles
-# (diagnostico.md, hallazgo 3).
+# (informe.md, hallazgo 3).
 CLAHE_CLIP_LIMIT = 4.0
 
 # Tamaño de la grilla de tiles sobre la que CLAHE calcula el histograma local.
@@ -64,7 +64,7 @@ BLEND_CLAHE_WEIGHT = 0.4
 # ─── 03_histogram_equalization.py: ajuste final de contraste/brillo ───────────
 
 # Ajuste lineal final: salida = clip(entrada * FINAL_CONTRAST_ALPHA + FINAL_CONTRAST_BETA, 0, 255).
-# Nota: no usar cv2.convertScaleAbs para aplicar esto (ver diagnostico.md,
+# Nota: no usar cv2.convertScaleAbs para aplicar esto (ver informe.md,
 # hallazgo 6): refleja en vez de saturar los valores que quedarían negativos,
 # corrompiendo los tonos más oscuros (el fondo de la radiografía).
 FINAL_CONTRAST_ALPHA = 0.9

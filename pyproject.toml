@@ -17,7 +17,7 @@ ignore = [
 
 [tool.ruff.lint.per-file-ignores]
 # Scripts de análisis: reproducen lógica antigua a propósito; solo errores reales (pyflakes).
-"docs/**/scripts/*.py" = ["E", "B", "SIM", "NPY", "UP"]
+"results/**/scripts/*.py" = ["E", "B", "SIM", "NPY", "UP"]
 
 [tool.pylint.main]
 disable = ["all"]

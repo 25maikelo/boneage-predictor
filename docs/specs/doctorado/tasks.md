@@ -1,16 +1,13 @@
 # Doctorado: siguiente etapa — Tareas
 
-**Requisitos:** [requirements.md](../../planning/doctorado/requirements.md) · **Diseño:** [design.md](../../planning/doctorado/design.md)
+**Requisitos:** [requirements.md](requirements.md) · **Diseño:** [design.md](design.md)
 
 > Los requisitos se citan como `R<n>.<m>` = *Requirement n, criterio de aceptación m* del
 > `requirements.md` del doctorado. Estas fichas cubren solo las tareas abiertas de corto plazo
 > (próximos pasos del avance 2026B). Las tareas ya terminadas y las de largo plazo (Requirements 7–11)
-> siguen como historial y plan en [`docs/planning/doctorado/tasks.md`](../../planning/doctorado/tasks.md).
->
-> **Pendiente de `autorizo especificación`:** esta carpeta aún no tiene su propio
-> `requirements.md` (con las líneas `**Rama:**` y `**Estado:**`) ni `design.md`; por ahora enlaza a
-> los del plan del doctorado. Hasta definir la rama principal, las ramas de tarea se crean desde
-> `master` como `master-T<n>`.
+> siguen como historial y plan en [`historico.md`](historico.md). Las ramas de tarea se crean desde
+> `master` como `master-T<n>`. Las fichas terminadas antes de T22 citan las rutas que tenía entonces
+> el repositorio.
 
 ## Fase 1. Trámites y datos
 
@@ -38,7 +35,7 @@
 | **Criterios de terminado** | Al menos una institución con acuerdo o carta de colaboración firmada<br>Dictamen de ética obtenido, o confirmación escrita de que no se requiere<br>Documento con las variables clínicas disponibles, su formato, el número de pacientes y el procedimiento de anonimización |
 | **Pruebas requeridas** | Ninguna (gestión y documentación). |
 | **Presupuesto** | 80 líneas |
-| **Archivos** | `docs/planning/doctorado/datos_mexicanos.md`, `docs/specs/doctorado/tasks.md` (solo el estado de T2) |
+| **Archivos** | `docs/specs/doctorado/datos_mexicanos.md`, `docs/specs/doctorado/tasks.md` (solo el estado de T2) |
 
 ## Fase 2. Reentrenamiento con el preprocesamiento corregido
 
@@ -53,7 +50,7 @@
 | **Criterios de terminado** | Documento que fija el modelo baseline exacto (experimento y pesos)<br>Fija los conjuntos de evaluación: validación interna (n = 2,357), prueba independiente RSNA 10.8% (n = 1,393) y cohorte mexicana (n = 99)<br>Fija la semilla y el split, idénticos a los del baseline<br>Fija las métricas (MAE, sesgo, % dentro de ±6 y ±12 meses) y la prueba pareada (Wilcoxon con IC por bootstrap)<br>Fija el criterio de decisión, incluido cómo se reporta una mejora no significativa |
 | **Pruebas requeridas** | Ninguna (tarea sin código). |
 | **Presupuesto** | 120 líneas |
-| **Archivos** | `docs/planning/doctorado/protocolo_comparacion.md`, `docs/specs/doctorado/tasks.md` (solo el estado de T3) |
+| **Archivos** | `docs/specs/doctorado/protocolo_comparacion.md`, `docs/specs/doctorado/tasks.md` (solo el estado de T3) |
 
 ### T4 · Regenerar la segmentación sobre la base corregida
 
@@ -92,7 +89,7 @@
 | **Criterios de terminado** | MAE, sesgo y % dentro de ±6/±12 meses del modelo nuevo y del baseline en los tres conjuntos de T3<br>Prueba pareada con p-valor e IC 95% por conjunto<br>Conclusión explícita por conjunto, incluida la frase "no significativa" cuando corresponda<br>Reporte por imagen con mejores y peores casos por grupo de edad |
 | **Pruebas requeridas** | Reproducir con el script de evaluación y `--preproc maestria` (T16) la cifra publicada del baseline (13.70 meses en la prueba RSNA, 16.38 en la cohorte mexicana) antes de comparar<br>En la comparación, el baseline se evalúa con `--preproc maestria` y el modelo nuevo con `--preproc actual` (cada uno con el preprocesamiento con el que se entrenó); la variante usada queda registrada en cada salida |
 | **Presupuesto** | 250 líneas |
-| **Archivos** | `docs/results/doctorado/reentrenamiento/**`, `slurm/07_validation.slurm`, `slurm/08_mex_validation.slurm`, `slurm/11_paired_validation.slurm`, `docs/specs/doctorado/tasks.md` (solo el estado de T6) |
+| **Archivos** | `results/06_reentrenamiento/**`, `results/README.md`, `slurm/07_validation.slurm`, `slurm/08_mex_validation.slurm`, `slurm/11_paired_validation.slurm`, `docs/specs/doctorado/tasks.md` (solo el estado de T6) |
 
 ## Fase 3. Fusión multimodal
 
@@ -107,7 +104,7 @@
 | **Criterios de terminado** | `design.md` sección 2 responde: variables clínicas a usar y su codificación<br>Entrenamiento de extremo a extremo o por etapas, con justificación<br>Tratamiento del sexo (entrada, estratificación o ambos)<br>Las tres estrategias (temprana, intermedia, tardía) descritas con su punto de unión en la arquitectura |
 | **Pruebas requeridas** | Ninguna (tarea sin código). |
 | **Presupuesto** | 100 líneas |
-| **Archivos** | `docs/planning/doctorado/design.md`, `docs/specs/doctorado/tasks.md` (solo el estado de T7) |
+| **Archivos** | `docs/specs/doctorado/design.md`, `docs/specs/doctorado/tasks.md` (solo el estado de T7) |
 
 ### T8 · Implementar y comparar las estrategias de fusión
 
@@ -133,7 +130,7 @@
 | **Criterios de terminado** | Decisión registrada en `design.md` con las cifras de T8 que la justifican<br>Estrategias descartadas listadas con su motivo |
 | **Pruebas requeridas** | Ninguna (tarea sin código). |
 | **Presupuesto** | 60 líneas |
-| **Archivos** | `docs/planning/doctorado/design.md`, `docs/specs/doctorado/tasks.md` (solo el estado de T9) |
+| **Archivos** | `docs/specs/doctorado/design.md`, `docs/specs/doctorado/tasks.md` (solo el estado de T9) |
 
 ## Fase 4. Documentación
 
@@ -233,10 +230,10 @@
 | **Estado** | ⬜ Pendiente |
 | **Requisitos** | R4.1, R5.2 |
 | **Objetivo** | Que la validación preprocese las imágenes igual que el entrenamiento, para que la comparación de T6 sea válida. |
-| **Criterios de terminado** | Las funciones de recorte y ecualización viven en un solo módulo, `src/preprocessing/transforms.py`, en dos variantes: `actual` (con C02–C06) y `maestria` (la lógica anterior, idéntica a la que usaron los resultados publicados)<br>Los parámetros de la variante `maestria` (p. ej. `clipLimit` 2.0) se definen en `config/preprocessing.py` con prefijo `MAESTRIA_`, junto a los actuales (R4.3)<br>`02_frame_and_zoom.py` y `03_histogram_equalization.py` usan la variante `actual` de ese módulo, sin cambiar sus salidas<br>`07_validation.py`, `08_mex_validation.py` y `10_age_range_analysis.py` ya no definen `frame_and_zoom` ni `clahe_equalize`; aceptan `--preproc {actual,maestria}` (por defecto `actual`) y registran la variante usada en su salida<br>Desaparecen los tres comentarios `# check: ignore[param-preproc] ERROR CONOCIDO` de 07, 08 y 10, sin añadir otros `check: ignore`, y `check_project.py` sigue pasando<br>Fila nueva en `docs/cambios.md` |
+| **Criterios de terminado** | Las funciones de recorte y ecualización viven en un solo módulo, `src/preprocessing/transforms.py`, en dos variantes: `actual` (con C02–C06) y `maestria` (la lógica anterior, idéntica a la que usaron los resultados publicados)<br>Los parámetros de la variante `maestria` (p. ej. `clipLimit` 2.0) se definen en `config/preprocessing.py` con prefijo `MAESTRIA_`, junto a los actuales (R4.3)<br>`02_frame_and_zoom.py` y `03_histogram_equalization.py` usan la variante `actual` de ese módulo, sin cambiar sus salidas<br>`07_validation.py`, `08_mex_validation.py` y `10_age_range_analysis.py` ya no definen `frame_and_zoom` ni `clahe_equalize`; aceptan `--preproc {actual,maestria}` (por defecto `actual`) y registran la variante usada en su salida<br>Desaparecen los tres comentarios `# check: ignore[param-preproc] ERROR CONOCIDO` de 07, 08 y 10, sin añadir otros `check: ignore`, y `check_project.py` sigue pasando<br>Fila nueva en `results/cambios.md` |
 | **Pruebas requeridas** | `tests/test_transforms.py`: la variante `maestria` da exactamente la misma salida que la copia antigua de `07` (copiada al test desde el commit anterior) con imágenes sintéticas; la variante `actual` da la misma salida que `02`/`03` antes del cambio<br>`08_mex_validation.py --preproc maestria` con el modelo publicado reproduce 16.38 meses en la cohorte mexicana (job SLURM registrado)<br>Suite completa de `pytest` |
 | **Presupuesto** | 450 líneas |
-| **Archivos** | `src/preprocessing/transforms.py`, `config/preprocessing.py`, `src/preprocessing/02_frame_and_zoom.py`, `src/preprocessing/03_histogram_equalization.py`, `src/07_validation.py`, `src/08_mex_validation.py`, `src/10_age_range_analysis.py`, `slurm/07_validation.slurm`, `slurm/08_mex_validation.slurm`, `tests/test_transforms.py`, `docs/cambios.md`, `docs/specs/doctorado/tasks.md` (solo el estado de T16) |
+| **Archivos** | `src/preprocessing/transforms.py`, `config/preprocessing.py`, `src/preprocessing/02_frame_and_zoom.py`, `src/preprocessing/03_histogram_equalization.py`, `src/07_validation.py`, `src/08_mex_validation.py`, `src/10_age_range_analysis.py`, `slurm/07_validation.slurm`, `slurm/08_mex_validation.slurm`, `tests/test_transforms.py`, `tests/test_preprocessing.py`, `results/cambios.md`, `docs/specs/doctorado/tasks.md` (solo el estado de T16) |
 
 ### T17 · Evitar los falsos positivos del task-guard en el shell
 
@@ -310,7 +307,7 @@
 | Campo | Valor |
 |---|---|
 | **ID** | T22 |
-| **Estado** | ⬜ Pendiente |
+| **Estado** | ✅ Terminada |
 | **Requisitos** | R3.2, R3.3 |
 | **Objetivo** | Que `docs/` sea solo lo necesario para entender qué es el proyecto, qué usa y su plan (hecho, en curso y por hacer, con objetivo, método y justificación), y que los resultados se recorran en el orden en que se hizo el trabajo, sin divisiones artificiales. |
 | **Criterios de terminado** | **docs/** con tres documentos de lectura: `README.md` (≤ 40 líneas: qué es, estado en 3 líneas, índice), `proyecto.md` (≤ 60: problema, datos, procesamiento en 5 pasos, modelo publicado, herramientas; sin rutas, comandos ni parámetros) y `plan.md` (≤ 80: hecho / en curso / por hacer en orden, cada punto con objetivo, método, justificación y enlace a su etapa en `results/`; incluye la tabla de requisitos A–K); más `specs/doctorado/` con `requirements.md` y `design.md` (desde `planning/`), `tasks.md` e `historico.md` (el `tasks.md` de `planning/`)<br>**results/** por etapas consecutivas: `README.md` con una sola tabla cronológica `E01`–`E20` (M01–M09 → E01–E09, D01–D10 → E10–E19, T4 → E20); `01_eleccion_del_modelo/` → `02_articulo/` → `03_diagnostico_segmentacion/` → `04_correccion_preprocesamiento/` → `05_segmentacion_regenerada/`, cada una con `informe.md`, `figuras/`, `datos/` y `scripts/` (los `diagnostico.md`/`analisis.md` se renombran a `informe.md`; 01 y 05 reciben un informe corto nuevo; el PDF del artículo va a `02_articulo/` y `dataset_report.md` a `01_eleccion_del_modelo/`); `cambios.md` pasa a `results/cambios.md` con la columna Motivo en `E##`<br>**Fuera de docs/:** `pipeline.md` → `src/README.md`, `arquitecturas.md` → `src/ARQUITECTURAS.md`, el script del PDF de referencias → `scripts/`, `referencias.md` y sus PDF → `bibliografia/`, la presentación (`.pptx` y guion) → `presentaciones/`<br>Los scripts movidos y los comentarios de `config/preprocessing.py` y de 01 citan las rutas nuevas (los scripts no se vuelven a correr)<br>`revisar_docs.py`: límites README 40, `proyecto.md` 60, `plan.md` 80, `results/README.md` 80; "resultado sin enlace" sobre `results/0*/`; revisión de rutas incluye `results/`. La skill `actualizar-docs` y la sección de hooks del README raíz usan la estructura nueva<br>Las fichas terminadas de este archivo no se tocan (historial)<br>Tras integrar, `revisar_docs.py` en `master` sin avisos |

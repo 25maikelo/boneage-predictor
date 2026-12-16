@@ -1,9 +1,9 @@
 """Revisión de solo lectura de la documentación (T20): dice qué está desactualizado, no lo corrige.
 
-Avisa de enlaces relativos rotos, archivos de lectura que pasan su límite de líneas (T10), commits de
-código (`src/`, `config/`) cuyo hash no aparece en docs/cambios.md, carpetas de resultados del
-doctorado sin enlace desde docs/experimentos.md, fichas terminadas que siguen en "Siguientes pasos"
-del README, fichas citadas en el README que no existen y rutas citadas que no existen (en los .md y en
+Avisa de enlaces relativos rotos, documentos de lectura que pasan su límite de líneas (T22), commits de
+código (`src/`, `config/`) cuyo hash no aparece en results/cambios.md, etapas de results/ sin enlace
+desde results/README.md, fichas terminadas que siguen "En curso" o "Por hacer" en docs/plan.md, fichas
+citadas en docs/README.md o docs/plan.md que no existen y rutas citadas que no existen (en los .md y en
 las líneas Entrada:/Salida: de los docstrings de src/, T21). La skill actualizar-docs lo corrige.
 
   python scripts/revisar_docs.py [--json] [raíz]     sale con 1 si hay avisos
@@ -17,7 +17,9 @@ import subprocess
 import sys
 
 DESDE = "2026-10-11"
-LIMITES = {"docs/README.md": 40, "docs/experimentos.md": 80, "docs/cambios.md": 30}
+LIMITES = {"docs/README.md": 40, "docs/proyecto.md": 60, "docs/plan.md": 80, "results/README.md": 80,
+           "results/cambios.md": 30}
+CARPETAS_MD = ("docs", "results", "src", "bibliografia", "presentaciones")
 ENLACE = re.compile(r"\]\(([^)\s]+)\)")
 
 
@@ -29,10 +31,14 @@ def _leer(root, rel):
         return ""
 
 
+def _markdown(root):
+    archivos = [p for c in CARPETAS_MD for p in glob.glob(os.path.join(root, c, "**", "*.md"), recursive=True)]
+    return sorted(archivos) + [os.path.join(root, "README.md")]
+
+
 def enlaces_rotos(root):
-    archivos = sorted(glob.glob(os.path.join(root, "docs", "**", "*.md"), recursive=True))
     avisos = []
-    for path in archivos + [os.path.join(root, "README.md")]:
+    for path in _markdown(root):
         rel = os.path.relpath(path, root)
         for destino in ENLACE.findall(_leer(root, rel)):
             ruta = destino.split("#")[0]
@@ -56,34 +62,34 @@ def commits_sin_fila(root):
     """Commits de código sin su hash en cambios.md (como fila C## o en la nota de sin efecto)."""
     out = subprocess.run(["git", "log", f"--since={DESDE}", "--abbrev=7", "--format=%h|%s", "--", "src", "config"],
                          cwd=root, capture_output=True, text=True).stdout
-    cambios = _leer(root, "docs/cambios.md")
-    return [("cambio", "docs/cambios.md", f"{h} sin registrar: {s}")
+    cambios = _leer(root, "results/cambios.md")
+    return [("cambio", "results/cambios.md", f"{h} sin registrar: {s}")
             for h, s in (x.split("|", 1) for x in out.splitlines() if "|" in x) if h not in cambios]
 
 
 def resultados_sin_enlace(root):
-    texto = _leer(root, "docs/experimentos.md")
-    carpetas = sorted(glob.glob(os.path.join(root, "docs", "results", "doctorado", "*", "")))
-    return [("resultado", "docs/experimentos.md", f"results/doctorado/{os.path.basename(c[:-1])}/ sin enlace")
-            for c in carpetas if f"results/doctorado/{os.path.basename(c[:-1])}/" not in texto]
+    texto = _leer(root, "results/README.md")
+    etapas = sorted(os.path.basename(c[:-1]) for c in glob.glob(os.path.join(root, "results", "0*", "")))
+    return [("resultado", "results/README.md", f"{e}/ sin enlace") for e in etapas if f"{e}/" not in texto]
 
 
 def fichas_del_readme(root, fichas):
-    """Fichas citadas en docs/README.md que no existen, y terminadas que siguen en Siguientes pasos."""
-    texto, estado = _leer(root, "docs/README.md"), {f["n"]: f["estado"] for f in fichas}
+    """Fichas citadas en docs/README.md o docs/plan.md que no existen, y terminadas que siguen pendientes."""
+    plan, estado = _leer(root, "docs/plan.md"), {f["n"]: f["estado"] for f in fichas}
+    texto = _leer(root, "docs/README.md") + plan
     citadas = set()
     for a, b in re.findall(r"\bT(\d+)(?:[–-]T(\d+))?\b", texto):
         citadas.update(range(int(a), int(b or a) + 1))
-    avisos = [("ficha", "docs/README.md", f"T{n} citada pero no existe") for n in sorted(citadas - set(estado))]
-    m = re.search(r"^## Siguientes pasos\s*\n(.*?)(?=^## |\Z)", texto, re.S | re.M)
-    for n in sorted({int(x) for x in re.findall(r"\bT(\d+)\b", m.group(1) if m else "")}):
+    avisos = [("ficha", "docs/plan.md", f"T{n} citada pero no existe") for n in sorted(citadas - set(estado))]
+    pendiente = "".join(re.findall(r"^## (?:En curso|Por hacer)\s*\n(.*?)(?=^## |\Z)", plan, re.S | re.M))
+    for n in sorted({int(x) for x in re.findall(r"\bT(\d+)\b", pendiente)}):
         if estado.get(n) == "hecha":
-            avisos.append(("ficha", "docs/README.md", f"T{n} está terminada y sigue en Siguientes pasos"))
+            avisos.append(("ficha", "docs/plan.md", f"T{n} está terminada y sigue como pendiente"))
     return avisos
 
 
-PREFIJOS = ("src/", "config/", "scripts/", "slurm/", "tests/", "docs/", "experiments/", ".claude/", ".githooks/",
-            "data/", "models/")
+PREFIJOS = ("src/", "config/", "scripts/", "slurm/", "tests/", "docs/", "results/", "experiments/", ".claude/",
+            ".githooks/", "data/", "models/", "bibliografia/", "presentaciones/")
 MARCADOR = re.compile(r"[<>{}*$]|^(N|NN|N\d)$|_NN$")
 
 
@@ -127,9 +133,7 @@ def _docstring_rutas(texto):
 
 def rutas_inexistentes(root):
     git, avisos = _rutas_git(root), []
-    docs = [p for p in glob.glob(os.path.join(root, "docs", "**", "*.md"), recursive=True)
-            if not re.search(r"^docs/(results|specs)/", os.path.relpath(p, root))]
-    for path in sorted(docs) + [os.path.join(root, "README.md")]:
+    for path in [p for p in _markdown(root) if not re.match(r"docs/specs/|results/0", os.path.relpath(p, root))]:
         rel = os.path.relpath(path, root)
         for i, linea in enumerate(_leer(root, rel).splitlines(), 1):
             for ruta in re.findall(r"`([^`\s]+)`", linea):

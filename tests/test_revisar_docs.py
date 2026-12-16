@@ -12,9 +12,10 @@ TASKS = ("### T1 · Hecha\n\n| Campo | Valor |\n|---|---|\n| **Estado** | ✅ Te
          "### T2 · Abierta\n\n| Campo | Valor |\n|---|---|\n| **Estado** | ⬜ Pendiente |\n")
 LIMPIO = {
     "docs/specs/x/tasks.md": TASKS,
-    "docs/README.md": "# Docs\n\nVer [cambios](cambios.md).\n\n## Siguientes pasos\n\n1. **T2:** seguir.\n",
-    "docs/experimentos.md": "| D01 | [diag](results/doctorado/diag/x.md) |\n",
-    "docs/results/doctorado/diag/x.md": "evidencia\n",
+    "docs/README.md": "# Docs\n\nVer [plan](plan.md).\n",
+    "docs/plan.md": "# Plan\n\n## Hecho\n\nT1\n\n## Por hacer\n\nT2\n",
+    "results/README.md": "| E01 | [diag](01_diag/x.md) |\n",
+    "results/01_diag/x.md": "evidencia\n",
     "README.md": "# Repo\n",
 }
 
@@ -37,7 +38,7 @@ def repo(tmp_path):
         (tmp_path / rel).write_text(texto, encoding="utf-8")
     sh(tmp_path, "git", "init", "-q")
     h = commit(tmp_path, "base")
-    (tmp_path / "docs/cambios.md").write_text(f"| C01 | `{h}` |\n", encoding="utf-8")
+    (tmp_path / "results/cambios.md").write_text(f"| C01 | `{h}` |\n", encoding="utf-8")
     commit(tmp_path, "docs: cambios")
     return str(tmp_path)
 
@@ -59,23 +60,23 @@ def test_repositorio_limpio_sin_avisos(repo):
 def test_cada_aviso_aparece(repo):
     escribir(repo, "src/a.py", "x = 2\n")
     h = commit(repo, "fix: cambia a")
-    escribir(repo, "docs/README.md", "Ver [nada](nada.md). T9\n\n## Siguientes pasos\n\n1. **T1:** hecha.\n"
-             + "relleno\n" * 40)
-    escribir(repo, "docs/results/doctorado/nuevo/y.md", "z\n")
+    escribir(repo, "docs/README.md", "Ver [nada](nada.md). T9\n" + "relleno\n" * 40)
+    escribir(repo, "docs/plan.md", "## En curso\n\nT1\n\n## Por hacer\n\nT2\n")
+    escribir(repo, "results/02_nuevo/y.md", "z\n")
     d = detalles(repo)
     assert "enlace roto a nada.md" in d
     assert any(x.startswith("4") and "límite 40" in x for x in d)
     assert f"{h} sin registrar: fix: cambia a" in d
-    assert "results/doctorado/nuevo/ sin enlace" in d
+    assert "02_nuevo/ sin enlace" in d
     assert "T9 citada pero no existe" in d
-    assert "T1 está terminada y sigue en Siguientes pasos" in d
+    assert "T1 está terminada y sigue como pendiente" in d
 
 
 def test_hash_en_nota_de_sin_efecto_cuenta_como_registrado(repo):
     escribir(repo, "src/a.py", "x = 1  # comentario\n")
     h = commit(repo, "T11: lint")
     assert any("sin registrar" in x for x in detalles(repo))
-    with open(os.path.join(repo, "docs/cambios.md"), "a", encoding="utf-8") as f:
+    with open(os.path.join(repo, "results/cambios.md"), "a", encoding="utf-8") as f:
         f.write(f"\nSin cambio de comportamiento: `{h}` (lint).\n")
     assert rd.revisar(repo) == []
 

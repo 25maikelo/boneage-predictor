@@ -26,7 +26,7 @@ CODE_DIRS = ("src/", "scripts/", "config/")
 PREPROC_CONFIG = "config/preprocessing.py"
 MAX_BYTES = 5 * 1024 * 1024
 LARGE_ALLOWED = (
-    re.compile(r"^docs/publicaciones/[^/]+\.pdf$"),
+    re.compile(r"^results/02_articulo/[^/]+\.pdf$"),
     re.compile(r"^models/hand-detector/hand_detector_experiments\.pdf$"),
 )
 ABS_PATH = re.compile(r"^(/lustre/|/home/|/tmp/|/scratch/|[A-Za-z]:\\)")

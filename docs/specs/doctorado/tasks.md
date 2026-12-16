@@ -323,7 +323,7 @@
 | Campo | Valor |
 |---|---|
 | **ID** | T23 |
-| **Estado** | ⬜ Pendiente |
+| **Estado** | ✅ Terminada |
 | **Requisitos** | R3.2, R3.3 |
 | **Objetivo** | Que el presupuesto de una ficha mida el cambio real cuando se mueven archivos. Hoy un archivo movido cuenta como nuevo completo (en T22: 195,747 líneas contra unas 324 reales). |
 | **Criterios de terminado** | `used_lines` compara un archivo que git reconoce como movido (`git mv` o ya agregado al índice) contra su contenido en la ruta de origen, también al proyectar una escritura sobre él<br>Un movimiento que git no reconoce (archivo sin agregar o contenido muy distinto) se sigue contando completo<br>`changed_files` incluye la ruta de origen y la de destino, para que mover un archivo desde o hacia una ruta fuera de los Archivos de la ficha se siga detectando<br>No cambian las demás reglas del task-guard |

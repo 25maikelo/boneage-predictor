@@ -105,7 +105,10 @@ def _diff_lines(a, b):
 
 
 def _base_text(root, base, rel):
-    return git(root, "show", f"{base}:{rel}")
+    try:
+        return git(root, "show", f"{base}:{rel}")
+    except UnicodeDecodeError:  # binario: como en _current_text, no aporta líneas
+        return ""
 
 
 def _current_text(root, rel):
@@ -117,18 +120,28 @@ def _current_text(root, rel):
 
 
 def changed_files(root, base):
-    tracked = git(root, "diff", "--name-only", base).splitlines()
+    """Archivos distintos de la base; de uno movido salen las dos rutas, la de origen y la de destino."""
+    tracked = git(root, "diff", "--no-renames", "--name-only", base).splitlines()
     untracked = git(root, "ls-files", "--others", "--exclude-standard").splitlines()
     return sorted(set(tracked + untracked))
 
 
+def _moved(root, base):
+    """{destino: origen} de los archivos que git reconoce como movidos y cuyo origen ya no existe."""
+    out = git(root, "diff", "-M", "--diff-filter=R", "--name-status", base).splitlines()
+    pairs = [line.split("\t")[1:] for line in out]
+    return {new: old for old, new in pairs if not os.path.exists(os.path.join(root, old))}
+
+
 def used_lines(root, base, override=None):
-    """Líneas +/- contra la rama base; override = (rel, contenido nuevo) para proyectar una escritura."""
-    files = set(changed_files(root, base)) | ({override[0]} if override else set())
+    """Líneas +/- contra la rama base; override = (rel, contenido nuevo) para proyectar una escritura.
+    Un archivo movido se compara con su contenido en la ruta de origen, que ya no se cuenta aparte."""
+    moved, target = _moved(root, base), override[0] if override else None
+    files = (set(changed_files(root, base)) - set(moved.values())) | ({target} if target else set())
     total = 0
     for rel in files:
-        new = override[1] if override and rel == override[0] else _current_text(root, rel)
-        total += _diff_lines(_base_text(root, base, rel), new)
+        new = override[1] if rel == target else _current_text(root, rel)
+        total += _diff_lines(_base_text(root, base, moved.get(rel, rel)), new)
     return total
 
 

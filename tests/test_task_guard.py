@@ -58,6 +58,53 @@ def test_presupuesto_excedido_bloquea(repo):
     assert "presupuesto" in g.check_write(repo, "src/a.py", "".join(f"v{i} = {i}\n" for i in range(10)))
 
 
+@pytest.fixture
+def movido(repo):
+    """Repositorio con src/a.py (20 líneas) y un binario en la base, los dos movidos con git mv."""
+    sh(repo, "git", "checkout", "-q", "master")
+    with open(os.path.join(repo, "src/a.py"), "w") as f:
+        f.write(LARGO)
+    with open(os.path.join(repo, "src/b.bin"), "wb") as f:
+        f.write(b"\xff\xfe\x00\n" * 50)
+    sh(repo, "git", "add", ".")
+    sh(repo, "git", "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "largo")
+    sh(repo, "git", "checkout", "-q", "-B", "master-T1")
+    sh(repo, "git", "mv", "src/a.py", "src/c.py")
+    sh(repo, "git", "mv", "src/b.bin", "src/d.bin")
+    return repo
+
+
+LARGO = "".join(f"v{i} = {i}\n" for i in range(20))
+
+
+def test_archivo_movido_cuenta_solo_lo_que_cambia(movido):
+    assert g.used_lines(movido, "master") == 0
+    assert g.used_lines(movido, "master", ("src/c.py", LARGO.replace("v3 = 3", "v3 = 0"))) == 2
+    with open(os.path.join(movido, "src/c.py"), "w") as f:
+        f.write(LARGO.replace("v3 = 3", "v3 = 0"))
+    assert g.used_lines(movido, "master") == 2
+
+
+def test_archivo_nuevo_o_sin_agregar_cuenta_completo(movido):
+    assert g.used_lines(movido, "master", ("src/nuevo.py", LARGO)) == 20
+    sh(movido, "git", "reset", "-q")  # git ya no ve el movimiento: 20 borradas y 20 nuevas
+    assert g.used_lines(movido, "master") == 40
+
+
+def test_escribir_sobre_movido_respeta_presupuesto_y_origen_fuera_se_detecta(movido):
+    g.record_prompt(movido, "apruebo T1")
+    card = g.find_card(movido, 1)
+    card["Archivos"] = "`src/c.py`, `src/d.bin`"
+    assert g.scope_violations(movido, "master", card) == ["src/a.py", "src/b.bin"]
+    path = os.path.join(movido, "docs/specs/x/tasks.md")
+    with open(path, encoding="utf-8") as f:
+        texto = f.read().replace("`src/a.py`", "`src/*`").replace("5 líneas", "8 líneas")
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(texto)  # la propia ficha ya suma 4 líneas
+    assert g.check_write(movido, "src/c.py", LARGO.replace("v3 = 3", "v3 = 0")) is None
+    assert "presupuesto" in g.check_write(movido, "src/c.py", LARGO.replace(" = 1", " = 9"))
+
+
 def test_tasks_md_por_shell_bloquea():
     assert g.check_bash("sed -i 's/⬜/✅/' docs/specs/x/tasks.md")
     assert g.check_bash("echo hola >> docs/specs/x/tasks.md")

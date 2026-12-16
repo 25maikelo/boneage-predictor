@@ -21,4 +21,4 @@ recortes fallidos 641 → 220 (E19). La segmentación se regeneró con `hand-det
 [informe](05_segmentacion_regenerada/informe.md)).
 
 Sin cambio de comportamiento (lint, comentarios o rutas en comentarios): `dc49090`, `ab408d5` (T10),
-`3f4cff9` (T11) y `f49af75` (T21, docstrings de 02–04).
+`3f4cff9` (T11), `f49af75` (T21, docstrings de 02–04) y `7883dbd` (T22, rutas en comentarios).

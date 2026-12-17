@@ -22,6 +22,7 @@ Revisión de la literatura, continua durante todo el doctorado
 
 | Etapa | Objetivo | Método | Justificación | Ficha |
 |---|---|---|---|---|
+| 5b. Segmentador del artículo | Saber qué segmentador dio las cifras publicadas | Reevaluar el modelo publicado con la copia guardada en Drive | El archivo del clúster fue reemplazado en octubre | T25 |
 | 6. Protocolo de comparación | Fijar cómo se medirá la mejora | Elegir modelo de referencia, datos, métricas y prueba estadística | Decidirlo antes evita ajustar la prueba al resultado | T3 |
 | 7. Validación coherente | Evaluar con el mismo preprocesamiento del entrenamiento | Unificar el código de recorte y ecualización | Hoy la validación usa la versión anterior | T16 |
 | 8. Reentrenamiento | Obtener el modelo con datos corregidos | Misma configuración que la referencia; solo cambian los datos | Aísla el efecto de las correcciones | T5 |

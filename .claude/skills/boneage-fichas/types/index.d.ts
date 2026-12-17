@@ -51,6 +51,7 @@ export type Estado = {
   eventos: { fecha: string; asunto: string }[]
   slurm: Trabajo[] | null
   docs: { tipo: string; archivo: string; detalle: string }[]
+  respaldo?: string | null
 }
 
 declare module 'claude-code' {

@@ -251,6 +251,12 @@ export const register: Register = on => {
           ))}
         </Box>
 
+        {s.respaldo && (
+          <Text color="warning">
+            <Text bold>⚠ Copia en Drive</Text> · {s.respaldo}
+          </Text>
+        )}
+
         {s.autorizaciones.length > 0 && (
           <Box flexDirection="column">
             <Text bold>Autorizaciones vigentes</Text>

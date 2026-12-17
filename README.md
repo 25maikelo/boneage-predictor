@@ -396,15 +396,40 @@ Finalizado: 2026-03-11 15:42:00
 
 ---
 
-## Sincronización con Drive
+## Copia en Drive
 
-Al sincronizar la carpeta del proyecto, las siguientes carpetas **no son necesarias** para ejecutar el pipeline y pueden excluirse para ahorrar espacio:
+`scripts/respaldo.py` guarda en Drive (`BoneAgePredictor/respaldo`) lo que no está en GitHub. Cada paquete es un `.zip` sin cifrar:
 
-| Carpeta | Motivo |
-|---|---|
-| `venv/` | Entorno virtual de Python — se recrea con `pip install -r requirements.txt` |
-| `**/__pycache__/` | Caché de bytecode de Python — se regenera automáticamente |
-| `.git/` | Historial de Git — no necesario para solo ejecutar el código |
+| Paquete | Contenido | Cuándo |
+|---|---|---|
+| `resultados` | Todos los experimentos sin pesos, los exps 27 y 57 completos, el segmentador `hand-detector_00`, los CSV, los datos del detector, presentaciones y bibliografía | Cada semana |
+| `cohorte_mexicana` | `data/mex-validation` | Cada semana |
+| `base` | Imágenes originales y las procesadas de la maestría | Solo al pedirlo |
+
+Si nada cambió, no se crea un paquete nuevo. Se conservan las dos últimas versiones en el clúster y en Drive; las anteriores pasan a la papelera de Drive, donde ocupan espacio hasta 30 días. El panel de fichas avisa si la copia falla o lleva más de 9 días sin completarse.
+
+```bash
+python scripts/respaldo.py copiar                   # los dos paquetes semanales
+python scripts/respaldo.py copiar base              # las imágenes
+python scripts/respaldo.py copiar --sin-subir       # solo armar y comprobar
+```
+
+**Permiso de Drive.** Si vence, renovarlo en el clúster con `rclone config reconnect gdrive:` y autorizar desde el navegador.
+
+**Programación.** Línea de `crontab -e` en el nodo de acceso (domingos, 3:00):
+
+```
+0 3 * * 0 cd /ruta/al/proyecto && mkdir -p logs && nice venv/bin/python scripts/respaldo.py copiar >> logs/respaldo.log 2>&1
+```
+
+**Restaurar en otra computadora.** Clonar el repositorio, descargar de Drive cada `.zip` con su `.sha256` y, desde la raíz del repositorio:
+
+```bash
+python scripts/respaldo.py comprobar resultados_<fecha>.zip
+python -m zipfile -e resultados_<fecha>.zip .
+```
+
+`MANIFIESTO.json`, dentro del `.zip`, indica la fecha, el commit y la suma de cada archivo.
 
 ---
 

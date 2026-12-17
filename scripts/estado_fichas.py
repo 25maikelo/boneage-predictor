@@ -210,6 +210,15 @@ def avisos_docs(root):
         return []
 
 
+def aviso_respaldo(root):
+    """Aviso de scripts/respaldo.py (T24) si la copia en Drive falló o se atrasó; None si va bien."""
+    try:
+        import respaldo  # noqa: PLC0415 (el panel no debe caer por el respaldo)
+        return respaldo.aviso(root)
+    except Exception as e:  # noqa: BLE001
+        return f"no se pudo leer el estado de la copia: {e}"
+
+
 def estado(root, hoy=None):
     fichas, cards = leer_fichas(root)
     store = g.load_store(root)
@@ -220,7 +229,8 @@ def estado(root, hoy=None):
             "actual": ficha_activa(root, fichas, cards, store), "fichas": fichas, "ramas": ramas_de_tarea(root),
             "autorizaciones": autorizaciones(store, {f["n"] for f in fichas if f["estado"] == "hecha"}),
             "siguientes": siguientes_pasos(root), "commitsPorDia": por_dia, "eventos": eventos,
-            "slurm": trabajos_slurm(root, fichas, cards), "docs": avisos_docs(root)}
+            "slurm": trabajos_slurm(root, fichas, cards), "docs": avisos_docs(root),
+            "respaldo": aviso_respaldo(root)}
 
 
 if __name__ == "__main__":

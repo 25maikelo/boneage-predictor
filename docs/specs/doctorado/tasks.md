@@ -44,7 +44,7 @@
 | Campo | Valor |
 |---|---|
 | **ID** | T3 |
-| **Estado** | ⬜ Pendiente |
+| **Estado** | ✅ Terminada |
 | **Requisitos** | R5.1, R5.2, R5.3 |
 | **Objetivo** | Fijar antes de reentrenar contra qué, con qué datos y con qué prueba estadística se medirá el impacto de las correcciones. |
 | **Criterios de terminado** | Documento que fija el modelo baseline exacto (experimento y pesos)<br>Fija los conjuntos de evaluación: validación interna (n = 2,357), prueba independiente RSNA 10.8% (n = 1,393) y cohorte mexicana (n = 99)<br>Fija la semilla y el split, idénticos a los del baseline<br>Fija las métricas (MAE, sesgo, % dentro de ±6 y ±12 meses) y la prueba pareada (Wilcoxon con IC por bootstrap)<br>Fija el criterio de decisión, incluido cómo se reporta una mejora no significativa |

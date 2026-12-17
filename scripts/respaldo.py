@@ -29,7 +29,7 @@ PAQUETES = {
     "base": ["data/images/raw", "data/images/maestria_2026-06"],
 }
 AUTOMATICOS = ("resultados", "cohorte_mexicana")
-COMPLETOS = ("experiments/27/", "experiments/57/")  # los demás experimentos van sin pesos
+COMPLETOS = ("experiments/27/", "experiments/57/", "experiments/100/", "experiments/101/")  # el resto, sin pesos
 PESOS = (".keras", ".h5", ".pb", ".index", ".data-00000-of-00001")
 
 

@@ -10,7 +10,7 @@ import pytest
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "scripts"))
 import respaldo as rp  # noqa: E402
 
-DENTRO = ["experiments/03/training_history/h.json", "experiments/27/models/m.keras", "experiments/57/base.keras",
+DENTRO = ["experiments/03/training_history/h.json", "experiments/27/models/m.keras", "experiments/101/models/m.keras", "experiments/57/base.keras",
           "models/hand-detector/hand-detector_00/models/s.keras",
           "models/hand-detector/hand-detector_34/models/s.keras", "data/training/t.csv", "data/validation/v.csv",
           "data/hand-detector/a.json", "presentaciones/p.pptx", "bibliografia/b.pdf"]

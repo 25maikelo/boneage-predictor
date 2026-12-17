@@ -28,9 +28,10 @@ import json
 import shutil
 from sklearn.model_selection import train_test_split, KFold
 
-from config.paths import SEGMENTED_IMAGES_DIR, EQUALIZED_IMAGES_DIR, TRAINING_CSV
+from config.paths import SEGMENTED_IMAGES_DIR, EQUALIZED_IMAGES_DIR, TRAINING_CSV, get_segmentation_model_path
 from config.experiment import load_experiment_config, get_experiment_output_dir
 from src.utils.losses import LOSS_MAP, dynamic_attention_loss
+from src.utils.reproducibilidad import fijar_semillas, registrar, ruta_del_proyecto
 from src.utils.timing import report_timing, setup_logging, timer
 
 START_TIME = time.time()
@@ -503,8 +504,9 @@ def train_one_segment(args_tuple):
     segment, experiment_idx = args_tuple
     cfg = load_experiment_config(experiment_idx)
     cfg._experiment_idx = experiment_idx
-    if not hasattr(cfg, "SEGMENTS_FOLDER") or not os.path.isabs(cfg.SEGMENTS_FOLDER):
-        cfg.SEGMENTS_FOLDER = SEGMENTED_IMAGES_DIR
+    cfg.SEGMENTS_FOLDER = ruta_del_proyecto(getattr(cfg, "SEGMENTS_FOLDER", SEGMENTED_IMAGES_DIR), PROJECT_ROOT)
+    if hasattr(cfg, "SEED"):
+        fijar_semillas(cfg.SEED)
 
     exp_dir = get_experiment_output_dir(experiment_idx)
     models_dir = os.path.join(exp_dir, "models")
@@ -770,6 +772,8 @@ def train_fusion(cfg, exp_dir):
     if os.path.exists(fusion_path):
         print("Fusión ya entrenada, omitiendo.")
         return
+    if hasattr(cfg, "SEED"):
+        fijar_semillas(cfg.SEED)
     else:
         seg_paths = {seg: os.path.join(models_dir, f"{seg}_model")
                      for seg in cfg.SEGMENTS_ORDER}
@@ -1121,12 +1125,18 @@ def main():
     cfg._experiment_idx = args.experiment
     _experiment_idx_global = args.experiment
 
-    # Usar SEGMENTS_FOLDER del config; si no tiene ruta absoluta, usar paths.py
-    if not hasattr(cfg, "SEGMENTS_FOLDER") or not os.path.isabs(cfg.SEGMENTS_FOLDER):
-        cfg.SEGMENTS_FOLDER = SEGMENTED_IMAGES_DIR
+    # SEGMENTS_FOLDER del config (relativa a la raíz del proyecto) o, si no lo define, el de paths.py
+    cfg.SEGMENTS_FOLDER = ruta_del_proyecto(getattr(cfg, "SEGMENTS_FOLDER", SEGMENTED_IMAGES_DIR), PROJECT_ROOT)
 
     exp_dir = get_experiment_output_dir(args.experiment)
     print(f"Experimento: {args.experiment} → {exp_dir}")
+    if hasattr(cfg, "SEED"):  # experimentos repetibles (T5): registro de con qué se entrena
+        csv = ruta_del_proyecto(getattr(cfg, "DATASET_PATH", TRAINING_CSV), PROJECT_ROOT)
+        registro = registrar(exp_dir, PROJECT_ROOT, cfg, csv,
+                             get_segmentation_model_path(getattr(cfg, "SEGMENTATION_MODEL", None)),
+                             pd.read_csv(csv).query("@cfg.AGE_RANGE[0] <= boneage <= @cfg.AGE_RANGE[1]")["id"].tolist())
+        print(f"Registro: semilla {registro['semilla']}, {registro['n_imagenes']} imágenes "
+              f"({registro['imagenes_faltantes']} faltan), huella {registro['imagenes_sha256'][:12]}")
 
     model_type = getattr(cfg, "MODEL_TYPE", "backbone")
 

@@ -1,0 +1,83 @@
+"""Entrenamientos repetibles (T5): semillas fijas y un registro de con qué se entrenó.
+
+Sin semillas, dos entrenamientos idénticos del exp 27 dieron 5.77 y 13.13 meses en validación interna
+(docs/specs/doctorado/protocolo_comparacion.md).
+"""
+import datetime as dt
+import hashlib
+import json
+import os
+import platform
+import random
+import subprocess
+
+import numpy as np
+
+SEMILLA = 42
+
+
+def fijar_semillas(semilla=SEMILLA):
+    """Semillas de Python, NumPy y TensorFlow, y operaciones deterministas en TensorFlow.
+
+    PYTHONHASHSEED solo vale si se fija antes de arrancar Python: lo hace slurm/06_training.slurm.
+    """
+    import tensorflow as tf  # noqa: PLC0415 (importarlo tarda; solo al entrenar)
+
+    os.environ["PYTHONHASHSEED"] = str(semilla)
+    random.seed(semilla)
+    np.random.seed(semilla)  # noqa: NPY002 (el aumento de Keras usa el generador global)
+    tf.random.set_seed(semilla)
+    tf.config.experimental.enable_op_determinism()
+
+
+def ruta_del_proyecto(ruta, raiz):
+    """Las rutas relativas del config del experimento se leen desde la raíz del proyecto."""
+    return ruta if os.path.isabs(ruta) else os.path.join(raiz, ruta)
+
+
+def _sha256(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for bloque in iter(lambda: f.read(1 << 20), b""):
+            h.update(bloque)
+    return h.hexdigest()
+
+
+def huella_de_imagenes(carpeta, ids, regiones):
+    """(SHA-256 del contenido de las imágenes de entrada en orden fijo, cuántas faltan).
+
+    El entrenamiento usa una imagen negra si falta una; aquí cuenta como "falta"."""
+    h, faltan = hashlib.sha256(), 0
+    for region in regiones:
+        for pid in sorted(ids):
+            path = os.path.join(carpeta, region, f"{pid}.png")
+            existe = os.path.exists(path)
+            faltan += not existe
+            h.update(f"{region}/{pid}:{_sha256(path) if existe else 'falta'}\n".encode())
+    return h.hexdigest(), faltan
+
+
+def registrar(exp_dir, raiz, cfg, csv, segmentador, ids):
+    """Escribe registro_entrenamiento.json en la carpeta del experimento y lo devuelve."""
+    import tensorflow as tf  # noqa: PLC0415
+
+    def git(*args):
+        return subprocess.run(["git", *args], cwd=raiz, capture_output=True, text=True).stdout.strip()
+
+    info = tf.sysconfig.get_build_info()
+    huella, faltan = huella_de_imagenes(cfg.SEGMENTS_FOLDER, ids, cfg.SEGMENTS_ORDER)
+    registro = {
+        "inicio": dt.datetime.now().isoformat(timespec="seconds"),
+        "commit": git("rev-parse", "HEAD"), "cambios_sin_commit": bool(git("status", "--porcelain")),
+        "semilla": getattr(cfg, "SEED", SEMILLA),
+        "config_sha256": _sha256(os.path.join(exp_dir, "config.py")),
+        "csv": os.path.relpath(csv, raiz), "csv_sha256": _sha256(csv),
+        "segmentador": os.path.relpath(segmentador, raiz), "segmentador_sha256": _sha256(segmentador),
+        "imagenes": os.path.relpath(cfg.SEGMENTS_FOLDER, raiz), "n_imagenes": len(ids),
+        "imagenes_sha256": huella, "imagenes_faltantes": faltan,
+        "tensorflow": tf.__version__, "cuda": info.get("cuda_version"), "cudnn": info.get("cudnn_version"),
+        "nodo": platform.node(), "job_slurm": os.environ.get("SLURM_JOB_ID"),
+    }
+    with open(os.path.join(exp_dir, "registro_entrenamiento.json"), "w", encoding="utf-8") as f:
+        json.dump(registro, f, indent=1)
+    return registro

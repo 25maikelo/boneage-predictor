@@ -10,6 +10,7 @@
 module load anaconda3/2024.02
 eval "$(conda shell.bash hook)"
 conda activate boneage_gpu
+export PYTHONHASHSEED=42  # entrenamientos repetibles (T5)
 mkdir -p logs
 cd /lustre/home/mlozano/boneage-predictor
 echo "Directorio de trabajo: $(pwd)"

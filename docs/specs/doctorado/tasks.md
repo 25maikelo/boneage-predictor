@@ -70,13 +70,13 @@
 | Campo | Valor |
 |---|---|
 | **ID** | T5 |
-| **Estado** | ⛔ Bloqueada: espera T3 |
+| **Estado** | ⬜ Pendiente |
 | **Requisitos** | R4.2, R5.2 |
-| **Objetivo** | Entrenar el mismo modelo que el baseline, cambiando solo los datos de entrada por los corregidos, para aislar el efecto de las correcciones. |
-| **Criterios de terminado** | `experiments/100/config.py` idéntico al del baseline salvo la ruta de datos (diff revisado)<br>Entrenamiento completo con `metrics.json` y curvas guardadas en `experiments/100/`<br>Job SLURM registrado |
-| **Pruebas requeridas** | Corrida de humo de 1 época con `slurm/quicktest.slurm` antes de la corrida completa. |
-| **Presupuesto** | 80 líneas |
-| **Archivos** | `experiments/100/config.py`, `slurm/06_training.slurm`, `docs/specs/doctorado/tasks.md` (solo el estado de T5) |
+| **Objetivo** | Entrenar los dos modelos del [protocolo](protocolo_comparacion.md), A con las regiones de la maestría y B con las corregidas, de forma repetible: misma semilla, mismo resultado. |
+| **Criterios de terminado** | `06_training.py` fija las semillas (`PYTHONHASHSEED`, `random`, NumPy y TensorFlow) con `SEED` del config del experimento (42 por omisión) y activa `enable_op_determinism()`<br>Cada entrenamiento guarda en su carpeta un registro: commit, `config.py`, SHA-256 del CSV, del segmentador y de la lista de imágenes de entrada, versiones de TensorFlow y CUDA, nodo y job de SLURM<br>`experiments/100/config.py` (A) y `experiments/101/config.py` (B): iguales al del exp 27 salvo `SEGMENTS_FOLDER` (A: `data/images/maestria_2026-06/segmented`; B: `data/images/segmented`), `SEGMENTATION_MODEL` (A: `hand-detector_00`; B: `hand-detector_34`) y `SEED = 42` (diff revisado)<br>Los dos entrenamientos completos, con job de SLURM registrado<br>`scripts/respaldo.py` respalda completos los exps 100 y 101 |
+| **Pruebas requeridas** | `tests/test_semillas.py`: con la misma semilla, un modelo pequeño da los mismos pesos dos veces, y con otra semilla da otros<br>En el clúster, antes de entrenar: dos corridas de 1 época del exp 101 con la misma semilla dan los mismos pesos (SHA-256 iguales). Si no, se documenta la fuente y no se entrena hasta resolverla o aceptarla por escrito<br>Suite completa de `pytest` |
+| **Presupuesto** | 220 líneas |
+| **Archivos** | `src/06_training.py`, `src/utils/**`, `experiments/100/config.py`, `experiments/101/config.py`, `slurm/06_training.slurm`, `slurm/quicktest.slurm`, `scripts/respaldo.py`, `tests/test_respaldo.py`, `tests/test_semillas.py`, `docs/specs/doctorado/tasks.md` (solo el estado de T5) |
 
 ### T6 · Medir el impacto de las correcciones
 
@@ -85,11 +85,11 @@
 | **ID** | T6 |
 | **Estado** | ⛔ Bloqueada: espera T5 y T16 |
 | **Requisitos** | R5.1, R5.2, R5.3, R5.4 |
-| **Objetivo** | Saber si las correcciones de preprocesamiento mejoran la estimación de edad ósea, con la prueba fijada en T3. |
-| **Criterios de terminado** | MAE, sesgo y % dentro de ±6/±12 meses del modelo nuevo y del baseline en los tres conjuntos de T3<br>Prueba pareada con p-valor e IC 95% por conjunto<br>Conclusión explícita por conjunto, incluida la frase "no significativa" cuando corresponda<br>Reporte por imagen con mejores y peores casos por grupo de edad |
-| **Pruebas requeridas** | Reproducir con el script de evaluación y `--preproc maestria` (T16) la cifra publicada del baseline (13.70 meses en la prueba RSNA, 16.38 en la cohorte mexicana) antes de comparar<br>En la comparación, el baseline se evalúa con `--preproc maestria` y el modelo nuevo con `--preproc actual` (cada uno con el preprocesamiento con el que se entrenó); la variante usada queda registrada en cada salida |
+| **Objetivo** | Saber si las correcciones de preprocesamiento mejoran la estimación de edad ósea, comparando los modelos A y B de T5 como fija el [protocolo](protocolo_comparacion.md). |
+| **Criterios de terminado** | MAE, sesgo, desviación del error y % dentro de ±6/±12 meses de A, B y el publicado en los tres conjuntos del protocolo<br>Comparación pareada de B contra A sobre las imágenes que procesan los dos: Wilcoxon con p-valor e IC 95 % por bootstrap, en RSNA y en México; las imágenes que no se pudieron segmentar, aparte por modelo<br>Conclusión según la tabla de decisión del protocolo (mejora, empeora o sin diferencia demostrada), con la frase "no significativa" cuando corresponda<br>Reporte por imagen con mejores y peores casos por grupo de edad |
+| **Pruebas requeridas** | Antes de comparar: con `--preproc maestria` (T16), el modelo publicado reproduce sus cifras guardadas (14.18 meses en RSNA con n = 1,393 y 16.38 en México con n = 99)<br>A se evalúa con `--preproc maestria` y el segmentador `hand-detector_00`; B, con `--preproc actual` y la corrida 34. La variante y el segmentador quedan registrados en cada salida |
 | **Presupuesto** | 250 líneas |
-| **Archivos** | `results/06_reentrenamiento/**`, `results/README.md`, `slurm/07_validation.slurm`, `slurm/08_mex_validation.slurm`, `slurm/11_paired_validation.slurm`, `docs/specs/doctorado/tasks.md` (solo el estado de T6) |
+| **Archivos** | `results/07_reentrenamiento/**`, `results/README.md`, `slurm/07_validation.slurm`, `slurm/08_mex_validation.slurm`, `slurm/11_paired_validation.slurm`, `docs/specs/doctorado/tasks.md` (solo el estado de T6) |
 
 ## Fase 3. Fusión multimodal
 

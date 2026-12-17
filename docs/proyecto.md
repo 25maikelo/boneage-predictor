@@ -33,12 +33,15 @@ fallos de segmentación, y fusionar imagen y datos clínicos.
 
 ## Dónde está hoy
 
-El modelo publicado usa DenseNet121. Su error medio absoluto es:
+El modelo publicado usa DenseNet121. Se entrenó dos veces sin semilla fija, y el artículo mezcla cifras de
+los dos entrenamientos. Error medio absoluto, en meses:
 
-| Validación interna | Prueba RSNA | Cohorte mexicana |
-|---|---|---|
-| 5.77 meses | 13.70 meses | 16.38 meses |
+| Entrenamiento | Validación interna | Prueba RSNA | Cohorte mexicana |
+|---|---|---|---|
+| Primero (pesos perdidos) | 5.77 | 13.70 | 16.30 |
+| Segundo (pesos conservados) | 13.13 | 14.18 | 16.38 |
 
+Desde T3, todo entrenamiento es repetible ([protocolo](specs/doctorado/protocolo_comparacion.md)).
 Dos límites motivan el doctorado: el error crece con datos nuevos, y la fusión es una concatenación
 simple que no admite variables clínicas más allá del sexo.
 

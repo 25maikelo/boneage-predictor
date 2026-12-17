@@ -6,7 +6,7 @@ El pipeline soporta cinco modos de entrenamiento controlados por `MODEL_TYPE` en
 > DenseNet121 a 112×112 entrenada desde cero, género como entrada, `attention_loss`, sin validación
 > cruzada, base balanceada (24–216 meses). Segmentos en modo `spatial`, del segmentador
 > `hand-detector_00`, sobre la segmentación de la maestría (`data/images/maestria_2026-06/segmented/`,
-> ver [versiones de datos](README.md#versiones-de-datos)). Error: 5.77 / 13.70 / 16.38 meses en
+> ver [versiones de datos](README.md#versiones-de-datos)). Error con los pesos conservados: 13.13 / 14.18 / 16.38 meses en
 > validación interna, prueba RSNA y cohorte mexicana ([resultados](../results/README.md)).
 
 ---

@@ -44,7 +44,7 @@ La etapa 11 es un trámite y puede avanzar en paralelo con las etapas 8 a 10.
 | D | Corrección y mejora del procesamiento | 2027 ene–2028 jun | 🔄 Falta la fusión | 4, 5, 6, 8, 9, 12 |
 | E | Evaluación con nuevos criterios | 2028 ene–jun | 🔄 Protocolo fijado | 7, 10 |
 | F | Validación en población mexicana | 2028 jul–dic | ⬜ | 11, 13 |
-| G | Comparación entre poblaciones | 2028 jul–dic | ⬜ | 14 |
+| G | Comparación entre poblaciones | 2028 jul–dic | ⬜ | 13 |
 | H | Prototipo final | 2028 jul–dic | ⬜ | 14 |
 | I | Artículo JCR | 2028 jul–dic | ⬜ | 14 |
 | J | Tesis | 2029 ene–dic | ⬜ | 14 |

@@ -43,7 +43,6 @@ from config.paths import (
     HAND_DETECTOR_IMAGES_DIR,
     HAND_DETECTOR_ANNOTATIONS_DIR,
     HAND_DETECTOR_OUTPUT_DIR,
-    SEGMENTATION_MODEL_PATH,
 )
 from config.segmentation import (
     IMAGE_SIZE, NUM_CLASSES, BATCH_SIZE, EPOCHS, INPUT_CHANNELS,
@@ -892,9 +891,8 @@ def main():
     # Guardar modelo
     model_path = os.path.join(models_dir, "modelo_segmentacion.h5")
     model.save(model_path)
-    model.save(SEGMENTATION_MODEL_PATH)
     print(f"Modelo guardado en: {model_path}")
-    print(f"Modelo guardado en: {SEGMENTATION_MODEL_PATH}")
+    print("Para usarlo, registra su SHA-256 en SEGMENTADORES_SHA256 y cambia HAND_DETECTOR_RUN (config/segmentation.py)")
 
 
 if __name__ == "__main__":

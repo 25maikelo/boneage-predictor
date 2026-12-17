@@ -224,17 +224,7 @@ def _resolve_model_path(base_path):
 def load_all_models(cfg, exp_dir):
     models_dir = os.path.join(exp_dir, "models")
     from config.paths import get_segmentation_model_path
-    cfg_seg = getattr(cfg, "SEGMENTATION_MODEL", None)
-    if cfg_seg:
-        # Si es un nombre de run (sin separadores de ruta), resuelve via helper
-        if os.sep not in cfg_seg and "/" not in cfg_seg and not cfg_seg.endswith(".h5"):
-            seg_path = get_segmentation_model_path(cfg_seg)
-        else:
-            seg_path = cfg_seg if os.path.isabs(cfg_seg) else os.path.join(
-                os.path.dirname(os.path.dirname(os.path.abspath(__file__))), cfg_seg
-            )
-    else:
-        seg_path = get_segmentation_model_path()
+    seg_path = get_segmentation_model_path(getattr(cfg, "SEGMENTATION_MODEL", None))
     print(f"Modelo de segmentación: {seg_path}")
     seg_model = _load_seg_model_compat(seg_path)
     model_type = getattr(cfg, "MODEL_TYPE", "backbone")

@@ -101,6 +101,9 @@ segmentador. No se entrenó un segmentador nuevo con split de 3 vías porque `ha
 el modelo que generó las máscaras de **todos** los experimentos del estudio; evaluar un modelo
 distinto describiría un segmentador que nunca se usó realmente.
 
+> **Corrección (E21, 2026-12-17).** El 0.9168 es de otro modelo, entrenado en marzo, y no es un cálculo
+> "suave": incluye el fondo. El usado en el estudio tiene un agregado de 0.857 ([informe](../06_segmentador_del_articulo/informe.md)).
+
 ### #11, #17: Ya resueltos en el manuscrito
 Ambos solo requerían confirmar en la respuesta al revisor que el cambio ya estaba hecho en el
 texto (terminología "inspired by" en vez de "implements" para #11; reencuadre de la Tabla 10 como

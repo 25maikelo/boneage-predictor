@@ -2,7 +2,10 @@
 Fuente única de verdad para todas las rutas del proyecto.
 Todos los scripts importan rutas desde aquí.
 """
+import hashlib
 import os
+
+from config.segmentation import HAND_DETECTOR_RUN, SEGMENTADORES_SHA256
 
 # Raíz del proyecto (carpeta que contiene config/)
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -49,37 +52,28 @@ PRETRAINED_MODELS_DIR    = os.path.join(PROJECT_ROOT, "models")
 HAND_DETECTOR_OUTPUT_DIR = os.path.join(PRETRAINED_MODELS_DIR, "hand-detector")
 
 
-def get_segmentation_model_path(run=None):
-    """Devuelve la ruta al modelo de segmentación.
+def get_segmentation_model_path(modelo=None):
+    """Ruta del segmentador, después de comprobar que es el archivo esperado (T25).
 
     Args:
-        run: Nombre del run (ej. 'hand-detector_01') o None para
-             seleccionar automáticamente el más reciente disponible.
-             Si no existe ningún run, usa el modelo legado modelo_segmentacion.h5.
+        modelo: corrida (ej. 'hand-detector_00'), ruta a su .h5, o None para la
+                activa (HAND_DETECTOR_RUN). Nunca elige otra: si el archivo falta,
+                o su SHA-256 no es el de SEGMENTADORES_SHA256, lanza un error.
     """
-    if run is not None:
-        path = os.path.join(HAND_DETECTOR_OUTPUT_DIR, run, "models", "modelo_segmentacion.h5")
-        if os.path.exists(path):
-            return path
+    modelo = modelo or HAND_DETECTOR_RUN
+    if not modelo.endswith(".h5"):
+        modelo = os.path.join(HAND_DETECTOR_OUTPUT_DIR, modelo, "models", "modelo_segmentacion.h5")
+    path = os.path.join(PROJECT_ROOT, modelo)  # si modelo es absoluta, queda igual
+    if not os.path.exists(path):
+        raise FileNotFoundError(f"Falta el segmentador {path}")
+    run = os.path.basename(os.path.dirname(os.path.dirname(path)))
+    with open(path, "rb") as f:
+        suma = hashlib.sha256(f.read()).hexdigest()
+    if suma != SEGMENTADORES_SHA256.get(run):
+        raise ValueError(f"El segmentador de {run} no es el registrado en config/segmentation.py "
+                         f"(SEGMENTADORES_SHA256). SHA-256 encontrado: {suma}")
+    return path
 
-    # Auto-selección: último run con modelo guardado
-    if os.path.isdir(HAND_DETECTOR_OUTPUT_DIR):
-        runs = sorted([
-            d for d in os.listdir(HAND_DETECTOR_OUTPUT_DIR)
-            if os.path.isdir(os.path.join(HAND_DETECTOR_OUTPUT_DIR, d))
-            and d.startswith("hand-detector_")
-        ])
-        for r in reversed(runs):
-            path = os.path.join(HAND_DETECTOR_OUTPUT_DIR, r, "models", "modelo_segmentacion.h5")
-            if os.path.exists(path):
-                return path
-
-    # Fallback al modelo legado
-    return os.path.join(PRETRAINED_MODELS_DIR, "modelo_segmentacion.h5")
-
-
-from config.segmentation import HAND_DETECTOR_RUN
-SEGMENTATION_MODEL_PATH = get_segmentation_model_path(HAND_DETECTOR_RUN)
 
 # ============================================================
 # EXPERIMENTOS

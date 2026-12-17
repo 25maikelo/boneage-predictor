@@ -402,7 +402,7 @@ Finalizado: 2026-03-11 15:42:00
 
 | Paquete | Contenido | Cuándo |
 |---|---|---|
-| `resultados` | Todos los experimentos sin pesos, los exps 27 y 57 completos, el segmentador `hand-detector_00`, los CSV, los datos del detector, presentaciones y bibliografía | Cada semana |
+| `resultados` | Todos los experimentos sin pesos, los exps 27 y 57 completos, los segmentadores `hand-detector_00` (artículo) y `hand-detector_34` (actual), los CSV, los datos del detector, presentaciones y bibliografía | Cada semana |
 | `cohorte_mexicana` | `data/mex-validation` | Cada semana |
 | `base` | Imágenes originales y las procesadas de la maestría | Solo al pedirlo |
 

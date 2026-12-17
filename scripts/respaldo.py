@@ -23,8 +23,8 @@ DIAS_AVISO = 9
 MANIFIESTO = "MANIFIESTO.json"
 
 PAQUETES = {
-    "resultados": ["experiments", "models/hand-detector/hand-detector_00", "data/training", "data/validation",
-                   "data/hand-detector", "presentaciones", "bibliografia"],
+    "resultados": ["experiments", "models/hand-detector/hand-detector_00", "models/hand-detector/hand-detector_34",
+                   "data/training", "data/validation", "data/hand-detector", "presentaciones", "bibliografia"],
     "cohorte_mexicana": ["data/mex-validation"],
     "base": ["data/images/raw", "data/images/maestria_2026-06"],
 }

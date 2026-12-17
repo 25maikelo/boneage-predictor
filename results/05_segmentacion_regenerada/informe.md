@@ -2,7 +2,7 @@
 
 **Pregunta.** Con el recorte y la ecualización corregidos (etapa 04), ¿mejora la segmentación?
 
-**Método.** Se segmentaron las 12,811 imágenes corregidas con la corrida `hand-detector_00` (job SLURM
+**Método.** Se segmentaron las 12,811 imágenes corregidas con la corrida 34 (job SLURM
 566737, 2026-12-14). Se contaron las regiones vacías (sin ningún píxel detectado), se compararon con la
 segmentación anterior y se revisaron a ojo 20 imágenes al azar (semilla 42).
 
@@ -19,5 +19,6 @@ segmentación anterior y se revisaron a ojo 20 imágenes al azar (semilla 42).
 Todas las imágenes cargaron. En la revisión visual, 18 de 20 salieron limpias y 2 con la máscara
 fragmentada (6515 y 11892). Una región fragmentada no cuenta como vacía, así que la tabla no la refleja.
 
-**Conclusión.** Las correcciones reducen las regiones vacías. El dedo medio no mejora y la causa no se ha
+**Conclusión.** Hay menos regiones vacías, pero también cambió el segmentador (antes, el del artículo; ahora,
+la corrida 34), así que no se sabe cuánto se debe a las correcciones ([E21](../06_segmentador_del_articulo/informe.md)). El dedo medio no mejora y la causa no se ha
 estudiado. Falta medir si esto baja el error de edad ósea (T5 y T6).

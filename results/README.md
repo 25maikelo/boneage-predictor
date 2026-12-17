@@ -11,6 +11,7 @@
 | [03_diagnostico_segmentacion/](03_diagnostico_segmentacion/informe.md) | Dónde y por qué falla la segmentación |
 | [04_correccion_preprocesamiento/](04_correccion_preprocesamiento/informe.md) | Auditoría y corrección del recorte y la ecualización |
 | [05_segmentacion_regenerada/](05_segmentacion_regenerada/informe.md) | Segmentación rehecha sobre la base corregida |
+| [06_segmentador_del_articulo/](06_segmentador_del_articulo/informe.md) | Qué segmentador dio las cifras publicadas |
 
 | ID | Fecha | Pregunta | Datos | Resultado | Conclusión | Evidencia |
 |---|---|---|---|---|---|---|
@@ -33,4 +34,5 @@
 | E17 | 2026-10-27 | ¿Por qué siguen fallando 220 recortes? | 220 + 3,000 control | 121 solo contraste, 44 solo franja negra, 35 ambas, 20 sin causa; 4 soluciones probadas, todas dañan otras imágenes | Se registran, no se fuerzan | [informe](04_correccion_preprocesamiento/informe.md), [catálogo](04_correccion_preprocesamiento/fallos_recorte_220.pdf) |
 | E18 | 2026-11-04 | ¿Importan los otros 8 parámetros del preprocesamiento? | muestra de 800 | Blur mayor: mejora modesta; dilatación insensible; 3 parámetros mejoran métricas pero sin revisión visual | Sin cambios a la configuración | [informe](04_correccion_preprocesamiento/informe.md) |
 | E19 | 2026-11-23 | ¿Cuántas imágenes afectaba cada causa? | 12,811 | Rotación 817, giro 90° 362, negros 12,722, CLAHE 10,717; descartes 641 → 220 | Las correcciones cubren toda la base | [informe](04_correccion_preprocesamiento/informe.md) |
-| E20 | 2026-12-14 | ¿Mejora la segmentación con la base corregida? | 12,811 | Imágenes con alguna región vacía: 130 → 38 | Mejora en tres regiones; el dedo medio sigue en 34 | [informe](05_segmentacion_regenerada/informe.md) |
+| E20 | 2026-12-14 | ¿Mejora la segmentación con la base corregida? | 12,811 | Imágenes con alguna región vacía: 130 → 38 | Mejora en tres regiones; el dedo medio sigue en 34. También cambió el segmentador (E21) | [informe](05_segmentacion_regenerada/informe.md) |
+| E21 | 2026-12-17 | ¿Qué segmentador dio las cifras del artículo? | 99 MEX · 60 de entrenamiento · 76 anotadas | El de Drive del 2026-04-22: predicciones y máscaras idénticas. Dice 0.826; corrida 34, 0.892; el de marzo, 0.902 | Restaurado en `hand-detector_00`; E10 y E20 usaron la 34 | [informe](06_segmentador_del_articulo/informe.md) |

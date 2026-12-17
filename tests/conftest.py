@@ -53,27 +53,3 @@ def recortar(tmp_path):
         estado = mod.rotar_y_recortar(src, dst)
         return estado, cv2.imread(dst, cv2.IMREAD_GRAYSCALE)
     return _recortar
-
-
-@pytest.fixture
-def ruta_segmentador(tmp_path):
-    """`SEGMENTATION_MODEL_PATH` en un árbol temporal con las corridas hand-detector_00 y _34, usando
-    `config/paths.py` y `config/segmentation.py` de los commits dados (None = versión actual)."""
-    def _ruta(rev_paths=None, rev_seg=None):
-        raiz = tmp_path / f"arbol{len(os.listdir(tmp_path))}"
-        for run in ("hand-detector_00", "hand-detector_34"):
-            modelos = raiz / "models" / "hand-detector" / run / "models"
-            modelos.mkdir(parents=True)
-            (modelos / "modelo_segmentacion.h5").write_bytes(b"")
-        (raiz / "config").mkdir()
-        (raiz / "config" / "__init__.py").write_text("")
-        for nombre, rev in (("paths.py", rev_paths), ("segmentation.py", rev_seg)):
-            rel = f"config/{nombre}"
-            with open(os.path.join(RAIZ, rel), encoding="utf-8") as f:
-                texto = git_show(rev, rel) if rev else f.read()
-            (raiz / "config" / nombre).write_text(texto, encoding="utf-8")
-        salida = subprocess.run([sys.executable, "-c", "from config.paths import SEGMENTATION_MODEL_PATH; "
-                                 "print(SEGMENTATION_MODEL_PATH)"], cwd=raiz, capture_output=True, text=True,
-                                check=True, env={**os.environ, "PYTHONPATH": str(raiz)})
-        return salida.stdout.strip()
-    return _ruta

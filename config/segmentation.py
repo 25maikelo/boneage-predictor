@@ -9,9 +9,14 @@ Las rutas de entrada/salida vienen de config/paths.py.
 
 # ─── Selección del modelo de segmentación ─────────────────────────────────────
 # Nombre del run a usar en src/preprocessing/04_segment_images.py.
-# None  → selecciona automáticamente el último run disponible en models/hand-detector/
-# str   → usa ese run específico, ej. "hand-detector_01"
-HAND_DETECTOR_RUN = "hand-detector_00"
+# La 34 generó la segmentación actual (T4); la 00, la del artículo (results/06_segmentador_del_articulo).
+HAND_DETECTOR_RUN = "hand-detector_34"
+
+# SHA-256 de cada segmentador en uso. Si el archivo no coincide, los pasos que segmentan se detienen.
+SEGMENTADORES_SHA256 = {
+    "hand-detector_00": "ce6e158ad5918fe74416e48f0e6af06a1c5581b429dea5f530b22b59dad36cbf",
+    "hand-detector_34": "17cb9489658ff4b5a6398416dddfe739c617eef4cdd255d70446ea407ca2deeb",
+}
 
 # ─── Imagen ───────────────────────────────────────────────────────────────────
 IMAGE_SIZE  = (224, 224)

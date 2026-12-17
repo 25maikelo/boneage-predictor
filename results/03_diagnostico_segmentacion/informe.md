@@ -1,4 +1,7 @@
-# Diagnóstico de fallos: segmentación en producción (`hand-detector_00`)
+# Diagnóstico de fallos de la segmentación (corrida 34)
+
+> **Corrección (E21, 2026-12-17).** Se midió con los pesos de la corrida 34, que habían reemplazado a los
+> de `hand-detector_00`; no es el segmentador del artículo ([informe](../06_segmentador_del_articulo/informe.md)).
 
 > Experimento E10 de [`results/README.md`](../README.md). Objetivo: caracterizar
 > dónde y por qué falla el modelo de segmentación realmente usado en el pipeline, antes de decidir

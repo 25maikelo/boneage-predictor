@@ -36,9 +36,9 @@ Entrena el modelo UNet + MobileNetV2 para segmentación semántica de la mano en
 **Tiempo:**
 ~29 min (GPU)
 
-> El modelo activo es `hand-detector_00`, fijado en `HAND_DETECTOR_RUN` de `config/segmentation.py`
-> (C03, C08). Si esa corrida falta, `get_segmentation_model_path()` cae en silencio a la más nueva.
-> C01 corrigió el aumento de datos (Dice 0.19 → 0.91 en la corrida 34, que es desechable).
+> El modelo activo es `hand-detector_34`, fijado en `HAND_DETECTOR_RUN` de `config/segmentation.py`; el del
+> artículo es `hand-detector_00` (E21). Si el archivo falta o su SHA-256 no es el registrado ahí,
+> `get_segmentation_model_path()` se detiene. Entrenar solo escribe en la carpeta de la corrida nueva.
 
 ---
 
@@ -102,7 +102,7 @@ Aplica el modelo de segmentación para extraer las 4 regiones anatómicas de cad
 - `data/images/masks/` — 12,811 máscaras PNG
 
 **Modelo:**
-`models/hand-detector/hand-detector_00/models/modelo_segmentacion.h5`
+`models/hand-detector/hand-detector_34/models/modelo_segmentacion.h5`
 
 **Tiempo:**
 ~2h 05 min (GPU); 1 h 49 min con `--mode both` (T4, job 566737)

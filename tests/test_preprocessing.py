@@ -6,7 +6,6 @@ C01 queda fuera: su lógica vive dentro de main() de 01_train_hand_detector.py.
 """
 import cv2
 import numpy as np
-import pytest
 from tests.conftest import mano
 
 R02 = "src/preprocessing/02_frame_and_zoom.py"
@@ -56,14 +55,3 @@ def test_c02_clahe_usa_el_clip_limit_de_la_configuracion(cargar):
     for rev, debe_coincidir in ((None, True), ("70e8a42^", False)):
         salida = cargar(R03, rev).ecualizacion_clahe(textura)
         assert np.array_equal(salida, esperada.astype(np.uint8)) is debe_coincidir, rev
-
-
-@pytest.mark.parametrize("prueba, rev_paths, rev_seg", [
-    ("C03 (82da00e): SEGMENTATION_MODEL_PATH respeta HAND_DETECTOR_RUN", "82da00e^", None),
-    ("C08 (4f91810): HAND_DETECTOR_RUN fijo en hand-detector_00", None, "4f91810^"),
-])
-def test_c03_c08_el_segmentador_usa_la_corrida_de_produccion(ruta_segmentador, prueba, rev_paths, rev_seg):
-    """Con las corridas 00 y 34 presentes, la ruta debe ser la 00. Antes de C03 se ignoraba la corrida
-    pedida y antes de C08 no había corrida pedida: en ambos casos salía la 34, la más nueva."""
-    assert "hand-detector_00" in ruta_segmentador(), prueba
-    assert "hand-detector_34" in ruta_segmentador(rev_paths, rev_seg), prueba

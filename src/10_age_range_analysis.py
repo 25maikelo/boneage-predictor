@@ -170,11 +170,7 @@ def normalize_image(img):
 
 def load_all_models(cfg, exp_dir):
     from config.paths import get_segmentation_model_path
-    cfg_seg = getattr(cfg, "SEGMENTATION_MODEL", None)
-    if cfg_seg:
-        seg_path = cfg_seg if os.path.isabs(cfg_seg) else os.path.join(PROJECT_ROOT, cfg_seg)
-    else:
-        seg_path = get_segmentation_model_path()
+    seg_path = get_segmentation_model_path(getattr(cfg, "SEGMENTATION_MODEL", None))
     seg_model = load_model(seg_path, compile=False)
 
     models_dir = os.path.join(exp_dir, "models")

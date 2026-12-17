@@ -45,7 +45,8 @@ activo es la corrida 34, la que generó la segmentación actual.
 optimista. La diferencia entre el de marzo y la corrida 34 (0.902 y 0.892) es pequeña y no se probó si es
 significativa. El de marzo es de Keras 3: para medirlo en TensorFlow 2.10 se trasladaron sus pesos.
 
-**Por decidir.** Con cuál segmentar para el reentrenamiento.
+**Decisión (2026-12-17).** El reentrenamiento usa la corrida 34, con la segmentación ya hecha en T4. La
+comparación con el artículo medirá juntos el preprocesamiento corregido y el cambio de segmentador.
 
 Evidencia: [comparación](datos/comparacion.json), [origen de las máscaras](datos/origen_de_las_mascaras.json)
 y [scripts](scripts/).

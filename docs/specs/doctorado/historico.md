@@ -42,7 +42,7 @@
 
 ## 3. Análisis de Procedimiento Existente (Requirement 3)
 
-- [x] 3.1 Diagnóstico de fallos de segmentación de `hand-detector_00` con matriz de confusión
+- [x] 3.1 Diagnóstico de fallos de segmentación de la corrida 34 (creída `hand-detector_00`) con matriz de confusión
       por píxel y peores casos por clase
       (`results/03_diagnostico_segmentacion/informe.md`)
 - [x] 3.2 Diagnóstico de preprocesamiento con métricas propias (fill ratio, contraste,

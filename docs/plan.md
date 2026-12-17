@@ -11,7 +11,8 @@ Las etapas van en el orden en que se hicieron o se harán. `T##` es la ficha de 
 | [2. Artículo](../results/02_articulo/informe.md) | Publicar y validar el sistema | Prueba RSNA, cohorte mexicana y comparación con la mano completa | Saber si funciona fuera de los datos de entrenamiento | 13.70 meses en RSNA y 16.38 en México; segmentar ayuda |
 | [3. Diagnóstico de la segmentación](../results/03_diagnostico_segmentacion/informe.md) | Saber por qué fallan algunas regiones | Analizar los errores en 76 imágenes anotadas | Un fallo de segmentación afecta la predicción | Los peores casos vienen del recorte |
 | [4. Corrección del preprocesamiento](../results/04_correccion_preprocesamiento/informe.md) | Corregir recorte y contraste | Auditar, corregir cada defecto y medirlo en las 12,811 imágenes | Es el origen de los peores fallos | Recortes fallidos: 641 → 220 |
-| [5. Segmentación regenerada](../results/05_segmentacion_regenerada/informe.md) | Rehacer las regiones con las imágenes corregidas (T4) | Segmentar toda la base y revisar una muestra | El modelo nuevo debe entrenarse con datos corregidos | Imágenes con alguna región vacía: 130 → 38 |
+| [5. Segmentación regenerada](../results/05_segmentacion_regenerada/informe.md) | Rehacer las regiones con las imágenes corregidas (T4) | Segmentar toda la base y revisar una muestra | El modelo nuevo debe entrenarse con datos corregidos | Imágenes con alguna región vacía: 130 → 38, también con otro segmentador |
+| [6. Segmentador del artículo](../results/06_segmentador_del_articulo/informe.md) | Saber qué segmentador dio las cifras publicadas (T25) | Reevaluar el modelo publicado con las copias de Drive | El archivo del clúster se reemplazó en octubre | Identificado y restaurado; se sigue con la corrida 34 |
 
 ## En curso
 
@@ -22,7 +23,6 @@ Revisión de la literatura, continua durante todo el doctorado
 
 | Etapa | Objetivo | Método | Justificación | Ficha |
 |---|---|---|---|---|
-| 5b. Segmentador del artículo | Saber qué segmentador dio las cifras publicadas | Reevaluar el modelo publicado con la copia guardada en Drive | El archivo del clúster fue reemplazado en octubre | T25 |
 | 6. Protocolo de comparación | Fijar cómo se medirá la mejora | Elegir modelo de referencia, datos, métricas y prueba estadística | Decidirlo antes evita ajustar la prueba al resultado | T3 |
 | 7. Validación coherente | Evaluar con el mismo preprocesamiento del entrenamiento | Unificar el código de recorte y ecualización | Hoy la validación usa la versión anterior | T16 |
 | 8. Reentrenamiento | Obtener el modelo con datos corregidos | Misma configuración que la referencia; solo cambian los datos | Aísla el efecto de las correcciones | T5 |

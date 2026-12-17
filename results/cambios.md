@@ -14,11 +14,12 @@
 | C06 | 2026-10-14 · `018c402` | `03_histogram_equalization.py` | Saturar a 0 en vez de reflejar los negros | E16 | R4.1 | Afectaba a 12,722 de 12,811 (E19) |
 | C07 | 2026-10-14 · `085e55e` | `config/preprocessing.py` | 10 parámetros centralizados | Permitir ablaciones | R4.3 | Habilitó E18 |
 | C08 | 2026-10-14 · `4f91810` | `config/segmentation.py` | Corrida del segmentador fija en `hand-detector_00` (antes, la más nueva) | Con los nombres de modelo corregidos, la elección automática tomaría `hand-detector_34`, una corrida desechable | R4.3 | — |
+| C09 | 2026-12-17 · `c4f8fa3` | `config/paths.py`, `config/segmentation.py`, `01_train_hand_detector.py` | Segmentador activo: corrida 34; se comprueba su SHA-256 y entrenar ya no lo sobrescribe | E21 | R4.1 | El exp 27 vuelve a dar 16.38 en México |
 
 Con C02, C04, C05 y C06 se regeneraron las 12,811 imágenes (jobs SLURM 560591 y 561442):
-recortes fallidos 641 → 220 (E19). La segmentación se regeneró con `hand-detector_00` (job 566737,
+recortes fallidos 641 → 220 (E19). La segmentación se regeneró con los pesos de la corrida 34 (job 566737,
 [T4](../docs/specs/doctorado/tasks.md)): imágenes con alguna región vacía 130 → 38 (E20,
 [informe](05_segmentacion_regenerada/informe.md)).
 
 Sin cambio de comportamiento (lint, comentarios o rutas en comentarios): `dc49090`, `ab408d5` (T10),
-`3f4cff9` (T11), `f49af75` (T21, docstrings de 02–04) y `7883dbd` (T22, rutas en comentarios).
+`3f4cff9` (T11), `f49af75` (T21, docstrings de 02–04) `7883dbd` (T22, rutas en comentarios) y `97c27a4` (T25, estado).

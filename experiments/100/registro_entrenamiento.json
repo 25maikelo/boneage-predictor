@@ -1,0 +1,20 @@
+{
+ "inicio": "2026-12-17T20:33:56",
+ "commit": "a514919c872d62f42bbf7e20c1b3f88bae6dcc55",
+ "cambios_sin_commit": true,
+ "semilla": 42,
+ "config_sha256": "b7b1c276bdf1a3fb267356fe9d30f5aa4a9ec32f154e82840b833325d2203062",
+ "csv": "data/training/dataset_analysis/balanced_dataset.csv",
+ "csv_sha256": "8432829bc137bb3d38f6c54e581b8b00b95bd3d60b0b225f4c325e9589a96343",
+ "segmentador": "models/hand-detector/hand-detector_00/models/modelo_segmentacion.h5",
+ "segmentador_sha256": "ce6e158ad5918fe74416e48f0e6af06a1c5581b429dea5f530b22b59dad36cbf",
+ "imagenes": "data/images/maestria_2026-06/segmented",
+ "n_imagenes": 11783,
+ "imagenes_sha256": "2f298600fbfcf37cc836aea46b422824892948053b9d4872e7edae528bf294fc",
+ "imagenes_faltantes": 0,
+ "tensorflow": "2.10.0",
+ "cuda": "11.2",
+ "cudnn": "8",
+ "nodo": "nvd01.leoatrox.cads.udg.mx",
+ "job_slurm": "571493"
+}

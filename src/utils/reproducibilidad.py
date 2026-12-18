@@ -10,6 +10,7 @@ import os
 import platform
 import random
 import subprocess
+from pathlib import Path
 
 import numpy as np
 
@@ -57,18 +58,37 @@ def huella_de_imagenes(carpeta, ids, regiones):
     return h.hexdigest(), faltan
 
 
+def _commit_sin_git(raiz):
+    """Commit de HEAD leído de .git, para nodos sin git."""
+    git = Path(raiz, ".git")
+    head = (git / "HEAD").read_text().strip()
+    if not head.startswith("ref: "):
+        return head
+    ref = head[5:]
+    if (git / ref).exists():
+        return (git / ref).read_text().strip()
+    for linea in (git / "packed-refs").read_text().splitlines():
+        if linea.endswith(" " + ref):
+            return linea.split()[0]
+    return None
+
+
 def registrar(exp_dir, raiz, cfg, csv, segmentador, ids):
     """Escribe registro_entrenamiento.json en la carpeta del experimento y lo devuelve."""
     import tensorflow as tf  # noqa: PLC0415
 
-    def git(*args):
-        return subprocess.run(["git", *args], cwd=raiz, capture_output=True, text=True).stdout.strip()
+    def git(*args):  # algunos nodos (nvd02) no tienen git: None = desconocido
+        try:
+            return subprocess.run(["git", *args], cwd=raiz, capture_output=True, text=True).stdout.strip()
+        except OSError:
+            return None
 
     info = tf.sysconfig.get_build_info()
     huella, faltan = huella_de_imagenes(cfg.SEGMENTS_FOLDER, ids, cfg.SEGMENTS_ORDER)
     registro = {
         "inicio": dt.datetime.now().isoformat(timespec="seconds"),
-        "commit": git("rev-parse", "HEAD"), "cambios_sin_commit": bool(git("status", "--porcelain")),
+        "commit": git("rev-parse", "HEAD") or _commit_sin_git(raiz),
+        "cambios_sin_commit": None if (st := git("status", "--porcelain")) is None else bool(st),
         "semilla": getattr(cfg, "SEED", SEMILLA),
         "config_sha256": _sha256(os.path.join(exp_dir, "config.py")),
         "csv": os.path.relpath(csv, raiz), "csv_sha256": _sha256(csv),

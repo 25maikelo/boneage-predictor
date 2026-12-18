@@ -774,15 +774,14 @@ def train_fusion(cfg, exp_dir):
         return
     if hasattr(cfg, "SEED"):
         fijar_semillas(cfg.SEED)
+    seg_paths = {seg: os.path.join(models_dir, f"{seg}_model")
+                 for seg in cfg.SEGMENTS_ORDER}
+    if model_type == "simple_cnn":
+        fusion = create_fusion_model_cnn(seg_paths, cfg, loss_fn)
+    elif model_type == "backbone_vectors":
+        fusion = create_fusion_model_backbone_vectors(seg_paths, cfg, loss_fn)
     else:
-        seg_paths = {seg: os.path.join(models_dir, f"{seg}_model")
-                     for seg in cfg.SEGMENTS_ORDER}
-        if model_type == "simple_cnn":
-            fusion = create_fusion_model_cnn(seg_paths, cfg, loss_fn)
-        elif model_type == "backbone_vectors":
-            fusion = create_fusion_model_backbone_vectors(seg_paths, cfg, loss_fn)
-        else:
-            fusion = create_fusion_model(seg_paths, cfg, loss_fn)
+        fusion = create_fusion_model(seg_paths, cfg, loss_fn)
 
     df = pd.read_csv(getattr(cfg, "DATASET_PATH", TRAINING_CSV))
     df = df[(df["boneage"] >= cfg.AGE_RANGE[0]) & (df["boneage"] <= cfg.AGE_RANGE[1])]

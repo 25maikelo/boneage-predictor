@@ -47,3 +47,15 @@ def test_misma_semilla_mismos_pesos():
                            text=True, check=True, env={**os.environ, "PYTHONHASHSEED": str(semilla)})
         return r.stdout.strip().splitlines()[-1]
     assert pesos(42) == pesos(42) != pesos(7)
+
+
+def test_commit_sin_git(tmp_path):
+    """En nodos sin git, el commit se lee de .git (suelto o empaquetado)."""
+    from src.utils.reproducibilidad import _commit_sin_git
+
+    (tmp_path / ".git" / "refs" / "heads").mkdir(parents=True)
+    (tmp_path / ".git" / "HEAD").write_text("ref: refs/heads/master\n")
+    (tmp_path / ".git" / "packed-refs").write_text("# pack\nabc123 refs/heads/master\n")
+    assert _commit_sin_git(tmp_path) == "abc123"
+    (tmp_path / ".git" / "refs" / "heads" / "master").write_text("def456\n")
+    assert _commit_sin_git(tmp_path) == "def456"

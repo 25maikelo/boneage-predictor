@@ -70,7 +70,7 @@
 | Campo | Valor |
 |---|---|
 | **ID** | T5 |
-| **Estado** | ⬜ Pendiente |
+| **Estado** | ✅ Terminada |
 | **Requisitos** | R4.2, R5.2 |
 | **Objetivo** | Entrenar los dos modelos del [protocolo](protocolo_comparacion.md), A con las regiones de la maestría y B con las corregidas, de forma repetible: misma semilla, mismo resultado. |
 | **Criterios de terminado** | `06_training.py` fija las semillas (`PYTHONHASHSEED`, `random`, NumPy y TensorFlow) con `SEED` del config del experimento (42 por omisión) y activa `enable_op_determinism()`<br>Cada entrenamiento guarda en su carpeta un registro: commit, `config.py`, SHA-256 del CSV, del segmentador y de la lista de imágenes de entrada, versiones de TensorFlow y CUDA, nodo y job de SLURM<br>`experiments/100/config.py` (A) y `experiments/101/config.py` (B): iguales al del exp 27 salvo `SEGMENTS_FOLDER` (A: `data/images/maestria_2026-06/segmented`; B: `data/images/segmented`), `SEGMENTATION_MODEL` (A: `hand-detector_00`; B: `hand-detector_34`) y `SEED = 42` (diff revisado)<br>Los dos entrenamientos completos, con job de SLURM registrado<br>`scripts/respaldo.py` respalda completos los exps 100 y 101 |

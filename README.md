@@ -22,6 +22,7 @@ boneage-predictor/
 │   │   ├── 03_histogram_equalization.py← CLAHE
 │   │   └── 04_segment_images.py        ← Segmentación en 4 regiones
 │   ├── utils/
+│   │   ├── common.py        ← Funciones compartidas por los scripts (modelos, segmentación, figuras)
 │   │   ├── losses.py        ← Funciones de pérdida personalizadas
 │   │   ├── fusion_utils.py  ← Capas de fusión con atención
 │   │   └── timing.py        ← Reporte de tiempos y logging a archivo

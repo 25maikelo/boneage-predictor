@@ -83,7 +83,7 @@
 | Campo | Valor |
 |---|---|
 | **ID** | T6 |
-| **Estado** | ⛔ Bloqueada: espera T5 y T16 |
+| **Estado** | ⛔ Bloqueada: espera T16 |
 | **Requisitos** | R5.1, R5.2, R5.3, R5.4 |
 | **Objetivo** | Saber si las correcciones de preprocesamiento mejoran la estimación de edad ósea, comparando los modelos A y B de T5 como fija el [protocolo](protocolo_comparacion.md). |
 | **Criterios de terminado** | MAE, sesgo, desviación del error y % dentro de ±6/±12 meses de A, B y el publicado en los tres conjuntos del protocolo<br>Comparación pareada de B contra A sobre las imágenes que procesan los dos: Wilcoxon con p-valor e IC 95 % por bootstrap, en RSNA y en México; las imágenes que no se pudieron segmentar, aparte por modelo<br>Conclusión según la tabla de decisión del protocolo (mejora, empeora o sin diferencia demostrada), con la frase "no significativa" cuando corresponda<br>Reporte por imagen con mejores y peores casos por grupo de edad |

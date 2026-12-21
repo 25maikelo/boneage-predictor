@@ -15,6 +15,7 @@
 | C07 | 2026-10-14 · `085e55e` | `config/preprocessing.py` | 10 parámetros centralizados | Permitir ablaciones | R4.3 | Habilitó E18 |
 | C08 | 2026-10-14 · `4f91810` | `config/segmentation.py` | Corrida del segmentador fija en `hand-detector_00` (antes, la más nueva) | Con los nombres de modelo corregidos, la elección automática tomaría `hand-detector_34`, una corrida desechable | R4.3 | — |
 | C09 | 2026-12-17 · `c4f8fa3` | `config/paths.py`, `config/segmentation.py`, `01_train_hand_detector.py` | Segmentador activo: corrida 34; se comprueba su SHA-256 y entrenar ya no lo sobrescribe | E21 | R4.1 | El exp 27 vuelve a dar 16.38 en México |
+| C10 | 2026-12-21 · `8b07f2a`, `af48377`, `66b260d` | `06_training.py`, `src/utils/reproducibilidad.py` | Semilla fija (42 por omisión) y operaciones deterministas; con `SEED` en el config, registro de con qué se entrenó; se respeta el `SEGMENTS_FOLDER` del config | Sin semilla, dos entrenamientos del exp 27 difieren mucho (E07) | R4.2 | Dos corridas de 1 época en nodos distintos: pesos idénticos |
 
 Con C02, C04, C05 y C06 se regeneraron las 12,811 imágenes (jobs SLURM 560591 y 561442):
 recortes fallidos 641 → 220 (E19). La segmentación se regeneró con los pesos de la corrida 34 (job 566737,
@@ -22,4 +23,8 @@ recortes fallidos 641 → 220 (E19). La segmentación se regeneró con los pesos
 [informe](05_segmentacion_regenerada/informe.md)).
 
 Sin cambio de comportamiento (lint, comentarios o rutas en comentarios): `dc49090`, `ab408d5` (T10),
-`3f4cff9` (T11), `f49af75` (T21, docstrings de 02–04) `7883dbd` (T22, rutas en comentarios) y `97c27a4` (T25, estado).
+`3f4cff9` (T11), `f49af75` (T21, docstrings de 02–04) `7883dbd` (T22, rutas en comentarios) `97c27a4` (T25, estado)
+y `c3d6562` (cifras en `ARQUITECTURAS.md`).
+
+Los registros de los exps 100 y 101 citan el commit `a514919`, que un rebase sustituyó por `af48377`: el código es
+idéntico; solo cambia el presupuesto de T5 en las fichas.

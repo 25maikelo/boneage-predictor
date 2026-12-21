@@ -217,7 +217,7 @@
 | **Objetivo** | Que `setup_gpu`, `get_optimizer`, `normalize_image`, `segment_spatial` y `load_all_models` existan una sola vez, sin cambiar los resultados del pipeline. |
 | **Criterios de terminado** | Cada función definida una sola vez en `src/utils/` e importada desde los scripts<br>Antes de unificar, se comprueba que las copias son equivalentes; si alguna difiere, se documenta y se conserva la variante necesaria<br>`pylint duplicate-code` sin reportes en `src/` |
 | **Pruebas requeridas** | `tests/test_common.py`: la función unificada da la misma salida que cada copia anterior con entradas fijas<br>Corrida de humo con `slurm/quicktest.slurm` sin errores<br>Suite completa de `pytest` |
-| **Presupuesto** | 300 líneas |
+| **Presupuesto** | 750 líneas (la mayoría, copias que se borran) |
 | **Archivos** | `src/utils/common.py`, `src/06_training.py`, `src/07_validation.py`, `src/08_mex_validation.py`, `src/09_performance_analysis.py`, `src/10_age_range_analysis.py`, `src/preprocessing/00_download_dataset.py`, `src/preprocessing/01_train_hand_detector.py`, `src/preprocessing/04_segment_images.py`, `tests/test_common.py`, `docs/specs/doctorado/tasks.md` (solo el estado de T14) |
 
 ### T15 · Formatear el código de una sola vez (opcional)

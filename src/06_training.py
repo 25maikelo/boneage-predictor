@@ -31,7 +31,7 @@ from sklearn.model_selection import train_test_split, KFold
 from config.paths import SEGMENTED_IMAGES_DIR, EQUALIZED_IMAGES_DIR, TRAINING_CSV, get_segmentation_model_path
 from config.experiment import load_experiment_config, get_experiment_output_dir
 from src.utils.losses import LOSS_MAP, dynamic_attention_loss
-from src.utils.reproducibilidad import fijar_semillas, registrar, ruta_del_proyecto
+from src.utils.reproducibilidad import SEMILLA, fijar_semillas, registrar, ruta_del_proyecto
 from src.utils.timing import report_timing, setup_logging, timer
 
 START_TIME = time.time()
@@ -505,8 +505,7 @@ def train_one_segment(args_tuple):
     cfg = load_experiment_config(experiment_idx)
     cfg._experiment_idx = experiment_idx
     cfg.SEGMENTS_FOLDER = ruta_del_proyecto(getattr(cfg, "SEGMENTS_FOLDER", SEGMENTED_IMAGES_DIR), PROJECT_ROOT)
-    if hasattr(cfg, "SEED"):
-        fijar_semillas(cfg.SEED)
+    fijar_semillas(getattr(cfg, "SEED", SEMILLA))
 
     exp_dir = get_experiment_output_dir(experiment_idx)
     models_dir = os.path.join(exp_dir, "models")
@@ -772,8 +771,7 @@ def train_fusion(cfg, exp_dir):
     if os.path.exists(fusion_path):
         print("Fusión ya entrenada, omitiendo.")
         return
-    if hasattr(cfg, "SEED"):
-        fijar_semillas(cfg.SEED)
+    fijar_semillas(getattr(cfg, "SEED", SEMILLA))
     seg_paths = {seg: os.path.join(models_dir, f"{seg}_model")
                  for seg in cfg.SEGMENTS_ORDER}
     if model_type == "simple_cnn":
@@ -1141,9 +1139,11 @@ def main():
 
     if model_type == "unified_cnn":
         with timer("Entrenamiento unificado"):
+            fijar_semillas(getattr(cfg, "SEED", SEMILLA))
             train_unified_cnn(cfg, exp_dir)
     elif model_type == "whole_hand":
         with timer("Entrenamiento whole-hand"):
+            fijar_semillas(getattr(cfg, "SEED", SEMILLA))
             train_whole_hand(cfg, exp_dir)
     else:
         models_dir = os.path.join(exp_dir, "models")

@@ -33,7 +33,9 @@ from scipy import stats
 
 from config.paths import (VALIDATION_CSV, VALIDATION_IMAGES_DIR,
                           MEX_CSV, MEX_IMAGES_DIR)
+from config.segmentation import HAND_DETECTOR_RUN
 from config.experiment import load_experiment_config, get_experiment_output_dir
+from src.preprocessing.transforms import VARIANTES
 from src.utils.losses import LOSS_MAP, dynamic_attention_loss
 from src.utils.timing import setup_logging, timer
 
@@ -66,47 +68,6 @@ def get_optimizer(choice, lr):
     if (choice or "").lower() == "sgd":
         return tf.keras.optimizers.SGD(learning_rate=lr, momentum=0.9)
     return tf.keras.optimizers.Adam(learning_rate=lr)
-
-
-def frame_and_zoom(img, kernel_size=(9, 9), dilation_iters=4):
-    blur = cv2.GaussianBlur(img, (5, 5), 0)
-    _, thresh = cv2.threshold(blur, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
-    h, w = thresh.shape
-    if (np.any(thresh[0, :] == 255) or np.any(thresh[-1, :] == 255) or
-            np.any(thresh[:, 0] == 255) or np.any(thresh[:, -1] == 255)):
-        thresh = cv2.bitwise_not(thresh)
-    kernel = np.ones(kernel_size, np.uint8)
-    dil = cv2.dilate(thresh, kernel, iterations=dilation_iters)
-    cnts, _ = cv2.findContours(dil, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
-    if not cnts:
-        return img
-    rect = cv2.minAreaRect(max(cnts, key=cv2.contourArea))
-    box = np.intp(cv2.boxPoints(rect))
-    angle = rect[-1]
-    w_rect, h_rect = rect[1]
-    if w_rect < h_rect:
-        angle += 90
-    if angle > 45:
-        angle -= 90
-    M = cv2.getRotationMatrix2D((w // 2, h // 2), angle, 1.0)
-    rot = cv2.warpAffine(img, M, (w, h), flags=cv2.INTER_CUBIC,
-                         borderMode=cv2.BORDER_REPLICATE)
-    ones = np.ones((len(box), 1))
-    box_h = np.hstack([box, ones])
-    box_r = np.dot(M, box_h.T).T.astype(int)
-    x0, y0 = box_r[:, 0].min(), box_r[:, 1].min()
-    x1, y1 = box_r[:, 0].max(), box_r[:, 1].max()
-    if x0 >= x1 or y0 >= y1:
-        return img
-    crop = rot[y0:y1, x0:x1]
-    return crop if crop.size >= 0.2 * img.size else img
-
-
-def clahe_equalize(img):
-    clahe = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8))  # check: ignore[param-preproc] ERROR CONOCIDO: copia del preprocesamiento anterior a C02-C06; debe usar el de producción antes de validar un modelo reentrenado
-    eq = clahe.apply(img)
-    blended = cv2.addWeighted(img, 0.6, eq, 0.4, 0)
-    return cv2.convertScaleAbs(blended, alpha=0.9, beta=-10)
 
 
 def segment_spatial(img, seg_model, segments_order):
@@ -225,7 +186,7 @@ def _normalize_df(df):
     return df
 
 
-def run_inference(df, images_dir, seg_model, fusion_model, cfg, dataset_label):
+def run_inference(df, images_dir, seg_model, fusion_model, cfg, dataset_label, preproc):
     records = []
     df = _normalize_df(df)
 
@@ -255,8 +216,7 @@ def run_inference(df, images_dir, seg_model, fusion_model, cfg, dataset_label):
                             "gender": gender, "status": "not_found"})
             continue
         try:
-            zoomed = frame_and_zoom(gray)
-            eq = clahe_equalize(zoomed)
+            eq = VARIANTES[preproc](gray)
             segments = get_segments(eq, seg_model, cfg.SEGMENTS_ORDER, cfg)
             if any(np.sum(s) == 0 for s in segments.values()):
                 raise ValueError("empty_segment")
@@ -531,6 +491,8 @@ def plot_error_distribution(df_ok, output_dir):
 def parse_args():
     parser = argparse.ArgumentParser(description="Análisis por rango de edad")
     parser.add_argument("--experiment", type=int, required=True)
+    parser.add_argument("--preproc", choices=sorted(VARIANTES), default="actual",
+                        help="Preprocesamiento: el mismo con el que se entrenó el modelo")
     parser.add_argument("--bin-size", type=int, default=12,
                         help="Tamaño del intervalo en meses (default: 12)")
     parser.add_argument("--dataset", choices=["val", "mex", "both"], default="both",
@@ -544,6 +506,7 @@ def main():
 
     cfg = load_experiment_config(args.experiment)
     exp_dir = get_experiment_output_dir(args.experiment)
+    print(f"Preprocesamiento: {args.preproc}")
     output_dir = os.path.join(exp_dir, "age_range_analysis")
     os.makedirs(output_dir, exist_ok=True)
 
@@ -562,14 +525,14 @@ def main():
             print(f"Inferencia sobre validación estándar ({len(df_val)} imágenes)...")
             with timer("Inferencia validación"):
                 all_records += run_inference(df_val, VALIDATION_IMAGES_DIR,
-                                             seg_model, fusion_model, cfg, "val")
+                                             seg_model, fusion_model, cfg, "val", args.preproc)
 
     if args.dataset in ("mex", "both"):
         df_mex = pd.read_csv(MEX_CSV)
         print(f"Inferencia sobre validación mexicana ({len(df_mex)} imágenes)...")
         with timer("Inferencia mex-validation"):
             all_records += run_inference(df_mex, MEX_IMAGES_DIR,
-                                         seg_model, fusion_model, cfg, "mex")
+                                         seg_model, fusion_model, cfg, "mex", args.preproc)
 
     df_all = pd.DataFrame(all_records)
     df_ok  = df_all[df_all["status"] == "ok"].copy()
@@ -605,6 +568,8 @@ def main():
         "experiment": args.experiment,
         "bin_size": args.bin_size,
         "dataset": args.dataset,
+        "preproc": args.preproc,
+        "segmentador": getattr(cfg, "SEGMENTATION_MODEL", HAND_DETECTOR_RUN),
         "n_total": len(df_all),
         "n_ok": len(df_ok),
         "n_failed": int(n_failed),

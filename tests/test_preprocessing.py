@@ -12,6 +12,11 @@ R02 = "src/preprocessing/02_frame_and_zoom.py"
 R03 = "src/preprocessing/03_histogram_equalization.py"
 
 
+def ecualizar(mod):
+    """La función de 03: desde T16 vive en transforms.py; antes se llamaba ecualizacion_clahe."""
+    return getattr(mod, "ecualizar_actual", None) or mod.ecualizacion_clahe
+
+
 def test_c04_rotar_no_pierde_la_mano_lejos_del_centro(cargar, recortar):
     """C04 (81f8f98): rotar sobre un lienzo ampliado. Contra 81f8f98^ se pierde el 18 % de la mano."""
     img = mano((240, 400), (90, 120), (70, 200), 30)
@@ -37,7 +42,7 @@ def test_c06_los_oscuros_saturan_a_cero_sin_reflejarse(cargar):
     (0–9) sale gris y la salida baja cuando la entrada sube."""
     for rev, debe_saturar in ((None, True), ("018c402^", False)):
         mod = cargar(R03, rev)
-        salidas = [int(mod.ecualizacion_clahe(np.full((64, 64), v, np.uint8)).max()) for v in range(0, 30, 3)]
+        salidas = [int(ecualizar(mod)(np.full((64, 64), v, np.uint8)).max()) for v in range(0, 30, 3)]
         monotona = all(a <= b for a, b in zip(salidas, salidas[1:]))
         assert (salidas[:3] == [0, 0, 0] and monotona) is debe_saturar, (rev, salidas)
 
@@ -53,5 +58,5 @@ def test_c02_clahe_usa_el_clip_limit_de_la_configuracion(cargar):
     mezcla = cv2.addWeighted(textura, 1 - cfg.BLEND_CLAHE_WEIGHT, clahe, cfg.BLEND_CLAHE_WEIGHT, 0)
     esperada = np.clip(mezcla.astype(np.float32) * cfg.FINAL_CONTRAST_ALPHA + cfg.FINAL_CONTRAST_BETA, 0, 255)
     for rev, debe_coincidir in ((None, True), ("70e8a42^", False)):
-        salida = cargar(R03, rev).ecualizacion_clahe(textura)
+        salida = ecualizar(cargar(R03, rev))(textura)
         assert np.array_equal(salida, esperada.astype(np.uint8)) is debe_coincidir, rev

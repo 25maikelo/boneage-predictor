@@ -12,4 +12,4 @@ conda activate boneage_gpu
 mkdir -p logs
 cd /lustre/home/mlozano/boneage-predictor
 echo "Directorio de trabajo: $(pwd)"
-python src/07_validation.py --experiment ${1:-30}
+python src/07_validation.py --experiment ${1:-30} --preproc ${2:-actual}

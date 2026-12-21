@@ -69,3 +69,16 @@ BLEND_CLAHE_WEIGHT = 0.4
 # corrompiendo los tonos más oscuros (el fondo de la radiografía).
 FINAL_CONTRAST_ALPHA = 0.9
 FINAL_CONTRAST_BETA = -10
+
+# ─── Variante "maestria" de src/preprocessing/transforms.py (T16) ──────────────
+
+# Valores de los resultados publicados. No se cambian: solo sirven para reproducirlos.
+MAESTRIA_GAUSSIAN_BLUR_KERNEL = (5, 5)
+MAESTRIA_DILATION_KERNEL_SIZE = (9, 9)
+MAESTRIA_DILATION_ITERATIONS = 4
+MAESTRIA_MIN_CROP_AREA_RATIO = 0.2
+MAESTRIA_CLAHE_CLIP_LIMIT = 2.0
+MAESTRIA_CLAHE_TILE_GRID_SIZE = (8, 8)
+MAESTRIA_BLEND_CLAHE_WEIGHT = 0.4
+MAESTRIA_FINAL_CONTRAST_ALPHA = 0.9
+MAESTRIA_FINAL_CONTRAST_BETA = -10

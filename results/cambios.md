@@ -16,6 +16,7 @@
 | C08 | 2026-10-14 · `4f91810` | `config/segmentation.py` | Corrida del segmentador fija en `hand-detector_00` (antes, la más nueva) | Con los nombres de modelo corregidos, la elección automática tomaría `hand-detector_34`, una corrida desechable | R4.3 | — |
 | C09 | 2026-12-17 · `c4f8fa3` | `config/paths.py`, `config/segmentation.py`, `01_train_hand_detector.py` | Segmentador activo: corrida 34; se comprueba su SHA-256 y entrenar ya no lo sobrescribe | E21 | R4.1 | El exp 27 vuelve a dar 16.38 en México |
 | C10 | 2026-12-21 · `8b07f2a`, `af48377`, `66b260d` | `06_training.py`, `src/utils/reproducibilidad.py` | Semilla fija (42 por omisión) y operaciones deterministas; con `SEED` en el config, registro de con qué se entrenó; se respeta el `SEGMENTS_FOLDER` del config | Sin semilla, dos entrenamientos del exp 27 difieren mucho (E07) | R4.2 | Dos corridas de 1 época en nodos distintos: pesos idénticos |
+| C11 | 2026-12-21 · T16 | `src/preprocessing/transforms.py`, `02`, `03`, `07`, `08`, `10` | Recorte y ecualización en un solo módulo; la validación usa el de producción, o el anterior con `--preproc maestria` | La validación tenía copias anteriores a C02–C06 | R4.1 | Salida idéntica a la del código que reemplaza: 340 y 240 radiografías comprobadas |
 
 Con C02, C04, C05 y C06 se regeneraron las 12,811 imágenes (jobs SLURM 560591 y 561442):
 recortes fallidos 641 → 220 (E19). La segmentación se regeneró con los pesos de la corrida 34 (job 566737,

@@ -33,7 +33,9 @@ from tensorflow.keras.models import load_model
 
 
 from config.paths import VALIDATION_CSV, VALIDATION_IMAGES_DIR
+from config.segmentation import HAND_DETECTOR_RUN
 from config.experiment import load_experiment_config, get_experiment_output_dir
+from src.preprocessing.transforms import VARIANTES
 from src.utils.losses import LOSS_MAP, dynamic_attention_loss
 from src.utils.timing import report_timing, setup_logging, timer
 
@@ -55,49 +57,6 @@ def get_optimizer(choice, lr):
     if choice.lower() == "sgd":
         return tf.keras.optimizers.SGD(learning_rate=lr, momentum=0.9)
     return tf.keras.optimizers.Adam(learning_rate=lr)
-
-
-def frame_and_zoom(img, kernel_size=(9, 9), dilation_iters=4):
-    """Rotación y recorte — lógica de src/preprocessing/02_frame_and_zoom.py."""
-    blur = cv2.GaussianBlur(img, (5, 5), 0)
-    _, thresh = cv2.threshold(blur, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
-    h, w = thresh.shape
-    if (np.any(thresh[0, :] == 255) or np.any(thresh[-1, :] == 255) or
-            np.any(thresh[:, 0] == 255) or np.any(thresh[:, -1] == 255)):
-        thresh = cv2.bitwise_not(thresh)
-    kernel = np.ones(kernel_size, np.uint8)
-    dil = cv2.dilate(thresh, kernel, iterations=dilation_iters)
-    cnts, _ = cv2.findContours(dil, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
-    if not cnts:
-        return img
-    rect = cv2.minAreaRect(max(cnts, key=cv2.contourArea))
-    box = np.intp(cv2.boxPoints(rect))
-    angle = rect[-1]
-    w_rect, h_rect = rect[1]
-    if w_rect < h_rect:
-        angle += 90
-    if angle > 45:
-        angle -= 90
-    M = cv2.getRotationMatrix2D((w // 2, h // 2), angle, 1.0)
-    rot = cv2.warpAffine(img, M, (w, h), flags=cv2.INTER_CUBIC,
-                         borderMode=cv2.BORDER_REPLICATE)
-    ones = np.ones((len(box), 1))
-    box_h = np.hstack([box, ones])
-    box_r = np.dot(M, box_h.T).T.astype(int)
-    x0, y0 = box_r[:, 0].min(), box_r[:, 1].min()
-    x1, y1 = box_r[:, 0].max(), box_r[:, 1].max()
-    if x0 >= x1 or y0 >= y1:
-        return img
-    crop = rot[y0:y1, x0:x1]
-    return crop if crop.size >= 0.2 * img.size else img
-
-
-def clahe_equalize(img):
-    """Ecualización CLAHE — lógica de src/preprocessing/03_histogram_equalization.py."""
-    clahe = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8))  # check: ignore[param-preproc] ERROR CONOCIDO: copia del preprocesamiento anterior a C02-C06; debe usar el de producción antes de validar un modelo reentrenado
-    eq = clahe.apply(img)
-    blended = cv2.addWeighted(img, 0.6, eq, 0.4, 0)
-    return cv2.convertScaleAbs(blended, alpha=0.9, beta=-10)
 
 
 def segment_spatial(img, model, segments_order):
@@ -255,6 +214,8 @@ def load_all_models(cfg, exp_dir):
 def parse_args():
     parser = argparse.ArgumentParser(description="Validación bone age predictor")
     parser.add_argument("--experiment", type=int, required=True)
+    parser.add_argument("--preproc", choices=sorted(VARIANTES), default="actual",
+                        help="Preprocesamiento: el mismo con el que se entrenó el modelo")
     return parser.parse_args()
 
 
@@ -266,6 +227,7 @@ def main():
 
     cfg = load_experiment_config(args.experiment)
     exp_dir = get_experiment_output_dir(args.experiment)
+    print(f"Preprocesamiento: {args.preproc}")
     OUTPUT_FOLDER = os.path.join(exp_dir, "validation")
     os.makedirs(OUTPUT_FOLDER, exist_ok=True)
 
@@ -327,8 +289,7 @@ def main():
                 failed.append((sid, "not_found")); continue
             t1 = time.time()
             try:
-                zoomed = frame_and_zoom(gray)
-                eq = clahe_equalize(zoomed)
+                eq = VARIANTES[args.preproc](gray)
             except Exception as e:
                 failed.append((sid, f"preprocess: {e}")); continue
             t2 = time.time()
@@ -402,6 +363,7 @@ def main():
     }
     _plot_data["summary"] = {
         "processed": len(rows), "failed": len(failed), "mae": float(mae) if preds else None,
+        "preproc": args.preproc, "segmentador": getattr(cfg, "SEGMENTATION_MODEL", HAND_DETECTOR_RUN),
         "time_preprocess": float(np.mean(times_log["preprocess"])) if times_log["preprocess"] else None,
         "time_segment":    float(np.mean(times_log["segment"]))    if times_log["segment"]    else None,
         "time_predict":    float(np.mean(times_log["predict"]))    if times_log["predict"]    else None,

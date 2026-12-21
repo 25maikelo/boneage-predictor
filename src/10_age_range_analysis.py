@@ -11,7 +11,6 @@ Uso:
 """
 import os
 import sys
-import argparse
 import json
 import time
 
@@ -28,7 +27,6 @@ import matplotlib.pyplot as plt
 import tensorflow as tf
 tf.get_logger().setLevel("ERROR")
 
-from tensorflow.keras.models import load_model
 from scipy import stats
 
 from config.paths import (VALIDATION_CSV, VALIDATION_IMAGES_DIR,
@@ -36,7 +34,9 @@ from config.paths import (VALIDATION_CSV, VALIDATION_IMAGES_DIR,
 from config.segmentation import HAND_DETECTOR_RUN
 from config.experiment import load_experiment_config, get_experiment_output_dir
 from src.preprocessing.transforms import VARIANTES
-from src.utils.losses import LOSS_MAP, dynamic_attention_loss
+from src.utils.common import (
+    get_segments, load_all_models, normalize_image, parse_age_to_months, setup_gpu, validation_parser,
+)
 from src.utils.timing import setup_logging, timer
 
 START_TIME = time.time()
@@ -52,124 +52,8 @@ PEDIATRIC_RANGES = [
 
 
 # ============================================================
-# UTILIDADES (replicadas de 07 para independencia)
-# ============================================================
-def setup_gpu():
-    gpus = tf.config.list_physical_devices("GPU")
-    if gpus:
-        for g in gpus:
-            tf.config.experimental.set_memory_growth(g, True)
-        print(f"GPU: {[g.name for g in gpus]}")
-    else:
-        print("Sin GPU — usando CPU.")
-
-
-def get_optimizer(choice, lr):
-    if (choice or "").lower() == "sgd":
-        return tf.keras.optimizers.SGD(learning_rate=lr, momentum=0.9)
-    return tf.keras.optimizers.Adam(learning_rate=lr)
-
-
-def segment_spatial(img, seg_model, segments_order):
-    h0, w0 = img.shape
-    rgb = cv2.cvtColor(img, cv2.COLOR_GRAY2RGB)
-    inp = cv2.resize(rgb, (224, 224)) / 255.0
-    pred = seg_model.predict(inp[np.newaxis, ...], verbose=0)[0]
-    mask = np.argmax(pred, axis=-1).astype(np.uint8)
-    mask = cv2.resize(mask, (w0, h0), interpolation=cv2.INTER_NEAREST)
-    segments = {}
-    for cid, name in enumerate(segments_order, start=1):
-        m = (mask == cid).astype(np.uint8)
-        m3 = np.repeat(m[:, :, None] * 255, 3, axis=2)
-        orig3 = cv2.cvtColor(img, cv2.COLOR_GRAY2BGR)
-        segments[name] = np.where(m3 == 255, orig3, 0).astype(np.uint8)
-    return segments
-
-
-def segment_crop_bbox(img, seg_model, segments_order, padding_ratio=0.15):
-    """Igual que segment_spatial, pero recorta cada segmento a su bounding box
-    (+ padding relativo), sin preservar la posición espacial original.
-    Espejo de apply_mask_crop_bbox en src/preprocessing/04_segment_images.py."""
-    h0, w0 = img.shape
-    rgb = cv2.cvtColor(img, cv2.COLOR_GRAY2RGB)
-    inp = cv2.resize(rgb, (224, 224)) / 255.0
-    pred = seg_model.predict(inp[np.newaxis, ...], verbose=0)[0]
-    mask = np.argmax(pred, axis=-1).astype(np.uint8)
-    mask = cv2.resize(mask, (w0, h0), interpolation=cv2.INTER_NEAREST)
-    orig3 = cv2.cvtColor(img, cv2.COLOR_GRAY2BGR)
-    segments = {}
-    for cid, name in enumerate(segments_order, start=1):
-        m = (mask == cid).astype(np.uint8)
-        ys, xs = np.where(m > 0)
-        if len(xs) == 0 or len(ys) == 0:
-            segments[name] = np.zeros((1, 1, 3), dtype=np.uint8)
-            continue
-        x0, x1 = int(xs.min()), int(xs.max())
-        y0, y1 = int(ys.min()), int(ys.max())
-        pad_x = int(round((x1 - x0 + 1) * padding_ratio))
-        pad_y = int(round((y1 - y0 + 1) * padding_ratio))
-        x0, x1 = max(0, x0 - pad_x), min(w0 - 1, x1 + pad_x)
-        y0, y1 = max(0, y0 - pad_y), min(h0 - 1, y1 + pad_y)
-        m3 = np.repeat(m[:, :, None] * 255, 3, axis=2)
-        masked = np.where(m3 == 255, orig3, 0).astype(np.uint8)
-        segments[name] = masked[y0:y1 + 1, x0:x1 + 1]
-    return segments
-
-
-def get_segments(img, seg_model, segments_order, cfg):
-    """Dispatcher: elige spatial o cropped según cfg.SEGMENT_MODE
-    (default 'spatial' — compatibilidad con experimentos existentes)."""
-    if getattr(cfg, "SEGMENT_MODE", "spatial") == "cropped":
-        padding = getattr(cfg, "SEGMENT_CROP_PADDING", 0.15)
-        return segment_crop_bbox(img, seg_model, segments_order, padding_ratio=padding)
-    return segment_spatial(img, seg_model, segments_order)
-
-
-def normalize_image(img):
-    return img.astype("float32") / 255.0
-
-
-def load_all_models(cfg, exp_dir):
-    from config.paths import get_segmentation_model_path
-    seg_path = get_segmentation_model_path(getattr(cfg, "SEGMENTATION_MODEL", None))
-    seg_model = load_model(seg_path, compile=False)
-
-    models_dir = os.path.join(exp_dir, "models")
-    model_type = getattr(cfg, "MODEL_TYPE", "backbone")
-    loss_fn = LOSS_MAP.get(cfg.LOSS_FUNCTION_NAME, dynamic_attention_loss)
-    opt = get_optimizer(cfg.OPTIMIZER_CHOICE, cfg.LEARNING_RATE)
-
-    if model_type == "unified_cnn":
-        fusion = load_model(os.path.join(models_dir, "unified_model"), custom_objects=LOSS_MAP)
-    else:
-        fusion = load_model(os.path.join(models_dir, "fusion_model"), custom_objects=LOSS_MAP)
-    fusion.compile(optimizer=opt, loss=loss_fn, metrics=["mae"])
-    return seg_model, fusion
-
-
-# ============================================================
 # INFERENCIA
 # ============================================================
-def _parse_age_to_months(age_str):
-    """Convierte edad a meses. Maneja años enteros (≤20), formato 'A,M' y valores ya en meses (>20)."""
-    if pd.isnull(age_str):
-        return np.nan
-    if isinstance(age_str, (int, float)):
-        return float(age_str) * 12 if age_str <= 20 else float(age_str)
-    s = str(age_str).replace('"', '').strip()
-    if "," in s:
-        try:
-            y, m = s.split(",")
-            return int(y) * 12 + int(m)
-        except Exception:
-            return np.nan
-    try:
-        num = float(s)
-        return num * 12 if num <= 20 else num
-    except Exception:
-        return np.nan
-
-
 def _normalize_df(df):
     """Estandariza nombres de columnas para compatibilidad entre datasets."""
     df = df.copy()
@@ -182,7 +66,7 @@ def _normalize_df(df):
             if alias in ("bone_age", "real_age"):
                 needs_age_conversion = True
     if needs_age_conversion:
-        df["boneage"] = df["boneage"].apply(_parse_age_to_months)
+        df["boneage"] = df["boneage"].apply(parse_age_to_months)
     return df
 
 
@@ -489,10 +373,7 @@ def plot_error_distribution(df_ok, output_dir):
 # MAIN
 # ============================================================
 def parse_args():
-    parser = argparse.ArgumentParser(description="Análisis por rango de edad")
-    parser.add_argument("--experiment", type=int, required=True)
-    parser.add_argument("--preproc", choices=sorted(VARIANTES), default="actual",
-                        help="Preprocesamiento: el mismo con el que se entrenó el modelo")
+    parser = validation_parser("Análisis por rango de edad")
     parser.add_argument("--bin-size", type=int, default=12,
                         help="Tamaño del intervalo en meses (default: 12)")
     parser.add_argument("--dataset", choices=["val", "mex", "both"], default="both",
@@ -513,7 +394,7 @@ def main():
     print(f"Experimento {args.experiment} | bin={args.bin_size} m | dataset={args.dataset}")
 
     with timer("Carga de modelos"):
-        seg_model, fusion_model = load_all_models(cfg, exp_dir)
+        seg_model, _, fusion_model = load_all_models(cfg, exp_dir, regiones=False)
 
     all_records = []
 

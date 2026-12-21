@@ -30,24 +30,12 @@ from sklearn.model_selection import train_test_split, KFold
 
 from config.paths import SEGMENTED_IMAGES_DIR, EQUALIZED_IMAGES_DIR, TRAINING_CSV, get_segmentation_model_path
 from config.experiment import load_experiment_config, get_experiment_output_dir
+from src.utils.common import get_optimizer, setup_gpu
 from src.utils.losses import LOSS_MAP, dynamic_attention_loss
 from src.utils.reproducibilidad import SEMILLA, fijar_semillas, registrar, ruta_del_proyecto
 from src.utils.timing import report_timing, setup_logging, timer
 
 START_TIME = time.time()
-
-
-# ============================================================
-# GPU
-# ============================================================
-def setup_gpu():
-    gpus = tf.config.list_physical_devices("GPU")
-    if gpus:
-        for gpu in gpus:
-            tf.config.experimental.set_memory_growth(gpu, True)
-        print(f"GPU disponible: {[g.name for g in gpus]}")
-    else:
-        print("ADVERTENCIA: No se detectó GPU. Ejecutando en CPU.")
 
 
 # ============================================================
@@ -92,19 +80,6 @@ class WarmupLR(tf.keras.callbacks.Callback):
 # ============================================================
 # UTILIDADES
 # ============================================================
-def get_optimizer(choice, lr):
-    c = choice.lower()
-    if c == "sgd":
-        return tf.keras.optimizers.SGD(learning_rate=lr, momentum=0.9)
-    if c == "adamw":
-        try:
-            from tensorflow_addons.optimizers import AdamW
-            return AdamW(learning_rate=lr, weight_decay=1e-4)
-        except ImportError:
-            print("AdamW no disponible, usando Adam")
-    return tf.keras.optimizers.Adam(learning_rate=lr)
-
-
 def plot_history(history, title, save_path, total_epochs=None):
     fig, axes = plt.subplots(1, 2, figsize=(12, 5))
     actual = len(history.history.get("loss", []))

@@ -52,6 +52,7 @@ from config.segmentation import (
     AUG_ZOOM_RANGE, AUG_HORIZONTAL_FLIP, AUG_VERTICAL_FLIP,
     AUG_SHEAR_RANGE, AUG_BRIGHTNESS_RANGE,
 )
+from src.utils.common import setup_gpu
 from src.utils.timing import report_timing, setup_logging, timer
 
 START_TIME = time.time()
@@ -106,19 +107,6 @@ def save_run_config(run_dir):
     with open(os.path.join(run_dir, "config.json"), "w", encoding="utf-8") as f:
         json.dump(config, f, indent=2)
     print(f"Configuración guardada en: {run_dir}/config.json")
-
-
-# ============================================================
-# GPU
-# ============================================================
-def setup_gpu():
-    gpus = tf.config.list_physical_devices("GPU")
-    if gpus:
-        for gpu in gpus:
-            tf.config.experimental.set_memory_growth(gpu, True)
-        print(f"GPU disponible: {[g.name for g in gpus]}")
-    else:
-        print("ADVERTENCIA: No se detectó GPU. Ejecutando en CPU.")
 
 
 # ============================================================

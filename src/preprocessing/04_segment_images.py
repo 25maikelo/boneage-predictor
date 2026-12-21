@@ -47,6 +47,7 @@ from config.paths import (
     SEGMENTED_IMAGES_DIR, SEGMENTED_CROPPED_IMAGES_DIR, get_segmentation_model_path
 )
 from config.segmentation import HAND_DETECTOR_RUN
+from src.utils.common import setup_gpu
 from src.utils.timing import report_timing, setup_logging
 
 START_TIME = time.time()
@@ -57,16 +58,6 @@ OUTPUT_DIRS = {
     "spatial": SEGMENTED_IMAGES_DIR,
     "cropped": SEGMENTED_CROPPED_IMAGES_DIR,
 }
-
-
-def setup_gpu():
-    gpus = tf.config.list_physical_devices("GPU")
-    if gpus:
-        for gpu in gpus:
-            tf.config.experimental.set_memory_growth(gpu, True)
-        print(f"GPU disponible: {[g.name for g in gpus]}")
-    else:
-        print("ADVERTENCIA: No se detectó GPU. Ejecutando en CPU.")
 
 
 def apply_mask_preserve_position(original_image, mask, background_color=(0, 0, 0)):

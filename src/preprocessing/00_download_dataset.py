@@ -21,17 +21,6 @@ from src.utils.timing import report_timing, setup_logging
 START_TIME = time.time()
 
 
-def setup_gpu():
-    import tensorflow as tf
-    gpus = tf.config.list_physical_devices("GPU")
-    if gpus:
-        for gpu in gpus:
-            tf.config.experimental.set_memory_growth(gpu, True)
-        print(f"GPU disponible: {[g.name for g in gpus]}")
-    else:
-        print("ADVERTENCIA: No se detectó GPU. Ejecutando en CPU.")
-
-
 def download_dataset():
     import kagglehub
 

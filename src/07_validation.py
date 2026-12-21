@@ -8,7 +8,6 @@ Uso:
 """
 import os
 import sys
-import argparse
 import gc
 import logging
 import random
@@ -28,195 +27,24 @@ import tensorflow as tf
 tf.get_logger().setLevel("ERROR")
 
 from collections import defaultdict
-from matplotlib import cm
-from tensorflow.keras.models import load_model
 
 
 from config.paths import VALIDATION_CSV, VALIDATION_IMAGES_DIR
 from config.segmentation import HAND_DETECTOR_RUN
 from config.experiment import load_experiment_config, get_experiment_output_dir
 from src.preprocessing.transforms import VARIANTES
-from src.utils.losses import LOSS_MAP, dynamic_attention_loss
+from src.utils.common import (
+    compute_saliency_map, create_sample_table, get_segments, load_all_models,
+    normalize_image, overlay_masked, parse_age_to_months, plot_gender_pie, plot_summary_table, setup_gpu, validation_parser,
+)
 from src.utils.timing import report_timing, setup_logging, timer
 
 START_TIME = time.time()
 NUM_SAMPLE_RESULTS = 3
 
 
-def setup_gpu():
-    gpus = tf.config.list_physical_devices("GPU")
-    if gpus:
-        for gpu in gpus:
-            tf.config.experimental.set_memory_growth(gpu, True)
-        print(f"GPU disponible: {[g.name for g in gpus]}")
-    else:
-        print("ADVERTENCIA: No se detectó GPU. Ejecutando en CPU.")
-
-
-def get_optimizer(choice, lr):
-    if choice.lower() == "sgd":
-        return tf.keras.optimizers.SGD(learning_rate=lr, momentum=0.9)
-    return tf.keras.optimizers.Adam(learning_rate=lr)
-
-
-def segment_spatial(img, model, segments_order):
-    h0, w0 = img.shape
-    rgb = cv2.cvtColor(img, cv2.COLOR_GRAY2RGB)
-    inp = cv2.resize(rgb, (224, 224)) / 255.0
-    pred = model.predict(inp[np.newaxis, ...], verbose=0)[0]
-    mask = np.argmax(pred, axis=-1).astype(np.uint8)
-    mask = cv2.resize(mask, (w0, h0), interpolation=cv2.INTER_NEAREST)
-    segments = {}
-    for cid, name in enumerate(segments_order, start=1):
-        m = (mask == cid).astype(np.uint8)
-        m3 = np.repeat(m[:, :, None] * 255, 3, axis=2)
-        orig3 = cv2.cvtColor(img, cv2.COLOR_GRAY2BGR)
-        segments[name] = np.where(m3 == 255, orig3, 0).astype(np.uint8)
-    return segments
-
-
-def segment_crop_bbox(img, model, segments_order, padding_ratio=0.15):
-    """Igual que segment_spatial, pero recorta cada segmento a su bounding box
-    (+ padding relativo), sin preservar la posición espacial original.
-    Espejo de apply_mask_crop_bbox en src/preprocessing/04_segment_images.py."""
-    h0, w0 = img.shape
-    rgb = cv2.cvtColor(img, cv2.COLOR_GRAY2RGB)
-    inp = cv2.resize(rgb, (224, 224)) / 255.0
-    pred = model.predict(inp[np.newaxis, ...], verbose=0)[0]
-    mask = np.argmax(pred, axis=-1).astype(np.uint8)
-    mask = cv2.resize(mask, (w0, h0), interpolation=cv2.INTER_NEAREST)
-    orig3 = cv2.cvtColor(img, cv2.COLOR_GRAY2BGR)
-    segments = {}
-    for cid, name in enumerate(segments_order, start=1):
-        m = (mask == cid).astype(np.uint8)
-        ys, xs = np.where(m > 0)
-        if len(xs) == 0 or len(ys) == 0:
-            segments[name] = np.zeros((1, 1, 3), dtype=np.uint8)
-            continue
-        x0, x1 = int(xs.min()), int(xs.max())
-        y0, y1 = int(ys.min()), int(ys.max())
-        pad_x = int(round((x1 - x0 + 1) * padding_ratio))
-        pad_y = int(round((y1 - y0 + 1) * padding_ratio))
-        x0, x1 = max(0, x0 - pad_x), min(w0 - 1, x1 + pad_x)
-        y0, y1 = max(0, y0 - pad_y), min(h0 - 1, y1 + pad_y)
-        m3 = np.repeat(m[:, :, None] * 255, 3, axis=2)
-        masked = np.where(m3 == 255, orig3, 0).astype(np.uint8)
-        segments[name] = masked[y0:y1 + 1, x0:x1 + 1]
-    return segments
-
-
-def get_segments(img, model, segments_order, cfg):
-    """Dispatcher: elige spatial o cropped según cfg.SEGMENT_MODE
-    (default 'spatial' — compatibilidad con experimentos existentes)."""
-    if getattr(cfg, "SEGMENT_MODE", "spatial") == "cropped":
-        padding = getattr(cfg, "SEGMENT_CROP_PADDING", 0.15)
-        return segment_crop_bbox(img, model, segments_order, padding_ratio=padding)
-    return segment_spatial(img, model, segments_order)
-
-
-def normalize_image(img):
-    return img.astype("float32") / 255.0
-
-
-def compute_saliency_map(model, inputs):
-    img_t = inputs[0]
-    with tf.GradientTape() as tape:
-        tape.watch(img_t)
-        preds = model(inputs, training=False)
-        score = tf.reshape(preds, [-1])[0]
-    grads = tape.gradient(score, img_t)[0]
-    sal = tf.reduce_max(tf.abs(grads), axis=-1)
-    return (sal / (tf.reduce_max(sal) + 1e-8)).numpy()
-
-
-def overlay_masked(base_img, heatmap, alpha=0.4):
-    colored = cv2.applyColorMap((heatmap * 255).astype(np.uint8), cv2.COLORMAP_JET)
-    colored = cv2.resize(colored, (base_img.shape[1], base_img.shape[0])).astype(np.float32)
-    result = base_img.astype(np.float32)
-    th = np.percentile(heatmap, 97)
-    mask = heatmap >= th
-    for c in range(3):
-        result[:, :, c][mask] = result[:, :, c][mask] * (1 - alpha) + colored[:, :, c][mask] * alpha
-    return np.clip(result, 0, 255).astype(np.uint8)
-
-
-def create_sample_table(text, img, path):
-    fig, ax = plt.subplots(1, 2, figsize=(10, 5))
-    ax[0].axis("off"); ax[0].text(0.5, 0.5, text, ha="center", va="center", fontsize=16, wrap=True)
-    ax[1].axis("off"); ax[1].imshow(cv2.cvtColor(img, cv2.COLOR_BGR2RGB))
-    plt.tight_layout(); plt.savefig(path, bbox_inches="tight"); plt.close(fig)
-
-
-def parse_age_to_months(age_str):
-    if pd.isnull(age_str):
-        return np.nan
-    if isinstance(age_str, (int, float)):
-        return float(age_str) * 12 if age_str <= 20 else float(age_str)
-    s = str(age_str).replace('"', '').strip()
-    if "," in s:
-        try:
-            y, m = s.split(",")
-            return int(y) * 12 + int(m)
-        except Exception:
-            return np.nan
-    try:
-        num = float(s)
-        return num * 12 if num <= 20 else num
-    except Exception:
-        return np.nan
-
-
-def _load_seg_model_compat(path):
-    return load_model(path, compile=False)
-
-
-def _resolve_model_path(base_path):
-    """Devuelve la ruta real del modelo: SavedModel dir o .keras, lo que exista."""
-    if os.path.exists(base_path):
-        return base_path
-    keras_path = base_path + ".keras"
-    if os.path.exists(keras_path):
-        return keras_path
-    raise OSError(f"No file or directory found at {base_path} (ni .keras)")
-
-
-def load_all_models(cfg, exp_dir):
-    models_dir = os.path.join(exp_dir, "models")
-    from config.paths import get_segmentation_model_path
-    seg_path = get_segmentation_model_path(getattr(cfg, "SEGMENTATION_MODEL", None))
-    print(f"Modelo de segmentación: {seg_path}")
-    seg_model = _load_seg_model_compat(seg_path)
-    model_type = getattr(cfg, "MODEL_TYPE", "backbone")
-    loss_fn = LOSS_MAP.get(cfg.LOSS_FUNCTION_NAME, dynamic_attention_loss)
-    opt = get_optimizer(cfg.OPTIMIZER_CHOICE, cfg.LEARNING_RATE)
-
-    if model_type == "unified_cnn":
-        segment_models = {}
-        fusion = load_model(_resolve_model_path(os.path.join(models_dir, "unified_model")),
-                            custom_objects=LOSS_MAP)
-        fusion.compile(optimizer=opt, loss=loss_fn, metrics=["mae"])
-    else:
-        segment_models = {}
-        for seg in cfg.SEGMENTS_ORDER:
-            base = os.path.join(models_dir, f"{seg}_model")
-            try:
-                m = load_model(_resolve_model_path(base), custom_objects=LOSS_MAP)
-                m.compile(optimizer=opt, loss=loss_fn, metrics=["mae"])
-                segment_models[seg] = m
-            except OSError:
-                pass
-        fusion = load_model(_resolve_model_path(os.path.join(models_dir, "fusion_model")),
-                            custom_objects=LOSS_MAP)
-        fusion.compile(optimizer=opt, loss=loss_fn, metrics=["mae"])
-    return seg_model, segment_models, fusion
-
-
 def parse_args():
-    parser = argparse.ArgumentParser(description="Validación bone age predictor")
-    parser.add_argument("--experiment", type=int, required=True)
-    parser.add_argument("--preproc", choices=sorted(VARIANTES), default="actual",
-                        help="Preprocesamiento: el mismo con el que se entrenó el modelo")
-    return parser.parse_args()
+    return validation_parser("Validación bone age predictor").parse_args()
 
 
 def main():
@@ -261,17 +89,7 @@ def main():
         gender_labels = df["male"].map(gender_map)
         gender_counts = gender_labels.value_counts()
         _plot_data["gender"] = gender_counts.to_dict()
-        colors = [cm.tab10(0), cm.tab10(1)]
-        plt.figure(figsize=(5, 5))
-        patches, texts, autotexts = plt.pie(
-            gender_counts.values, labels=gender_counts.index,
-            autopct="%1.1f%%", startangle=90, colors=colors, textprops={"fontsize": 14}
-        )
-        for t in texts: t.set_fontsize(16)
-        for at in autotexts: at.set_fontsize(15); at.set_color("white"); at.set_weight("bold")
-        plt.title("Distribución de Sexo (Validación)", fontsize=16, weight="bold")
-        plt.tight_layout()
-        plt.savefig(os.path.join(OUTPUT_FOLDER, "sexo_pastel_validacion.png")); plt.close()
+        plot_gender_pie(gender_counts, os.path.join(OUTPUT_FOLDER, "sexo_pastel_validacion.png"))
 
     rows, preds, trues, failed = [], [], [], []
     times_log = defaultdict(list)
@@ -385,22 +203,7 @@ def main():
         ["Tiempo medio predicción (s)",
          f"{np.mean(times_log['predict']):.2f}" if times_log["predict"] else "N/A"],
     ]
-    fig, ax = plt.subplots(figsize=(9, 3)); ax.axis("off")
-    tbl = ax.table(cellText=summary_data, cellLoc="center", loc="center",
-                   colWidths=[0.36, 0.24])
-    tbl.auto_set_font_size(False); tbl.set_fontsize(16)
-    for i in range(len(summary_data)):
-        for j in range(2):
-            cell = tbl[(i, j)]
-            cell.set_facecolor("#4062bb" if i == 0 else ("#dbe2ef" if i % 2 else "#f9f7f7"))
-            if i == 0:
-                cell.set_text_props(weight="bold", color="white")
-            cell.set_edgecolor("#112d4e")
-    tbl.scale(1.3, 1.7)
-    plt.title("Resumen de Validación", fontsize=19, weight="bold", color="#112d4e", pad=18)
-    plt.tight_layout()
-    plt.savefig(os.path.join(OUTPUT_FOLDER, "validation_summary.png"), bbox_inches="tight")
-    plt.close(fig)
+    plot_summary_table(summary_data, "Resumen de Validación", os.path.join(OUTPUT_FOLDER, "validation_summary.png"))
 
     if preds:
         plt.figure(figsize=(7, 5))

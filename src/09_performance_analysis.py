@@ -24,11 +24,12 @@ import matplotlib.pyplot as plt
 import tensorflow as tf
 tf.get_logger().setLevel("ERROR")
 
-from tensorflow.keras.models import load_model
-
 from config.paths import BALANCED_DATASET_CSV, SEGMENTED_IMAGES_DIR, EQUALIZED_IMAGES_DIR
 from config.experiment import load_experiment_config, get_experiment_output_dir
-from src.utils.losses import LOSS_MAP, dynamic_attention_loss
+from src.utils.common import (
+    compute_saliency_map, create_sample_table, load_prediction_models, normalize_image,
+    overlay_masked, setup_gpu,
+)
 from src.utils.timing import report_timing, setup_logging, timer
 
 START_TIME = time.time()
@@ -39,26 +40,6 @@ SEGMENTS_TRANSLATION = {
 }
 
 
-def setup_gpu():
-    gpus = tf.config.list_physical_devices("GPU")
-    if gpus:
-        for gpu in gpus:
-            tf.config.experimental.set_memory_growth(gpu, True)
-        print(f"GPU disponible: {[g.name for g in gpus]}")
-    else:
-        print("ADVERTENCIA: No se detectó GPU. Ejecutando en CPU.")
-
-
-def get_optimizer(choice, lr):
-    if choice.lower() == "sgd":
-        return tf.keras.optimizers.SGD(learning_rate=lr, momentum=0.9)
-    return tf.keras.optimizers.Adam(learning_rate=lr)
-
-
-def normalize_image(img):
-    return img.astype("float32") / 255.0
-
-
 def safe_load_image(path, image_size):
     img = cv2.imread(path, cv2.IMREAD_GRAYSCALE)
     if img is None:
@@ -66,36 +47,6 @@ def safe_load_image(path, image_size):
     else:
         img = cv2.resize(img, image_size)
     return cv2.cvtColor(img, cv2.COLOR_GRAY2BGR)
-
-
-def compute_saliency_map(model, inputs):
-    img_t = inputs[0]
-    with tf.GradientTape() as tape:
-        tape.watch(img_t)
-        preds = model(inputs, training=False)
-        score = tf.reshape(preds, [-1])[0]
-    grads = tape.gradient(score, img_t)[0]
-    sal = tf.reduce_max(tf.abs(grads), axis=-1)
-    return (sal / (tf.reduce_max(sal) + 1e-8)).numpy()
-
-
-def overlay_masked(base_img, heatmap, alpha=0.4):
-    colored = cv2.applyColorMap((heatmap * 255).astype(np.uint8), cv2.COLORMAP_JET)
-    colored = cv2.resize(colored, (base_img.shape[1], base_img.shape[0])).astype(np.float32)
-    result = base_img.astype(np.float32)
-    thresh = np.percentile(heatmap, 97)
-    mask = heatmap >= thresh
-    mask3 = np.repeat(mask[:, :, None], 3, axis=2)
-    result[mask3] = result[mask3] * (1 - alpha) + colored[mask3] * alpha
-    return np.clip(result, 0, 255).astype(np.uint8)
-
-
-def create_sample_table(text, image, save_path):
-    fig, axes = plt.subplots(1, 2, figsize=(10, 5))
-    axes[0].axis("off")
-    axes[0].text(0.5, 0.5, text, fontsize=12, ha="center", va="center", wrap=True)
-    axes[1].axis("off"); axes[1].imshow(cv2.cvtColor(image, cv2.COLOR_BGR2RGB))
-    plt.tight_layout(); plt.savefig(save_path, bbox_inches="tight"); plt.close(fig)
 
 
 def generate_comparative_table(fusion_model, segment_models, cfg, evaluation_path):
@@ -176,29 +127,8 @@ def main():
     evaluation_path = os.path.join(exp_dir, "evaluation")
     os.makedirs(evaluation_path, exist_ok=True)
 
-    models_dir = os.path.join(exp_dir, "models")
-
-    model_type = getattr(cfg, "MODEL_TYPE", "backbone")
-    loss_fn = LOSS_MAP.get(cfg.LOSS_FUNCTION_NAME, dynamic_attention_loss)
-    opt = get_optimizer(cfg.OPTIMIZER_CHOICE, cfg.LEARNING_RATE)
-
     with timer("Carga de modelos"):
-        if model_type == "unified_cnn":
-            segment_models = {}
-            fusion_model = load_model(
-                os.path.join(models_dir, "unified_model"), custom_objects=LOSS_MAP)
-            fusion_model.compile(optimizer=opt, loss=loss_fn, metrics=["mae"])
-        else:
-            fusion_model = load_model(
-                os.path.join(models_dir, "fusion_model"), custom_objects=LOSS_MAP)
-            fusion_model.compile(optimizer=opt, loss=loss_fn, metrics=["mae"])
-            segment_models = {}
-            for seg in cfg.SEGMENTS_ORDER:
-                path = os.path.join(models_dir, f"{seg}_model")
-                if os.path.exists(path):
-                    m = load_model(path, custom_objects=LOSS_MAP)
-                    m.compile(optimizer=opt, loss=loss_fn, metrics=["mae"])
-                    segment_models[seg] = m
+        segment_models, fusion_model = load_prediction_models(cfg, exp_dir)
 
     # Muestras con saliencia
     df = pd.read_csv(BALANCED_DATASET_CSV)
@@ -231,7 +161,7 @@ def main():
 
             text = f"ID: {sid}\nReal: {real_age:.1f} m\nPredicción: {pred_age:.1f} m\nDiferencia: {diff:.1f} m"
             create_sample_table(text, result,
-                                os.path.join(evaluation_path, f"sample_result_{sid}.png"))
+                                os.path.join(evaluation_path, f"sample_result_{sid}.png"), fontsize=12)
 
     with timer("Tabla comparativa"):
         generate_comparative_table(fusion_model, segment_models, cfg, evaluation_path)

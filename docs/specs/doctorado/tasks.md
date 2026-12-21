@@ -240,7 +240,7 @@
 | Campo | Valor |
 |---|---|
 | **ID** | T16 |
-| **Estado** | ⬜ Pendiente |
+| **Estado** | ✅ Terminada |
 | **Requisitos** | R4.1, R5.2 |
 | **Objetivo** | Que la validación preprocese las imágenes igual que el entrenamiento, para que la comparación de T6 sea válida. |
 | **Criterios de terminado** | Las funciones de recorte y ecualización viven en un solo módulo, `src/preprocessing/transforms.py`, en dos variantes: `actual` (con C02–C06) y `maestria` (la lógica anterior, idéntica a la que usaron los resultados publicados)<br>Los parámetros de la variante `maestria` (p. ej. `clipLimit` 2.0) se definen en `config/preprocessing.py` con prefijo `MAESTRIA_`, junto a los actuales (R4.3)<br>`02_frame_and_zoom.py` y `03_histogram_equalization.py` usan la variante `actual` de ese módulo, sin cambiar sus salidas<br>`07_validation.py`, `08_mex_validation.py` y `10_age_range_analysis.py` ya no definen `frame_and_zoom` ni `clahe_equalize`; aceptan `--preproc {actual,maestria}` (por defecto `actual`) y registran la variante usada en su salida<br>Desaparecen los tres comentarios `# check: ignore[param-preproc] ERROR CONOCIDO` de 07, 08 y 10, sin añadir otros `check: ignore`, y `check_project.py` sigue pasando<br>Fila nueva en `results/cambios.md` |

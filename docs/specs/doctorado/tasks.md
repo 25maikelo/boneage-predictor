@@ -78,14 +78,27 @@
 | **Presupuesto** | 360 líneas |
 | **Archivos** | `src/06_training.py`, `src/utils/**`, `experiments/100/config.py`, `experiments/101/config.py`, `experiments/100/registro_entrenamiento.json`, `experiments/101/registro_entrenamiento.json`, `slurm/06_training.slurm`, `slurm/quicktest.slurm`, `scripts/respaldo.py`, `tests/test_respaldo.py`, `tests/test_semillas.py`, `docs/specs/doctorado/tasks.md` (solo el estado de T5) |
 
+### T26 · Guardar la mejor época y reentrenar A y B
+
+| Campo | Valor |
+|---|---|
+| **ID** | T26 |
+| **Estado** | ⬜ Pendiente |
+| **Requisitos** | R4.2, R5.2 |
+| **Objetivo** | Que cada modelo quede con los pesos de su mejor época y no con los de la última, y repetir con eso los dos entrenamientos antes de medirlos en T6. En T5 se guardó la última: en validación interna, B dio 14.15 meses y su mejor época 13.01; varias regiones quedaron mucho peor que su mejor época (la muñeca de B, 72.4 frente a 19.8). Esa variación supera el umbral de 1 mes del protocolo. |
+| **Criterios de terminado** | `06_training.py` guarda el modelo solo cuando baja `val_loss`, en todos los tipos de modelo (regiones, fusión, mano completa, CNN única y validación cruzada)<br>La fusión parte de la mejor época de cada región, y el ajuste fino, de la mejor época de la fusión, también si no hubo parada temprana. El modelo final es la mejor época entre fusión y ajuste fino<br>`experiments/102/config.py` (A) y `experiments/103/config.py` (B): iguales a los de 100 y 101 salvo el encabezado (diff revisado). Los exps 100 y 101 se conservan sin cambios<br>Los dos entrenamientos completos, con su registro y job de SLURM<br>El protocolo anota el cambio con fecha y motivo, antes de evaluar ningún modelo nuevo en RSNA o México, y señala que el publicado se guardó con la última época<br>`scripts/respaldo.py` respalda completos los exps 102 y 103 |
+| **Pruebas requeridas** | `tests/test_mejor_epoca.py`: con una serie de `val_loss` que baja y luego sube, queda guardada la mejor época y no la última; el ajuste fino que no mejora no reemplaza a la fusión<br>En el clúster, antes de entrenar: dos corridas cortas (3 épocas) del exp 103 con la misma semilla dan los mismos pesos (SHA-256 iguales)<br>Al terminar: en A y en B, el `val_loss` del modelo final guardado, vuelto a calcular, coincide con el mejor de su historial<br>Suite completa de `pytest` |
+| **Presupuesto** | 320 líneas |
+| **Archivos** | `src/06_training.py`, `src/utils/**`, `experiments/102/config.py`, `experiments/103/config.py`, `experiments/102/registro_entrenamiento.json`, `experiments/103/registro_entrenamiento.json`, `scripts/respaldo.py`, `tests/test_respaldo.py`, `tests/test_mejor_epoca.py`, `docs/specs/doctorado/protocolo_comparacion.md`, `docs/specs/doctorado/tasks.md` (solo el estado de T26) |
+
 ### T6 · Medir el impacto de las correcciones
 
 | Campo | Valor |
 |---|---|
 | **ID** | T6 |
-| **Estado** | ⛔ Bloqueada: espera T16 |
+| **Estado** | ⛔ Bloqueada: espera T16 y T26 |
 | **Requisitos** | R5.1, R5.2, R5.3, R5.4 |
-| **Objetivo** | Saber si las correcciones de preprocesamiento mejoran la estimación de edad ósea, comparando los modelos A y B de T5 como fija el [protocolo](protocolo_comparacion.md). |
+| **Objetivo** | Saber si las correcciones de preprocesamiento mejoran la estimación de edad ósea, comparando los modelos A y B de T26 (exps 102 y 103) como fija el [protocolo](protocolo_comparacion.md). |
 | **Criterios de terminado** | MAE, sesgo, desviación del error y % dentro de ±6/±12 meses de A, B y el publicado en los tres conjuntos del protocolo<br>Comparación pareada de B contra A sobre las imágenes que procesan los dos: Wilcoxon con p-valor e IC 95 % por bootstrap, en RSNA y en México; las imágenes que no se pudieron segmentar, aparte por modelo<br>Conclusión según la tabla de decisión del protocolo (mejora, empeora o sin diferencia demostrada), con la frase "no significativa" cuando corresponda<br>Reporte por imagen con mejores y peores casos por grupo de edad |
 | **Pruebas requeridas** | Antes de comparar: con `--preproc maestria` (T16), el modelo publicado reproduce sus cifras guardadas (14.18 meses en RSNA con n = 1,393 y 16.38 en México con n = 99)<br>A se evalúa con `--preproc maestria` y el segmentador `hand-detector_00`; B, con `--preproc actual` y la corrida 34. La variante y el segmentador quedan registrados en cada salida |
 | **Presupuesto** | 250 líneas |
@@ -114,7 +127,7 @@
 | **Estado** | ⛔ Bloqueada: espera T6 y T7 |
 | **Requisitos** | R4.4, R4.5, R5.1 |
 | **Objetivo** | Tener al menos dos de las tres estrategias de fusión implementadas y comparadas con evidencia cuantitativa. |
-| **Criterios de terminado** | Al menos dos estrategias entrenadas con el mismo split y semilla<br>Comparación con el protocolo de T3 contra el modelo reentrenado de T5 |
+| **Criterios de terminado** | Al menos dos estrategias entrenadas con el mismo split y semilla<br>Comparación con el protocolo de T3 contra el modelo reentrenado de T26 |
 | **Pruebas requeridas** | Por definir (depende del diseño de T7). |
 | **Presupuesto** | Por definir |
 | **Archivos** | Por definir |

@@ -25,14 +25,15 @@ Revisión de la literatura, continua durante todo el doctorado
 
 | Etapa | Objetivo | Método | Justificación | Ficha |
 |---|---|---|---|---|
-| 9. Validación coherente | Evaluar con el mismo preprocesamiento del entrenamiento | Unificar el código de recorte y ecualización | Hoy la validación usa la versión anterior | T16 |
-| 10. Medición del impacto | Saber si las correcciones bajan el error | Comparación pareada en los tres conjuntos | Menos recortes fallidos no garantiza menos error | T6 |
-| 11. Base mexicana ampliada | Conseguir más pacientes y variables clínicas | Convenio, dictamen de ética y anonimización | Sin esos datos no hay fusión multimodal | T2 |
-| 12. Fusión multimodal | Integrar imagen y datos clínicos | Comparar al menos dos de tres estrategias: temprana, intermedia y tardía | Es la hipótesis del doctorado | T7, T8, T9 |
-| 13. Validación y comparación de poblaciones | Medir el error en México y frente a RSNA | Evaluar por edad y sexo, y contra especialistas | El uso clínico exige conocer dónde falla | Por crear |
-| 14. Prototipo, artículo y tesis | Entregar el sistema y sus resultados | Flujo completo, artículo JCR, tesis y defensa | Requisitos del programa | Por crear |
+| 9. Guardado de la mejor época | Que cada modelo quede con sus mejores pesos | Corregir el guardado y repetir los dos entrenamientos | Se guardaba la última época, y la diferencia supera el umbral de 1 mes | T26 |
+| 10. Validación coherente | Evaluar con el mismo preprocesamiento del entrenamiento | Unificar el código de recorte y ecualización | Hoy la validación usa la versión anterior | T16 |
+| 11. Medición del impacto | Saber si las correcciones bajan el error | Comparación pareada en los tres conjuntos | Menos recortes fallidos no garantiza menos error | T6 |
+| 12. Base mexicana ampliada | Conseguir más pacientes y variables clínicas | Convenio, dictamen de ética y anonimización | Sin esos datos no hay fusión multimodal | T2 |
+| 13. Fusión multimodal | Integrar imagen y datos clínicos | Comparar al menos dos de tres estrategias: temprana, intermedia y tardía | Es la hipótesis del doctorado | T7, T8, T9 |
+| 14. Validación y comparación de poblaciones | Medir el error en México y frente a RSNA | Evaluar por edad y sexo, y contra especialistas | El uso clínico exige conocer dónde falla | Por crear |
+| 15. Prototipo, artículo y tesis | Entregar el sistema y sus resultados | Flujo completo, artículo JCR, tesis y defensa | Requisitos del programa | Por crear |
 
-La etapa 11 es un trámite y puede avanzar en paralelo con las etapas 9 y 10.
+La etapa 12 es un trámite y puede avanzar en paralelo con las etapas 9 a 11.
 
 ## Requisitos del doctorado
 
@@ -41,11 +42,11 @@ La etapa 11 es un trámite y puede avanzar en paralelo con las etapas 9 y 10.
 | A | Revisión de la literatura | 2026–2029 | 🔄 Continua | — |
 | B | Registro del protocolo | 2026 ene–jun | ✅ Aprobado | — |
 | C | Análisis del procedimiento existente | 2026 jul–dic | 🔄 Falta medir la pérdida de la fusión | 3, 4 |
-| D | Corrección y mejora del procesamiento | 2027 ene–2028 jun | 🔄 Falta la fusión | 4, 5, 6, 8, 9, 12 |
-| E | Evaluación con nuevos criterios | 2028 ene–jun | 🔄 Protocolo fijado | 7, 10 |
-| F | Validación en población mexicana | 2028 jul–dic | ⬜ | 11, 13 |
-| G | Comparación entre poblaciones | 2028 jul–dic | ⬜ | 13 |
-| H | Prototipo final | 2028 jul–dic | ⬜ | 14 |
-| I | Artículo JCR | 2028 jul–dic | ⬜ | 14 |
-| J | Tesis | 2029 ene–dic | ⬜ | 14 |
-| K | Defensa | 2029 jul–dic | ⬜ | 14 |
+| D | Corrección y mejora del procesamiento | 2027 ene–2028 jun | 🔄 Falta la fusión | 4, 5, 6, 8, 9, 10, 13 |
+| E | Evaluación con nuevos criterios | 2028 ene–jun | 🔄 Protocolo fijado | 7, 11 |
+| F | Validación en población mexicana | 2028 jul–dic | ⬜ | 12, 14 |
+| G | Comparación entre poblaciones | 2028 jul–dic | ⬜ | 14 |
+| H | Prototipo final | 2028 jul–dic | ⬜ | 15 |
+| I | Artículo JCR | 2028 jul–dic | ⬜ | 15 |
+| J | Tesis | 2029 ene–dic | ⬜ | 15 |
+| K | Defensa | 2029 jul–dic | ⬜ | 15 |

@@ -32,6 +32,7 @@ from config.paths import SEGMENTED_IMAGES_DIR, EQUALIZED_IMAGES_DIR, TRAINING_CS
 from config.experiment import load_experiment_config, get_experiment_output_dir
 from src.utils.common import get_optimizer, setup_gpu
 from src.utils.losses import LOSS_MAP, dynamic_attention_loss
+from src.utils.mejor_epoca import GuardarMejorEpoca
 from src.utils.reproducibilidad import SEMILLA, fijar_semillas, registrar, ruta_del_proyecto
 from src.utils.timing import report_timing, setup_logging, timer
 
@@ -51,17 +52,8 @@ def _move_model(src, dst):
 # ============================================================
 # CALLBACKS
 # ============================================================
-class SaveModelCallback(tf.keras.callbacks.Callback):
-    def __init__(self, path):
-        super().__init__()
-        self.path = path
-
-    def on_epoch_end(self, epoch, logs=None):
-        try:
-            self.model.save(self.path)
-            print(f"Modelo guardado en {self.path} (época {epoch + 1})")
-        except Exception as e:
-            print(f"Error guardando modelo: {e}")
+class SaveModelCallback(GuardarMejorEpoca, tf.keras.callbacks.Callback):
+    """Guarda solo la mejor época (T26)."""
 
 
 class WarmupLR(tf.keras.callbacks.Callback):
@@ -777,13 +769,13 @@ def train_fusion(cfg, exp_dir):
         output_signature=(sig, tf.TensorSpec((None,), tf.float32))
     )
 
-    fusion_ckpt = fusion_path + "_ckpt"
+    guardar = SaveModelCallback(fusion_path + "_ckpt")
     cbs = [
         tf.keras.callbacks.EarlyStopping(monitor="val_loss", patience=4,
                                           restore_best_weights=True),
         tf.keras.callbacks.ReduceLROnPlateau(monitor="val_loss", factor=0.5,
                                               patience=3, min_lr=1e-7),
-        SaveModelCallback(fusion_ckpt),
+        guardar,
     ]
     if cfg.USE_WARMUP:
         cbs.insert(0, WarmupLR(cfg.WARMUP_EPOCHS, cfg.WARMUP_INITIAL_LR, cfg.LEARNING_RATE))
@@ -797,7 +789,7 @@ def train_fusion(cfg, exp_dir):
             validation_steps=len(val_f) // cfg.BATCH_SIZE,
             callbacks=cbs, verbose=2,
         )
-    _move_model(fusion_ckpt, fusion_path)
+    _move_model(guardar.path, fusion_path)
     plot_history(hist_f, "Fusión",
                  os.path.join(exp_dir, "training_history", "fusion_history.png"),
                  total_epochs=cfg.FUSION_EPOCHS)
@@ -820,7 +812,7 @@ def train_fusion(cfg, exp_dir):
                                               restore_best_weights=True),
             tf.keras.callbacks.ReduceLROnPlateau(monitor="val_loss", factor=0.5,
                                                   patience=3, min_lr=1e-7),
-            SaveModelCallback(ft_ckpt),
+            SaveModelCallback(ft_ckpt, mejor=guardar.mejor),
         ]
         with timer("Fine-tuning"):
             hist_ft = fusion.fit(
@@ -830,7 +822,10 @@ def train_fusion(cfg, exp_dir):
                 validation_steps=len(val_f) // cfg.BATCH_SIZE,
                 callbacks=cbs_ft, verbose=2,
             )
-        _move_model(ft_ckpt, fusion_path)
+        if os.path.exists(ft_ckpt):
+            _move_model(ft_ckpt, fusion_path)
+        else:
+            print("El ajuste fino no mejoró la fusión: se conserva la fusión.")
         plot_history(hist_ft, "Fine-Tuning",
                      os.path.join(exp_dir, "training_history", "fusion_ft.png"),
                      total_epochs=cfg.FINE_TUNING_EPOCHS)
@@ -874,13 +869,13 @@ def train_whole_hand(cfg, exp_dir):
     val_ds = whole_hand_data_generator(val_df, cfg, augment=False)
 
     # Fase 1: mismos hiperparámetros que la fase de segmento (NUM_LAYERS_UNFREEZE, LR, EPOCHS_SEGMENT)
-    ckpt_path = model_path + "_ckpt"
+    guardar = SaveModelCallback(model_path + "_ckpt")
     cbs = [
         tf.keras.callbacks.EarlyStopping(monitor="val_loss", patience=4,
                                           restore_best_weights=True),
         tf.keras.callbacks.ReduceLROnPlateau(monitor="val_loss", factor=0.5,
                                               patience=3, min_lr=1e-7, verbose=1),
-        SaveModelCallback(ckpt_path),
+        guardar,
     ]
     print("Entrenando whole-hand (fase 1: backbone parcialmente descongelado)...")
     with timer("Whole-hand fase 1"):
@@ -891,7 +886,7 @@ def train_whole_hand(cfg, exp_dir):
             validation_steps=len(val_df) // cfg.BATCH_SIZE,
             verbose=2, callbacks=cbs,
         )
-    _move_model(ckpt_path, model_path)
+    _move_model(guardar.path, model_path)
     plot_history(history, "Whole-Hand Fase 1",
                  os.path.join(exp_dir, "training_history", "whole_hand_history.png"),
                  total_epochs=cfg.EPOCHS_SEGMENT)
@@ -915,7 +910,7 @@ def train_whole_hand(cfg, exp_dir):
                                               restore_best_weights=True),
             tf.keras.callbacks.ReduceLROnPlateau(monitor="val_loss", factor=0.5,
                                                   patience=3, min_lr=1e-7),
-            SaveModelCallback(ft_ckpt),
+            SaveModelCallback(ft_ckpt, mejor=guardar.mejor),
         ]
         with timer("Whole-hand fine-tuning"):
             hist_ft = model.fit(
@@ -925,7 +920,10 @@ def train_whole_hand(cfg, exp_dir):
                 validation_steps=len(val_df) // cfg.BATCH_SIZE,
                 verbose=2, callbacks=cbs_ft,
             )
-        _move_model(ft_ckpt, model_path)
+        if os.path.exists(ft_ckpt):
+            _move_model(ft_ckpt, model_path)
+        else:
+            print("El ajuste fino no mejoró la fase 1: se conserva la fase 1.")
         plot_history(hist_ft, "Whole-Hand Fine-Tuning",
                      os.path.join(exp_dir, "training_history", "whole_hand_ft.png"),
                      total_epochs=cfg.FINE_TUNING_EPOCHS)

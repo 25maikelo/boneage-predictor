@@ -10,6 +10,7 @@ import os
 import platform
 import random
 import subprocess
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -48,13 +49,15 @@ def huella_de_imagenes(carpeta, ids, regiones):
     """(SHA-256 del contenido de las imágenes de entrada en orden fijo, cuántas faltan).
 
     El entrenamiento usa una imagen negra si falta una; aquí cuenta como "falta"."""
+    def linea(par):
+        path = os.path.join(carpeta, par[0], f"{par[1]}.png")
+        return f"{par[0]}/{par[1]}:{_sha256(path) if os.path.exists(path) else 'falta'}\n"
+
     h, faltan = hashlib.sha256(), 0
-    for region in regiones:
-        for pid in sorted(ids):
-            path = os.path.join(carpeta, region, f"{pid}.png")
-            existe = os.path.exists(path)
-            faltan += not existe
-            h.update(f"{region}/{pid}:{_sha256(path) if existe else 'falta'}\n".encode())
+    with ThreadPoolExecutor(8) as hilos:  # leer de Lustre es casi todo espera; map conserva el orden
+        for texto in hilos.map(linea, [(region, pid) for region in regiones for pid in sorted(ids)]):
+            faltan += texto.endswith(":falta\n")
+            h.update(texto.encode())
     return h.hexdigest(), faltan
 
 

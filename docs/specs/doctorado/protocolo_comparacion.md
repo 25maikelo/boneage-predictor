@@ -88,4 +88,8 @@ es "sin diferencia demostrada".
 
 ## Cambios a este protocolo
 
-Ninguno todavía.
+- **2026-12-21 (T26), antes de evaluar ningún modelo nuevo en RSNA o México.** A y B pasan de los exps 100 y
+  101 a los exps 102 y 103: misma configuración y semilla, pero se guarda la época con menor `val_loss` y no la
+  última. Motivo: en los exps 100 y 101 se guardaba la última, y en validación interna la diferencia con la mejor
+  superaba el umbral de 1 mes (B: 14.15 frente a 13.01). El modelo publicado se guardó con la última época, así
+  que A ya no lo repite en ese punto; el publicado sigue sin decidir.

@@ -13,8 +13,7 @@ from src.preprocessing.transforms import VARIANTES
 from tests.conftest import git_show, mano
 
 ANTES = "3f3c49a"
-rng = np.random.default_rng(0)
-RUIDO = cv2.GaussianBlur(rng.integers(0, 256, (220, 260)).astype(np.uint8), (15, 15), 0)
+RUIDO = cv2.GaussianBlur(np.random.default_rng(0).integers(0, 256, (220, 260)).astype(np.uint8), (15, 15), 0)
 IMAGENES = {
     "inclinada": mano((300, 260), (130, 150), (110, 210), 20),
     "lejos_del_centro": mano((240, 400), (90, 120), (70, 200), 30),

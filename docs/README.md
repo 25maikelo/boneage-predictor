@@ -6,8 +6,8 @@ preciso y confiable corrigiendo su procesamiento y sumando variables clínicas.
 **Estado (2026-12-21).** El sistema está publicado, con 14.18 meses de error en la prueba RSNA y 16.38
 en la cohorte mexicana (pesos conservados, segmentador original; T25). El preprocesamiento ya
 está corregido y la segmentación, regenerada con la corrida 34. El protocolo de comparación está fijado (T3).
-Los dos modelos a comparar ya están entrenados (T5). Sigue reentrenarlos
-guardando la mejor época (T26), unificar la validación (T16) y medirlos (T6).
+Los dos modelos a comparar ya se entrenaron una vez (T5). La validación ya usa el
+preprocesamiento de producción (T16). Sigue reentrenarlos guardando la mejor época (T26) y medirlos (T6).
 
 | Leer | Para qué |
 |---|---|

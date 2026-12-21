@@ -186,13 +186,14 @@ Entrena 4 modelos de segmento (uno por región anatómica) con K-Fold CV, luego 
 `src/07_validation.py`
 
 **Uso:**
-`python src/07_validation.py --experiment N`
+`python src/07_validation.py --experiment N [--preproc maestria]`
 
 Evalúa el modelo fusionado sobre el dataset de validación RSNA. Genera mapas de saliencia, scatter plots y tabla resumen.
 
-> **Aviso:** 07, 08 y 10 tienen su propia copia del recorte y la ecualización, con la lógica de la
-> maestría, no la de producción (C02–C06). Hasta T16 sus cifras no son comparables con un modelo
-> entrenado con el preprocesamiento corregido.
+> **Preprocesamiento (C11):** 07, 08 y 10 usan `src/preprocessing/transforms.py`, el mismo módulo que 02 y 03.
+> `--preproc actual` (por omisión) es el corregido; `--preproc maestria`, el anterior. Usa siempre el del
+> entrenamiento del modelo: para los experimentos de la maestría (01–60), `maestria` y, en su config,
+> `SEGMENTATION_MODEL = "hand-detector_00"`. Las salidas guardan las dos cosas.
 
 **Entrada:**
 `data/validation/` (1,425 imágenes), `experiments/N/models/fusion_model`
@@ -207,7 +208,7 @@ Evalúa el modelo fusionado sobre el dataset de validación RSNA. Genera mapas d
 `src/08_mex_validation.py`
 
 **Uso:**
-`python src/08_mex_validation.py --experiment N`
+`python src/08_mex_validation.py --experiment N [--preproc maestria]`
 
 Evalúa el modelo sobre el dataset de pacientes mexicanos (IMSS). Mide generalización geográfica.
 

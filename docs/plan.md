@@ -15,6 +15,7 @@ Las etapas van en el orden en que se hicieron o se harán. `T##` es la ficha de 
 | [6. Segmentador del artículo](../results/06_segmentador_del_articulo/informe.md) | Saber qué segmentador dio las cifras publicadas (T25) | Reevaluar el modelo publicado con las copias de Drive | El archivo del clúster se reemplazó en octubre | Identificado y restaurado; se sigue con la corrida 34 |
 | [7. Protocolo de comparación](specs/doctorado/protocolo_comparacion.md) | Fijar cómo se medirá la mejora (T3) | Modelo de referencia, datos, métricas, prueba estadística y criterio, antes de entrenar | Decidirlo antes evita ajustar la prueba al resultado | Dos modelos repetibles, misma semilla; mejora solo si baja ≥ 1 mes y es significativa en RSNA y en México |
 | [8. Reentrenamiento](../results/README.md) | Obtener el modelo con datos corregidos (T5) | Entrenar de forma repetible la referencia y el corregido; solo cambian los datos y el segmentador | Aísla el efecto de las correcciones | Modelos A (exp 100) y B (exp 101) entrenados; falta medirlos en RSNA y México |
+| [9. Validación coherente](../results/cambios.md) | Evaluar con el mismo preprocesamiento del entrenamiento (T16) | Unificar el código de recorte y ecualización | La validación usaba la versión anterior | Un solo módulo; el modelo publicado repite sus cifras exactas |
 
 ## En curso
 
@@ -25,15 +26,14 @@ Revisión de la literatura, continua durante todo el doctorado
 
 | Etapa | Objetivo | Método | Justificación | Ficha |
 |---|---|---|---|---|
-| 9. Guardado de la mejor época | Que cada modelo quede con sus mejores pesos | Corregir el guardado y repetir los dos entrenamientos | Se guardaba la última época, y la diferencia supera el umbral de 1 mes | T26 |
-| 10. Validación coherente | Evaluar con el mismo preprocesamiento del entrenamiento | Unificar el código de recorte y ecualización | Hoy la validación usa la versión anterior | T16 |
+| 10. Guardado de la mejor época | Que cada modelo quede con sus mejores pesos | Corregir el guardado y repetir los dos entrenamientos | Se guardaba la última época, y la diferencia supera el umbral de 1 mes | T26 |
 | 11. Medición del impacto | Saber si las correcciones bajan el error | Comparación pareada en los tres conjuntos | Menos recortes fallidos no garantiza menos error | T6 |
 | 12. Base mexicana ampliada | Conseguir más pacientes y variables clínicas | Convenio, dictamen de ética y anonimización | Sin esos datos no hay fusión multimodal | T2 |
 | 13. Fusión multimodal | Integrar imagen y datos clínicos | Comparar al menos dos de tres estrategias: temprana, intermedia y tardía | Es la hipótesis del doctorado | T7, T8, T9 |
 | 14. Validación y comparación de poblaciones | Medir el error en México y frente a RSNA | Evaluar por edad y sexo, y contra especialistas | El uso clínico exige conocer dónde falla | Por crear |
 | 15. Prototipo, artículo y tesis | Entregar el sistema y sus resultados | Flujo completo, artículo JCR, tesis y defensa | Requisitos del programa | Por crear |
 
-La etapa 12 es un trámite y puede avanzar en paralelo con las etapas 9 a 11.
+La etapa 12 es un trámite y puede avanzar en paralelo con las etapas 10 y 11.
 
 ## Requisitos del doctorado
 

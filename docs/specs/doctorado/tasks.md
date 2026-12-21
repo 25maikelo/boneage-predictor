@@ -96,7 +96,7 @@
 | Campo | Valor |
 |---|---|
 | **ID** | T6 |
-| **Estado** | ⛔ Bloqueada: espera T16 y T26 |
+| **Estado** | ⛔ Bloqueada: espera T26 |
 | **Requisitos** | R5.1, R5.2, R5.3, R5.4 |
 | **Objetivo** | Saber si las correcciones de preprocesamiento mejoran la estimación de edad ósea, comparando los modelos A y B de T26 (exps 102 y 103) como fija el [protocolo](protocolo_comparacion.md). |
 | **Criterios de terminado** | MAE, sesgo, desviación del error y % dentro de ±6/±12 meses de A, B y el publicado en los tres conjuntos del protocolo<br>Comparación pareada de B contra A sobre las imágenes que procesan los dos: Wilcoxon con p-valor e IC 95 % por bootstrap, en RSNA y en México; las imágenes que no se pudieron segmentar, aparte por modelo<br>Conclusión según la tabla de decisión del protocolo (mejora, empeora o sin diferencia demostrada), con la frase "no significativa" cuando corresponda<br>Reporte por imagen con mejores y peores casos por grupo de edad |
@@ -212,7 +212,7 @@
 | Campo | Valor |
 |---|---|
 | **ID** | T14 |
-| **Estado** | ⛔ Bloqueada: espera T16 (toca los mismos scripts) |
+| **Estado** | ⬜ Pendiente |
 | **Requisitos** | R3.3, R5.2 |
 | **Objetivo** | Que `setup_gpu`, `get_optimizer`, `normalize_image`, `segment_spatial` y `load_all_models` existan una sola vez, sin cambiar los resultados del pipeline. |
 | **Criterios de terminado** | Cada función definida una sola vez en `src/utils/` e importada desde los scripts<br>Antes de unificar, se comprueba que las copias son equivalentes; si alguna difiere, se documenta y se conserva la variante necesaria<br>`pylint duplicate-code` sin reportes en `src/` |

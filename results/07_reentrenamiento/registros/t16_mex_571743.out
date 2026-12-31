@@ -1,0 +1,19 @@
+
+=======================================================
+[RUN START] 2026-12-21 12:35:48
+[RUN START] script=08_mex_validation.py  job=571743
+[LOG] /lustre/home/mlozano/prueba_t16/experiments/27/08_mex_validation.log
+=======================================================
+ADVERTENCIA: No se detectó GPU. Ejecutando en CPU.
+Preprocesamiento: maestria
+Cargando modelos del experimento 27...
+Modelo de segmentación: /lustre/home/mlozano/prueba_t16/models/hand-detector/hand-detector_00/models/modelo_segmentacion.h5
+[TIMING] Carga de modelos: 0:02:56
+[TIMING] Inferencia sobre dataset mexicano: 0:00:54
+MAE: 16.38 meses | Procesadas: 99 | Fallidas: 1
+
+=======================================================
+[TIMING REPORT] 08_mex_validation.py
+Tiempo total de ejecución: 0:03:59
+Finalizado: 2026-12-21 12:39:48
+=======================================================

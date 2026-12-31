@@ -1,0 +1,19 @@
+
+=======================================================
+[RUN START] 2026-12-21 12:35:51
+[RUN START] script=07_validation.py  job=571744
+[LOG] /lustre/home/mlozano/prueba_t16/experiments/27/07_validation.log
+=======================================================
+ADVERTENCIA: No se detectó GPU. Ejecutando en CPU.
+Preprocesamiento: maestria
+Cargando modelos del experimento 27...
+Modelo de segmentación: /lustre/home/mlozano/prueba_t16/models/hand-detector/hand-detector_00/models/modelo_segmentacion.h5
+[TIMING] Carga de modelos: 0:02:20
+[TIMING] Inferencia sobre dataset de validación: 0:11:11
+MAE: 14.18 meses | Procesadas: 1393 | Fallidas: 32
+
+=======================================================
+[TIMING REPORT] 07_validation.py
+Tiempo total de ejecución: 0:13:44
+Finalizado: 2026-12-21 12:49:35
+=======================================================

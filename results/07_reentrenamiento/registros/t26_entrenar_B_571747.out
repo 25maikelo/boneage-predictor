@@ -1,0 +1,279 @@
+
+=======================================================
+[RUN START] 2026-12-26 02:20:43
+[RUN START] script=06_training.py  job=571747
+[LOG] /lustre/home/mlozano/entrenamiento_t26/experiments/103/06_training.log
+=======================================================
+GPU disponible: ['/physical_device:GPU:0']
+Experimento: 103 → /lustre/home/mlozano/entrenamiento_t26/experiments/103
+Registro: semilla 42, 11783 imágenes (0 faltan), huella bc78c79b366f
+Entrenando segmento: pinky
+Epoch 1/15
+WARNING:absl:Found untraced functions such as _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op while saving (showing 5 of 120). These functions will not be directly callable after loading.
+Modelo guardado en /lustre/home/mlozano/entrenamiento_t26/experiments/103/models/pinky_model_ckpt (época 1, val_loss 24.3726)
+294/294 - 431s - loss: 21.8032 - mae: 40.9963 - val_loss: 24.3726 - val_mae: 31.6019 - lr: 0.0010 - 431s/epoch - 1s/step
+Epoch 2/15
+WARNING:absl:Found untraced functions such as _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op while saving (showing 5 of 120). These functions will not be directly callable after loading.
+Modelo guardado en /lustre/home/mlozano/entrenamiento_t26/experiments/103/models/pinky_model_ckpt (época 2, val_loss 18.4580)
+294/294 - 368s - loss: 17.3770 - mae: 36.4443 - val_loss: 18.4580 - val_mae: 31.2489 - lr: 0.0010 - 368s/epoch - 1s/step
+Epoch 3/15
+WARNING:absl:Found untraced functions such as _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op while saving (showing 5 of 120). These functions will not be directly callable after loading.
+Modelo guardado en /lustre/home/mlozano/entrenamiento_t26/experiments/103/models/pinky_model_ckpt (época 3, val_loss 16.9573)
+294/294 - 366s - loss: 16.5822 - mae: 35.6153 - val_loss: 16.9573 - val_mae: 32.5079 - lr: 0.0010 - 366s/epoch - 1s/step
+Epoch 4/15
+WARNING:absl:Found untraced functions such as _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op while saving (showing 5 of 120). These functions will not be directly callable after loading.
+Modelo guardado en /lustre/home/mlozano/entrenamiento_t26/experiments/103/models/pinky_model_ckpt (época 4, val_loss 14.1638)
+294/294 - 366s - loss: 15.4706 - mae: 34.2726 - val_loss: 14.1638 - val_mae: 32.8860 - lr: 0.0010 - 366s/epoch - 1s/step
+Epoch 5/15
+294/294 - 331s - loss: 14.7227 - mae: 33.2280 - val_loss: 33.3099 - val_mae: 40.3556 - lr: 0.0010 - 331s/epoch - 1s/step
+Epoch 6/15
+WARNING:absl:Found untraced functions such as _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op while saving (showing 5 of 120). These functions will not be directly callable after loading.
+Modelo guardado en /lustre/home/mlozano/entrenamiento_t26/experiments/103/models/pinky_model_ckpt (época 6, val_loss 12.9344)
+294/294 - 366s - loss: 12.6807 - mae: 30.6854 - val_loss: 12.9344 - val_mae: 26.1063 - lr: 0.0010 - 366s/epoch - 1s/step
+Epoch 7/15
+WARNING:absl:Found untraced functions such as _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op while saving (showing 5 of 120). These functions will not be directly callable after loading.
+Modelo guardado en /lustre/home/mlozano/entrenamiento_t26/experiments/103/models/pinky_model_ckpt (época 7, val_loss 9.5278)
+294/294 - 366s - loss: 11.0859 - mae: 28.6596 - val_loss: 9.5278 - val_mae: 23.7931 - lr: 0.0010 - 366s/epoch - 1s/step
+Epoch 8/15
+WARNING:absl:Found untraced functions such as _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op while saving (showing 5 of 120). These functions will not be directly callable after loading.
+Modelo guardado en /lustre/home/mlozano/entrenamiento_t26/experiments/103/models/pinky_model_ckpt (época 8, val_loss 9.2361)
+294/294 - 366s - loss: 10.6260 - mae: 27.9402 - val_loss: 9.2361 - val_mae: 22.7139 - lr: 0.0010 - 366s/epoch - 1s/step
+Epoch 9/15
+WARNING:absl:Found untraced functions such as _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op while saving (showing 5 of 120). These functions will not be directly callable after loading.
+Modelo guardado en /lustre/home/mlozano/entrenamiento_t26/experiments/103/models/pinky_model_ckpt (época 9, val_loss 7.6901)
+294/294 - 366s - loss: 9.8850 - mae: 26.7038 - val_loss: 7.6901 - val_mae: 21.7863 - lr: 0.0010 - 366s/epoch - 1s/step
+Epoch 10/15
+294/294 - 331s - loss: 9.6537 - mae: 26.3944 - val_loss: 9.4564 - val_mae: 27.9411 - lr: 0.0010 - 331s/epoch - 1s/step
+Epoch 11/15
+294/294 - 332s - loss: 9.0874 - mae: 25.6687 - val_loss: 8.5032 - val_mae: 21.6522 - lr: 0.0010 - 332s/epoch - 1s/step
+Epoch 12/15
+WARNING:absl:Found untraced functions such as _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op while saving (showing 5 of 120). These functions will not be directly callable after loading.
+Modelo guardado en /lustre/home/mlozano/entrenamiento_t26/experiments/103/models/pinky_model_ckpt (época 12, val_loss 6.6926)
+294/294 - 367s - loss: 8.8965 - mae: 25.4137 - val_loss: 6.6926 - val_mae: 20.9047 - lr: 0.0010 - 367s/epoch - 1s/step
+Epoch 13/15
+294/294 - 331s - loss: 8.6049 - mae: 24.9990 - val_loss: 10.5489 - val_mae: 24.4620 - lr: 0.0010 - 331s/epoch - 1s/step
+Epoch 14/15
+294/294 - 331s - loss: 8.5574 - mae: 24.8607 - val_loss: 8.7412 - val_mae: 26.4582 - lr: 0.0010 - 331s/epoch - 1s/step
+Epoch 15/15
+
+Epoch 15: ReduceLROnPlateau reducing learning rate to 0.0005000000237487257.
+294/294 - 331s - loss: 8.1564 - mae: 24.1660 - val_loss: 10.5445 - val_mae: 30.9799 - lr: 0.0010 - 331s/epoch - 1s/step
+[TIMING] Segmento pinky: 1:29:34
+Segmento pinky completado.
+Entrenando segmento: middle
+Epoch 1/15
+WARNING:absl:Found untraced functions such as _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op while saving (showing 5 of 120). These functions will not be directly callable after loading.
+Modelo guardado en /lustre/home/mlozano/entrenamiento_t26/experiments/103/models/middle_model_ckpt (época 1, val_loss 16.8090)
+294/294 - 411s - loss: 20.3391 - mae: 39.3796 - val_loss: 16.8090 - val_mae: 34.6845 - lr: 0.0010 - 411s/epoch - 1s/step
+Epoch 2/15
+WARNING:absl:Found untraced functions such as _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op while saving (showing 5 of 120). These functions will not be directly callable after loading.
+Modelo guardado en /lustre/home/mlozano/entrenamiento_t26/experiments/103/models/middle_model_ckpt (época 2, val_loss 9.3301)
+294/294 - 372s - loss: 12.8824 - mae: 31.0873 - val_loss: 9.3301 - val_mae: 24.2657 - lr: 0.0010 - 372s/epoch - 1s/step
+Epoch 3/15
+WARNING:absl:Found untraced functions such as _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op while saving (showing 5 of 120). These functions will not be directly callable after loading.
+Modelo guardado en /lustre/home/mlozano/entrenamiento_t26/experiments/103/models/middle_model_ckpt (época 3, val_loss 8.9232)
+294/294 - 372s - loss: 11.2078 - mae: 28.8488 - val_loss: 8.9232 - val_mae: 25.9092 - lr: 0.0010 - 372s/epoch - 1s/step
+Epoch 4/15
+WARNING:absl:Found untraced functions such as _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op while saving (showing 5 of 120). These functions will not be directly callable after loading.
+Modelo guardado en /lustre/home/mlozano/entrenamiento_t26/experiments/103/models/middle_model_ckpt (época 4, val_loss 8.0406)
+294/294 - 372s - loss: 10.5317 - mae: 27.6565 - val_loss: 8.0406 - val_mae: 21.7851 - lr: 0.0010 - 372s/epoch - 1s/step
+Epoch 5/15
+294/294 - 336s - loss: 10.2663 - mae: 27.1692 - val_loss: 12.7584 - val_mae: 34.7188 - lr: 0.0010 - 336s/epoch - 1s/step
+Epoch 6/15
+294/294 - 336s - loss: 9.5410 - mae: 26.3717 - val_loss: 8.5584 - val_mae: 23.3334 - lr: 0.0010 - 336s/epoch - 1s/step
+Epoch 7/15
+WARNING:absl:Found untraced functions such as _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op while saving (showing 5 of 120). These functions will not be directly callable after loading.
+Modelo guardado en /lustre/home/mlozano/entrenamiento_t26/experiments/103/models/middle_model_ckpt (época 7, val_loss 6.8756)
+294/294 - 375s - loss: 9.2288 - mae: 25.8919 - val_loss: 6.8756 - val_mae: 21.9289 - lr: 0.0010 - 375s/epoch - 1s/step
+Epoch 8/15
+294/294 - 336s - loss: 9.0030 - mae: 25.4846 - val_loss: 7.4886 - val_mae: 23.9770 - lr: 0.0010 - 336s/epoch - 1s/step
+Epoch 9/15
+WARNING:absl:Found untraced functions such as _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op while saving (showing 5 of 120). These functions will not be directly callable after loading.
+Modelo guardado en /lustre/home/mlozano/entrenamiento_t26/experiments/103/models/middle_model_ckpt (época 9, val_loss 6.5698)
+294/294 - 371s - loss: 8.6315 - mae: 24.8282 - val_loss: 6.5698 - val_mae: 19.4654 - lr: 0.0010 - 371s/epoch - 1s/step
+Epoch 10/15
+WARNING:absl:Found untraced functions such as _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op while saving (showing 5 of 120). These functions will not be directly callable after loading.
+Modelo guardado en /lustre/home/mlozano/entrenamiento_t26/experiments/103/models/middle_model_ckpt (época 10, val_loss 6.4422)
+294/294 - 371s - loss: 8.4533 - mae: 24.7158 - val_loss: 6.4422 - val_mae: 21.5352 - lr: 0.0010 - 371s/epoch - 1s/step
+Epoch 11/15
+294/294 - 336s - loss: 8.2469 - mae: 24.3341 - val_loss: 8.4099 - val_mae: 27.6203 - lr: 0.0010 - 336s/epoch - 1s/step
+Epoch 12/15
+294/294 - 335s - loss: 7.9462 - mae: 23.8370 - val_loss: 8.5920 - val_mae: 21.5787 - lr: 0.0010 - 335s/epoch - 1s/step
+Epoch 13/15
+
+Epoch 13: ReduceLROnPlateau reducing learning rate to 0.0005000000237487257.
+294/294 - 335s - loss: 7.7992 - mae: 23.6566 - val_loss: 9.9104 - val_mae: 23.5336 - lr: 0.0010 - 335s/epoch - 1s/step
+Epoch 14/15
+294/294 - 336s - loss: 7.1937 - mae: 22.7366 - val_loss: 9.3874 - val_mae: 28.6293 - lr: 5.0000e-04 - 336s/epoch - 1s/step
+[TIMING] Segmento middle: 1:23:13
+Segmento middle completado.
+Entrenando segmento: thumb
+Epoch 1/15
+WARNING:absl:Found untraced functions such as _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op while saving (showing 5 of 120). These functions will not be directly callable after loading.
+Modelo guardado en /lustre/home/mlozano/entrenamiento_t26/experiments/103/models/thumb_model_ckpt (época 1, val_loss 19.6597)
+294/294 - 411s - loss: 19.2194 - mae: 37.8247 - val_loss: 19.6597 - val_mae: 32.2250 - lr: 0.0010 - 411s/epoch - 1s/step
+Epoch 2/15
+WARNING:absl:Found untraced functions such as _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op while saving (showing 5 of 120). These functions will not be directly callable after loading.
+Modelo guardado en /lustre/home/mlozano/entrenamiento_t26/experiments/103/models/thumb_model_ckpt (época 2, val_loss 13.7901)
+294/294 - 371s - loss: 11.2288 - mae: 28.9026 - val_loss: 13.7901 - val_mae: 37.6224 - lr: 0.0010 - 371s/epoch - 1s/step
+Epoch 3/15
+WARNING:absl:Found untraced functions such as _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op while saving (showing 5 of 120). These functions will not be directly callable after loading.
+Modelo guardado en /lustre/home/mlozano/entrenamiento_t26/experiments/103/models/thumb_model_ckpt (época 3, val_loss 8.1744)
+294/294 - 370s - loss: 9.9801 - mae: 27.0309 - val_loss: 8.1744 - val_mae: 21.5655 - lr: 0.0010 - 370s/epoch - 1s/step
+Epoch 4/15
+WARNING:absl:Found untraced functions such as _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op while saving (showing 5 of 120). These functions will not be directly callable after loading.
+Modelo guardado en /lustre/home/mlozano/entrenamiento_t26/experiments/103/models/thumb_model_ckpt (época 4, val_loss 7.5856)
+294/294 - 370s - loss: 8.8760 - mae: 25.5396 - val_loss: 7.5856 - val_mae: 20.2163 - lr: 0.0010 - 370s/epoch - 1s/step
+Epoch 5/15
+WARNING:absl:Found untraced functions such as _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op while saving (showing 5 of 120). These functions will not be directly callable after loading.
+Modelo guardado en /lustre/home/mlozano/entrenamiento_t26/experiments/103/models/thumb_model_ckpt (época 5, val_loss 6.6474)
+294/294 - 369s - loss: 8.3879 - mae: 24.7138 - val_loss: 6.6474 - val_mae: 20.3542 - lr: 0.0010 - 369s/epoch - 1s/step
+Epoch 6/15
+294/294 - 334s - loss: 8.1160 - mae: 24.3529 - val_loss: 9.5542 - val_mae: 22.6057 - lr: 0.0010 - 334s/epoch - 1s/step
+Epoch 7/15
+294/294 - 334s - loss: 8.0232 - mae: 24.0475 - val_loss: 7.2362 - val_mae: 19.4349 - lr: 0.0010 - 334s/epoch - 1s/step
+Epoch 8/15
+WARNING:absl:Found untraced functions such as _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op while saving (showing 5 of 120). These functions will not be directly callable after loading.
+Modelo guardado en /lustre/home/mlozano/entrenamiento_t26/experiments/103/models/thumb_model_ckpt (época 8, val_loss 4.9889)
+294/294 - 372s - loss: 7.4446 - mae: 23.4207 - val_loss: 4.9889 - val_mae: 18.2776 - lr: 0.0010 - 372s/epoch - 1s/step
+Epoch 9/15
+294/294 - 334s - loss: 7.1429 - mae: 22.8288 - val_loss: 5.3318 - val_mae: 18.2892 - lr: 0.0010 - 334s/epoch - 1s/step
+Epoch 10/15
+294/294 - 334s - loss: 7.0598 - mae: 22.6593 - val_loss: 5.8420 - val_mae: 17.9979 - lr: 0.0010 - 334s/epoch - 1s/step
+Epoch 11/15
+
+Epoch 11: ReduceLROnPlateau reducing learning rate to 0.0005000000237487257.
+294/294 - 334s - loss: 6.7862 - mae: 22.2316 - val_loss: 9.0094 - val_mae: 29.4760 - lr: 0.0010 - 334s/epoch - 1s/step
+Epoch 12/15
+294/294 - 334s - loss: 6.3707 - mae: 21.4951 - val_loss: 9.1073 - val_mae: 29.1583 - lr: 5.0000e-04 - 334s/epoch - 1s/step
+[TIMING] Segmento thumb: 1:11:07
+Segmento thumb completado.
+Entrenando segmento: wrist
+Epoch 1/15
+WARNING:absl:Found untraced functions such as _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op while saving (showing 5 of 120). These functions will not be directly callable after loading.
+Modelo guardado en /lustre/home/mlozano/entrenamiento_t26/experiments/103/models/wrist_model_ckpt (época 1, val_loss 18.7248)
+294/294 - 407s - loss: 19.9750 - mae: 39.1341 - val_loss: 18.7248 - val_mae: 39.9556 - lr: 0.0010 - 407s/epoch - 1s/step
+Epoch 2/15
+294/294 - 332s - loss: 13.2688 - mae: 31.6859 - val_loss: 32.7105 - val_mae: 45.3934 - lr: 0.0010 - 332s/epoch - 1s/step
+Epoch 3/15
+294/294 - 333s - loss: 11.4946 - mae: 29.3812 - val_loss: 27.0357 - val_mae: 33.5678 - lr: 0.0010 - 333s/epoch - 1s/step
+Epoch 4/15
+WARNING:absl:Found untraced functions such as _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op while saving (showing 5 of 120). These functions will not be directly callable after loading.
+Modelo guardado en /lustre/home/mlozano/entrenamiento_t26/experiments/103/models/wrist_model_ckpt (época 4, val_loss 10.5159)
+294/294 - 366s - loss: 10.6052 - mae: 28.1177 - val_loss: 10.5159 - val_mae: 28.1794 - lr: 0.0010 - 366s/epoch - 1s/step
+Epoch 5/15
+WARNING:absl:Found untraced functions such as _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op while saving (showing 5 of 120). These functions will not be directly callable after loading.
+Modelo guardado en /lustre/home/mlozano/entrenamiento_t26/experiments/103/models/wrist_model_ckpt (época 5, val_loss 8.4713)
+294/294 - 367s - loss: 10.4044 - mae: 27.7476 - val_loss: 8.4713 - val_mae: 23.3704 - lr: 0.0010 - 367s/epoch - 1s/step
+Epoch 6/15
+294/294 - 332s - loss: 9.7472 - mae: 27.0524 - val_loss: 55.1632 - val_mae: 58.5146 - lr: 0.0010 - 332s/epoch - 1s/step
+Epoch 7/15
+294/294 - 333s - loss: 9.4328 - mae: 26.3747 - val_loss: 29.3723 - val_mae: 40.5632 - lr: 0.0010 - 333s/epoch - 1s/step
+Epoch 8/15
+WARNING:absl:Found untraced functions such as _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op while saving (showing 5 of 120). These functions will not be directly callable after loading.
+Modelo guardado en /lustre/home/mlozano/entrenamiento_t26/experiments/103/models/wrist_model_ckpt (época 8, val_loss 8.1620)
+294/294 - 368s - loss: 9.1546 - mae: 26.0891 - val_loss: 8.1620 - val_mae: 23.8675 - lr: 0.0010 - 368s/epoch - 1s/step
+Epoch 9/15
+294/294 - 331s - loss: 8.9304 - mae: 25.6866 - val_loss: 26.1167 - val_mae: 53.3773 - lr: 0.0010 - 331s/epoch - 1s/step
+Epoch 10/15
+294/294 - 332s - loss: 8.9446 - mae: 25.6706 - val_loss: 34.6254 - val_mae: 63.4110 - lr: 0.0010 - 332s/epoch - 1s/step
+Epoch 11/15
+
+Epoch 11: ReduceLROnPlateau reducing learning rate to 0.0005000000237487257.
+294/294 - 331s - loss: 8.8763 - mae: 25.4760 - val_loss: 42.0200 - val_mae: 71.2966 - lr: 0.0010 - 331s/epoch - 1s/step
+Epoch 12/15
+WARNING:absl:Found untraced functions such as _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op while saving (showing 5 of 120). These functions will not be directly callable after loading.
+Modelo guardado en /lustre/home/mlozano/entrenamiento_t26/experiments/103/models/wrist_model_ckpt (época 12, val_loss 8.0070)
+294/294 - 367s - loss: 8.0035 - mae: 24.2274 - val_loss: 8.0070 - val_mae: 26.3940 - lr: 5.0000e-04 - 367s/epoch - 1s/step
+Epoch 13/15
+294/294 - 331s - loss: 8.0749 - mae: 24.2746 - val_loss: 42.0901 - val_mae: 71.1102 - lr: 5.0000e-04 - 331s/epoch - 1s/step
+Epoch 14/15
+WARNING:absl:Found untraced functions such as _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op while saving (showing 5 of 120). These functions will not be directly callable after loading.
+Modelo guardado en /lustre/home/mlozano/entrenamiento_t26/experiments/103/models/wrist_model_ckpt (época 14, val_loss 6.1700)
+294/294 - 366s - loss: 7.6828 - mae: 23.6067 - val_loss: 6.1700 - val_mae: 19.8416 - lr: 5.0000e-04 - 366s/epoch - 1s/step
+Epoch 15/15
+294/294 - 331s - loss: 7.3637 - mae: 23.0975 - val_loss: 43.8990 - val_mae: 72.3522 - lr: 5.0000e-04 - 331s/epoch - 1s/step
+[TIMING] Segmento wrist: 1:27:33
+Segmento wrist completado.
+[TIMING] Entrenamiento de segmentos: 5:32:42
+Entrenando modelo de fusión...
+Epoch 1/20
+WARNING:absl:Found untraced functions such as _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op while saving (showing 5 of 480). These functions will not be directly callable after loading.
+Modelo guardado en /lustre/home/mlozano/entrenamiento_t26/experiments/103/models/fusion_model_ckpt (época 1, val_loss 9.4252)
+294/294 - 1529s - loss: 10.5432 - mae: 28.4052 - val_loss: 9.4252 - val_mae: 25.0908 - lr: 0.0010 - 1529s/epoch - 5s/step
+Epoch 2/20
+WARNING:absl:Found untraced functions such as _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op while saving (showing 5 of 480). These functions will not be directly callable after loading.
+Modelo guardado en /lustre/home/mlozano/entrenamiento_t26/experiments/103/models/fusion_model_ckpt (época 2, val_loss 6.8486)
+294/294 - 1429s - loss: 6.8120 - mae: 23.1065 - val_loss: 6.8486 - val_mae: 24.4000 - lr: 0.0010 - 1429s/epoch - 5s/step
+Epoch 3/20
+294/294 - 1253s - loss: 6.3373 - mae: 22.1879 - val_loss: 18.3780 - val_mae: 46.3648 - lr: 0.0010 - 1253s/epoch - 4s/step
+Epoch 4/20
+WARNING:absl:Found untraced functions such as _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op while saving (showing 5 of 480). These functions will not be directly callable after loading.
+Modelo guardado en /lustre/home/mlozano/entrenamiento_t26/experiments/103/models/fusion_model_ckpt (época 4, val_loss 6.7532)
+294/294 - 1430s - loss: 6.0912 - mae: 21.8057 - val_loss: 6.7532 - val_mae: 19.3717 - lr: 0.0010 - 1430s/epoch - 5s/step
+Epoch 5/20
+294/294 - 1254s - loss: 5.8139 - mae: 21.4021 - val_loss: 27.5722 - val_mae: 48.0514 - lr: 0.0010 - 1254s/epoch - 4s/step
+Epoch 6/20
+WARNING:absl:Found untraced functions such as _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op while saving (showing 5 of 480). These functions will not be directly callable after loading.
+Modelo guardado en /lustre/home/mlozano/entrenamiento_t26/experiments/103/models/fusion_model_ckpt (época 6, val_loss 3.2190)
+294/294 - 1430s - loss: 5.9138 - mae: 21.6631 - val_loss: 3.2190 - val_mae: 14.2713 - lr: 0.0010 - 1430s/epoch - 5s/step
+Epoch 7/20
+294/294 - 1258s - loss: 5.5461 - mae: 20.9289 - val_loss: 4.9231 - val_mae: 15.6946 - lr: 0.0010 - 1258s/epoch - 4s/step
+Epoch 8/20
+294/294 - 1252s - loss: 5.4956 - mae: 20.9310 - val_loss: 7.4525 - val_mae: 26.9736 - lr: 0.0010 - 1252s/epoch - 4s/step
+Epoch 9/20
+294/294 - 1258s - loss: 5.2375 - mae: 20.4740 - val_loss: 3.7970 - val_mae: 14.5239 - lr: 0.0010 - 1258s/epoch - 4s/step
+Epoch 10/20
+294/294 - 1255s - loss: 4.6533 - mae: 19.3369 - val_loss: 7.3242 - val_mae: 26.0236 - lr: 5.0000e-04 - 1255s/epoch - 4s/step
+[TIMING] Fusión: 3:42:27
+Fine-tuning fusión...
+Epoch 1/10
+WARNING:absl:Found untraced functions such as _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op while saving (showing 5 of 480). These functions will not be directly callable after loading.
+Modelo guardado en /lustre/home/mlozano/entrenamiento_t26/experiments/103/models/fusion_model_ft_ckpt (época 1, val_loss 3.1121)
+294/294 - 1494s - loss: 4.9440 - mae: 19.9240 - val_loss: 3.1121 - val_mae: 14.5749 - lr: 1.0000e-04 - 1494s/epoch - 5s/step
+Epoch 2/10
+294/294 - 1257s - loss: 4.6466 - mae: 19.3645 - val_loss: 3.3491 - val_mae: 15.2367 - lr: 1.0000e-04 - 1257s/epoch - 4s/step
+Epoch 3/10
+WARNING:absl:Found untraced functions such as _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op while saving (showing 5 of 480). These functions will not be directly callable after loading.
+Modelo guardado en /lustre/home/mlozano/entrenamiento_t26/experiments/103/models/fusion_model_ft_ckpt (época 3, val_loss 2.8306)
+294/294 - 1432s - loss: 4.6479 - mae: 19.4238 - val_loss: 2.8306 - val_mae: 12.8799 - lr: 1.0000e-04 - 1432s/epoch - 5s/step
+Epoch 4/10
+294/294 - 1258s - loss: 4.6048 - mae: 19.2138 - val_loss: 3.0925 - val_mae: 13.9910 - lr: 1.0000e-04 - 1258s/epoch - 4s/step
+Epoch 5/10
+294/294 - 1258s - loss: 4.4814 - mae: 18.9894 - val_loss: 3.1362 - val_mae: 14.8765 - lr: 1.0000e-04 - 1258s/epoch - 4s/step
+Epoch 6/10
+WARNING:absl:Found untraced functions such as _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op while saving (showing 5 of 480). These functions will not be directly callable after loading.
+Modelo guardado en /lustre/home/mlozano/entrenamiento_t26/experiments/103/models/fusion_model_ft_ckpt (época 6, val_loss 2.7140)
+294/294 - 1439s - loss: 4.3598 - mae: 18.8526 - val_loss: 2.7140 - val_mae: 12.8979 - lr: 1.0000e-04 - 1439s/epoch - 5s/step
+Epoch 7/10
+294/294 - 1414s - loss: 4.4098 - mae: 18.9314 - val_loss: 3.3024 - val_mae: 15.3427 - lr: 1.0000e-04 - 1414s/epoch - 5s/step
+Epoch 8/10
+294/294 - 1278s - loss: 4.2870 - mae: 18.5942 - val_loss: 2.7440 - val_mae: 12.7808 - lr: 1.0000e-04 - 1278s/epoch - 4s/step
+Epoch 9/10
+294/294 - 1272s - loss: 4.2429 - mae: 18.6190 - val_loss: 2.7354 - val_mae: 12.4662 - lr: 1.0000e-04 - 1272s/epoch - 4s/step
+Epoch 10/10
+294/294 - 1286s - loss: 4.1729 - mae: 18.4371 - val_loss: 2.7820 - val_mae: 12.7232 - lr: 5.0000e-05 - 1286s/epoch - 4s/step
+[TIMING] Fine-tuning: 3:43:08
+Fusión completada.
+===== PROCESO COMPLETO FINALIZADO =====
+
+=======================================================
+[TIMING REPORT] 06_training.py
+Tiempo total de ejecución: 13:05:07
+Finalizado: 2026-12-26 15:25:50
+=======================================================
+2026-12-26 15:26:36.220816: I tensorflow/core/platform/cpu_feature_guard.cc:193] This TensorFlow binary is optimized with oneAPI Deep Neural Network Library (oneDNN) to use the following CPU instructions in performance-critical operations:  AVX2 AVX512F FMA
+To enable them in other operations, rebuild TensorFlow with the appropriate compiler flags.
+2026-12-26 15:26:38.778821: E tensorflow/stream_executor/cuda/cuda_blas.cc:2981] Unable to register cuBLAS factory: Attempting to register factory for plugin cuBLAS when one has already been registered
+2026-12-26 15:26:55.518494: W tensorflow/stream_executor/platform/default/dso_loader.cc:64] Could not load dynamic library 'libnvinfer.so.7'; dlerror: libnvinfer.so.7: cannot open shared object file: No such file or directory; LD_LIBRARY_PATH: /lustre/apps/anaconda3/2024.02/lib:/lustre/home/mlozano/.conda/envs/boneage_gpu/lib/
+2026-12-26 15:26:55.519120: W tensorflow/stream_executor/platform/default/dso_loader.cc:64] Could not load dynamic library 'libnvinfer_plugin.so.7'; dlerror: libnvinfer_plugin.so.7: cannot open shared object file: No such file or directory; LD_LIBRARY_PATH: /lustre/apps/anaconda3/2024.02/lib:/lustre/home/mlozano/.conda/envs/boneage_gpu/lib/
+2026-12-26 15:26:55.519142: W tensorflow/compiler/tf2tensorrt/utils/py_utils.cc:38] TF-TRT Warning: Cannot dlopen some TensorRT libraries. If you would like to use Nvidia GPU with TensorRT, please make sure the missing libraries mentioned above are installed properly.
+2026-12-26 15:27:31.786793: I tensorflow/core/platform/cpu_feature_guard.cc:193] This TensorFlow binary is optimized with oneAPI Deep Neural Network Library (oneDNN) to use the following CPU instructions in performance-critical operations:  AVX2 AVX512F FMA
+To enable them in other operations, rebuild TensorFlow with the appropriate compiler flags.
+2026-12-26 15:27:35.335293: I tensorflow/core/common_runtime/gpu/gpu_device.cc:1616] Created device /job:localhost/replica:0/task:0/device:GPU:0 with 11309 MB memory:  -> device: 0, name: Tesla P100-PCIE-12GB, pci bus id: 0000:5e:00.0, compute capability: 6.0
+2026-12-26 15:28:56.673644: I tensorflow/stream_executor/cuda/cuda_dnn.cc:384] Loaded cuDNN version 8100
+2026-12-26 15:29:20.034935: I tensorflow/core/platform/default/subprocess.cc:304] Start cannot spawn child process: No such file or directory
+GPU disponible: ['/physical_device:GPU:0']
+VERIF exp 103: n=2357 val_loss=2.8234 mae=12.945
+VERIF fusion_history val_loss [9.4252, 6.8486, 18.378, 6.7532, 27.5722, 3.219, 4.9231, 7.4525, 3.797, 7.3242] val_mae [25.09, 24.4, 46.36, 19.37, 48.05, 14.27, 15.69, 26.97, 14.52, 26.02]
+VERIF fusion_ft val_loss [3.1121, 3.3491, 2.8306, 3.0925, 3.1362, 2.714, 3.3024, 2.744, 2.7354, 2.782] val_mae [14.57, 15.24, 12.88, 13.99, 14.88, 12.9, 15.34, 12.78, 12.47, 12.72]

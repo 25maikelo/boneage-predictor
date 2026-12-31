@@ -1,0 +1,409 @@
+[13:02:40] ==========================================
+[13:02:40]   QUICK TEST — experimento 99
+[13:02:40]   Directorio: /lustre/home/mlozano/prueba_t14
+[13:02:40] ==========================================
+2026-12-21 13:02:40.923149: I tensorflow/core/platform/cpu_feature_guard.cc:193] This TensorFlow binary is optimized with oneAPI Deep Neural Network Library (oneDNN) to use the following CPU instructions in performance-critical operations:  AVX2 AVX512F FMA
+To enable them in other operations, rebuild TensorFlow with the appropriate compiler flags.
+2026-12-21 13:02:41.802472: E tensorflow/stream_executor/cuda/cuda_blas.cc:2981] Unable to register cuBLAS factory: Attempting to register factory for plugin cuBLAS when one has already been registered
+2026-12-21 13:02:44.000146: W tensorflow/stream_executor/platform/default/dso_loader.cc:64] Could not load dynamic library 'libnvinfer.so.7'; dlerror: libnvinfer.so.7: cannot open shared object file: No such file or directory; LD_LIBRARY_PATH: /lustre/apps/anaconda3/2024.02/lib:/lustre/home/mlozano/.conda/envs/boneage_gpu/lib/
+2026-12-21 13:02:44.000272: W tensorflow/stream_executor/platform/default/dso_loader.cc:64] Could not load dynamic library 'libnvinfer_plugin.so.7'; dlerror: libnvinfer_plugin.so.7: cannot open shared object file: No such file or directory; LD_LIBRARY_PATH: /lustre/apps/anaconda3/2024.02/lib:/lustre/home/mlozano/.conda/envs/boneage_gpu/lib/
+2026-12-21 13:02:44.000290: W tensorflow/compiler/tf2tensorrt/utils/py_utils.cc:38] TF-TRT Warning: Cannot dlopen some TensorRT libraries. If you would like to use Nvidia GPU with TensorRT, please make sure the missing libraries mentioned above are installed properly.
+2026-12-21 13:02:57.060378: W tensorflow/stream_executor/platform/default/dso_loader.cc:64] Could not load dynamic library 'libcuda.so.1'; dlerror: libcuda.so.1: cannot open shared object file: No such file or directory; LD_LIBRARY_PATH: /lustre/home/mlozano/.conda/envs/boneage_gpu/lib/python3.9/site-packages/cv2/../../lib64:/lustre/apps/anaconda3/2024.02/lib:/lustre/home/mlozano/.conda/envs/boneage_gpu/lib/
+2026-12-21 13:02:57.060469: W tensorflow/stream_executor/cuda/cuda_driver.cc:263] failed call to cuInit: UNKNOWN ERROR (303)
+2026-12-21 13:02:57.060499: I tensorflow/stream_executor/cuda/cuda_diagnostics.cc:156] kernel driver does not appear to be running on this host (cn116.leoatrox.cads.udg.mx): /proc/driver/nvidia/version does not exist
+TF 2.10.0 | GPUs: ninguna (CPU)
+[13:02:57] --- Paso 05: dataset analysis ---
+
+=======================================================
+[RUN START] 2026-12-21 13:02:59
+[RUN START] script=05_dataset_analysis.py  job=571748
+[LOG] /lustre/home/mlozano/prueba_t14/logs/05_dataset_analysis.log
+=======================================================
+Total imágenes en CSV: 12611
+Con los 4 segmentos: 12611 | Con faltantes: 0
+Edades descartadas (< 50 imgs): [1, 4, 6, 9, 10, 12, 13, 14, 15, 16, 17, 18, 20, 21, 27, 28, 29, 30, 32, 33, 34, 37, 38, 39, 40, 43, 45, 46, 49, 51, 52, 55, 56, 57, 58, 62, 63, 64, 65, 66, 67, 70, 74, 75, 76, 77, 80, 81, 86, 87, 90, 91, 93, 101, 102, 103, 104, 105, 107, 109, 110, 111, 112, 113, 115, 116, 117, 118, 121, 123, 124, 125, 128, 129, 130, 133, 134, 135, 136, 137, 139, 140, 141, 142, 143, 146, 147, 148, 149, 151, 152, 153, 154, 158, 160, 161, 163, 164, 166, 167, 169, 170, 171, 172, 173, 176, 177, 179, 182, 183, 184, 188, 189, 194, 196, 197, 198, 200, 206, 210, 212, 214, 222, 228]
+Dataset balanceado: 11783 imágenes | Rango: 24-216 meses
+Dataset balanceado guardado en: /lustre/home/mlozano/prueba_t14/data/training/dataset_analysis/balanced_dataset.csv
+Análisis completado.
+
+=======================================================
+[TIMING REPORT] 05_dataset_analysis.py
+Tiempo total de ejecución: 0:00:17
+Finalizado: 2026-12-21 13:03:16
+=======================================================
+[13:03:17] --- Paso 06: training ---
+
+=======================================================
+[RUN START] 2026-12-21 13:03:25
+[RUN START] script=06_training.py  job=571748
+[LOG] /lustre/home/mlozano/prueba_t14/experiments/99/06_training.log
+=======================================================
+ADVERTENCIA: No se detectó GPU. Ejecutando en CPU.
+Experimento: 99 → /lustre/home/mlozano/prueba_t14/experiments/99
+Entrenando segmento: pinky — Fold 1/2
+Epoch 1/2
+WARNING:absl:Found untraced functions such as _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op while saving (showing 3 of 3). These functions will not be directly callable after loading.
+Modelo guardado en /lustre/home/mlozano/prueba_t14/experiments/99/models/pinky_fold0 (época 1)
+2/2 - 8s - loss: 110.2924 - mae: 118.4599 - val_loss: 127.2992 - val_mae: 127.7735 - lr: 0.0010 - 8s/epoch - 4s/step
+Epoch 2/2
+WARNING:absl:Found untraced functions such as _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op while saving (showing 3 of 3). These functions will not be directly callable after loading.
+Modelo guardado en /lustre/home/mlozano/prueba_t14/experiments/99/models/pinky_fold0 (época 2)
+2/2 - 4s - loss: 58.4177 - mae: 84.0786 - val_loss: 125.3900 - val_mae: 126.8106 - lr: 0.0010 - 4s/epoch - 2s/step
+Entrenando segmento: pinky — Fold 2/2
+Epoch 1/2
+WARNING:absl:Found untraced functions such as _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op while saving (showing 3 of 3). These functions will not be directly callable after loading.
+Modelo guardado en /lustre/home/mlozano/prueba_t14/experiments/99/models/pinky_fold1 (época 1)
+2/2 - 4s - loss: 106.2830 - mae: 116.1554 - val_loss: 127.5420 - val_mae: 128.1442 - lr: 0.0010 - 4s/epoch - 2s/step
+Epoch 2/2
+WARNING:absl:Found untraced functions such as _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op while saving (showing 3 of 3). These functions will not be directly callable after loading.
+Modelo guardado en /lustre/home/mlozano/prueba_t14/experiments/99/models/pinky_fold1 (época 2)
+2/2 - 3s - loss: 46.1521 - mae: 70.0361 - val_loss: 125.4642 - val_mae: 127.0941 - lr: 0.0010 - 3s/epoch - 2s/step
+[TIMING] Segmento pinky (CV 2 folds): 0:00:20
+CV pinky: MAE=126.95±0.14 | Mejor fold=0 (val_loss=125.3900)
+Segmento pinky completado (CV).
+Entrenando segmento: middle — Fold 1/2
+Epoch 1/2
+WARNING:absl:Found untraced functions such as _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op while saving (showing 3 of 3). These functions will not be directly callable after loading.
+Modelo guardado en /lustre/home/mlozano/prueba_t14/experiments/99/models/middle_fold0 (época 1)
+2/2 - 6s - loss: 109.9964 - mae: 118.1336 - val_loss: 127.1960 - val_mae: 127.7217 - lr: 0.0010 - 6s/epoch - 3s/step
+Epoch 2/2
+WARNING:absl:Found untraced functions such as _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op while saving (showing 3 of 3). These functions will not be directly callable after loading.
+Modelo guardado en /lustre/home/mlozano/prueba_t14/experiments/99/models/middle_fold0 (época 2)
+2/2 - 3s - loss: 56.4578 - mae: 81.3135 - val_loss: 125.2760 - val_mae: 126.7527 - lr: 0.0010 - 3s/epoch - 2s/step
+Entrenando segmento: middle — Fold 2/2
+Epoch 1/2
+WARNING:absl:Found untraced functions such as _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op while saving (showing 3 of 3). These functions will not be directly callable after loading.
+Modelo guardado en /lustre/home/mlozano/prueba_t14/experiments/99/models/middle_fold1 (época 1)
+2/2 - 9s - loss: 107.9814 - mae: 116.9562 - val_loss: 127.3154 - val_mae: 128.0302 - lr: 0.0010 - 9s/epoch - 5s/step
+Epoch 2/2
+WARNING:absl:Found untraced functions such as _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op while saving (showing 3 of 3). These functions will not be directly callable after loading.
+Modelo guardado en /lustre/home/mlozano/prueba_t14/experiments/99/models/middle_fold1 (época 2)
+2/2 - 6s - loss: 43.1517 - mae: 67.3587 - val_loss: 124.8605 - val_mae: 126.7868 - lr: 0.0010 - 6s/epoch - 3s/step
+[TIMING] Segmento middle (CV 2 folds): 0:00:26
+CV middle: MAE=126.77±0.02 | Mejor fold=1 (val_loss=124.8605)
+Segmento middle completado (CV).
+Entrenando segmento: thumb — Fold 1/2
+Epoch 1/2
+WARNING:absl:Found untraced functions such as _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op while saving (showing 3 of 3). These functions will not be directly callable after loading.
+Modelo guardado en /lustre/home/mlozano/prueba_t14/experiments/99/models/thumb_fold0 (época 1)
+2/2 - 7s - loss: 105.3279 - mae: 115.3972 - val_loss: 126.8653 - val_mae: 127.5554 - lr: 0.0010 - 7s/epoch - 3s/step
+Epoch 2/2
+WARNING:absl:Found untraced functions such as _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op while saving (showing 3 of 3). These functions will not be directly callable after loading.
+Modelo guardado en /lustre/home/mlozano/prueba_t14/experiments/99/models/thumb_fold0 (época 2)
+2/2 - 4s - loss: 50.2221 - mae: 76.1679 - val_loss: 124.6379 - val_mae: 126.4290 - lr: 0.0010 - 4s/epoch - 2s/step
+Entrenando segmento: thumb — Fold 2/2
+Epoch 1/2
+WARNING:absl:Found untraced functions such as _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op while saving (showing 3 of 3). These functions will not be directly callable after loading.
+Modelo guardado en /lustre/home/mlozano/prueba_t14/experiments/99/models/thumb_fold1 (época 1)
+2/2 - 5s - loss: 109.3965 - mae: 117.7759 - val_loss: 127.2470 - val_mae: 127.9958 - lr: 0.0010 - 5s/epoch - 2s/step
+Epoch 2/2
+WARNING:absl:Found untraced functions such as _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op while saving (showing 3 of 3). These functions will not be directly callable after loading.
+Modelo guardado en /lustre/home/mlozano/prueba_t14/experiments/99/models/thumb_fold1 (época 2)
+2/2 - 4s - loss: 44.0211 - mae: 68.8596 - val_loss: 124.6241 - val_mae: 126.6667 - lr: 0.0010 - 4s/epoch - 2s/step
+[TIMING] Segmento thumb (CV 2 folds): 0:00:21
+CV thumb: MAE=126.55±0.12 | Mejor fold=1 (val_loss=124.6241)
+Segmento thumb completado (CV).
+Entrenando segmento: wrist — Fold 1/2
+Epoch 1/2
+WARNING:absl:Found untraced functions such as _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op while saving (showing 3 of 3). These functions will not be directly callable after loading.
+Modelo guardado en /lustre/home/mlozano/prueba_t14/experiments/99/models/wrist_fold0 (época 1)
+2/2 - 5s - loss: 110.7572 - mae: 118.7236 - val_loss: 127.0616 - val_mae: 127.6542 - lr: 0.0010 - 5s/epoch - 3s/step
+Epoch 2/2
+WARNING:absl:Found untraced functions such as _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op while saving (showing 3 of 3). These functions will not be directly callable after loading.
+Modelo guardado en /lustre/home/mlozano/prueba_t14/experiments/99/models/wrist_fold0 (época 2)
+2/2 - 3s - loss: 57.0190 - mae: 83.2030 - val_loss: 125.0333 - val_mae: 126.6298 - lr: 0.0010 - 3s/epoch - 1s/step
+Entrenando segmento: wrist — Fold 2/2
+Epoch 1/2
+WARNING:absl:Found untraced functions such as _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op while saving (showing 3 of 3). These functions will not be directly callable after loading.
+Modelo guardado en /lustre/home/mlozano/prueba_t14/experiments/99/models/wrist_fold1 (época 1)
+2/2 - 4s - loss: 112.6191 - mae: 119.7113 - val_loss: 127.3943 - val_mae: 128.0699 - lr: 0.0010 - 4s/epoch - 2s/step
+Epoch 2/2
+WARNING:absl:Found untraced functions such as _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op while saving (showing 3 of 3). These functions will not be directly callable after loading.
+Modelo guardado en /lustre/home/mlozano/prueba_t14/experiments/99/models/wrist_fold1 (época 2)
+2/2 - 3s - loss: 53.5748 - mae: 78.0818 - val_loss: 124.9467 - val_mae: 126.8305 - lr: 0.0010 - 3s/epoch - 1s/step
+[TIMING] Segmento wrist (CV 2 folds): 0:00:15
+CV wrist: MAE=126.73±0.10 | Mejor fold=1 (val_loss=124.9467)
+Segmento wrist completado (CV).
+[TIMING] Entrenamiento de segmentos: 0:01:24
+/lustre/home/mlozano/prueba_t14/src/06_training.py:655: MatplotlibDeprecationWarning: The 'labels' parameter of boxplot() has been renamed 'tick_labels' since Matplotlib 3.9; support for the old name will be dropped in 3.11.
+  bp = ax.boxplot(data, labels=labels, patch_artist=True, notch=False)
+
+===== RESUMEN CROSS-VALIDATION =====
+  pinky       MAE = 126.95 ± 0.14  (mejor fold: 1)
+  middle      MAE = 126.77 ± 0.02  (mejor fold: 2)
+  thumb       MAE = 126.55 ± 0.12  (mejor fold: 2)
+  wrist       MAE = 126.73 ± 0.10  (mejor fold: 2)
+=====================================
+
+Gráficos guardados en: /lustre/home/mlozano/prueba_t14/experiments/99/training_history
+Entrenando modelo de fusión...
+Epoch 1/2
+WARNING:absl:Found untraced functions such as _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op while saving (showing 5 of 12). These functions will not be directly callable after loading.
+Modelo guardado en /lustre/home/mlozano/prueba_t14/experiments/99/models/fusion_model_ckpt (época 1)
+4/4 - 27s - loss: 124.6337 - mae: 126.3237 - val_loss: 117.1994 - val_mae: 123.0495 - lr: 0.0010 - 27s/epoch - 7s/step
+Epoch 2/2
+WARNING:absl:Found untraced functions such as _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op while saving (showing 5 of 12). These functions will not be directly callable after loading.
+Modelo guardado en /lustre/home/mlozano/prueba_t14/experiments/99/models/fusion_model_ckpt (época 2)
+4/4 - 15s - loss: 107.4262 - mae: 117.0984 - val_loss: 91.8350 - val_mae: 108.5989 - lr: 0.0010 - 15s/epoch - 4s/step
+[TIMING] Fusión: 0:00:42
+Fine-tuning fusión...
+WARNING:absl:Found untraced functions such as _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op, _jit_compiled_convolution_op while saving (showing 5 of 12). These functions will not be directly callable after loading.
+Modelo guardado en /lustre/home/mlozano/prueba_t14/experiments/99/models/fusion_model_ft_ckpt (época 1)
+4/4 - 27s - loss: 6418.3940 - mae: 776.8396 - val_loss: 89.5339 - val_mae: 107.1996 - lr: 1.0000e-04 - 27s/epoch - 7s/step
+[TIMING] Fine-tuning: 0:00:27
+Fusión completada.
+===== PROCESO COMPLETO FINALIZADO =====
+
+=======================================================
+[TIMING REPORT] 06_training.py
+Tiempo total de ejecución: 0:02:40
+Finalizado: 2026-12-21 13:06:06
+=======================================================
+[13:06:08] --- Paso 07: validation ---
+
+=======================================================
+[RUN START] 2026-12-21 13:06:13
+[RUN START] script=07_validation.py  job=571748
+[LOG] /lustre/home/mlozano/prueba_t14/experiments/99/07_validation.log
+=======================================================
+ADVERTENCIA: No se detectó GPU. Ejecutando en CPU.
+Preprocesamiento: actual
+Cargando modelos del experimento 99...
+Modelo de segmentación: /lustre/home/mlozano/prueba_t14/models/hand-detector/hand-detector_00/models/modelo_segmentacion.h5
+[TIMING] Carga de modelos: 0:00:08
+[Quick test] Limitando validación a 80 muestras.
+[TIMING] Inferencia sobre dataset de validación: 0:00:43
+MAE: 108.11 meses | Procesadas: 79 | Fallidas: 1
+
+=======================================================
+[TIMING REPORT] 07_validation.py
+Tiempo total de ejecución: 0:00:54
+Finalizado: 2026-12-21 13:07:08
+=======================================================
+[13:07:09] --- Paso 08: mex-validation ---
+
+=======================================================
+[RUN START] 2026-12-21 13:07:13
+[RUN START] script=08_mex_validation.py  job=571748
+[LOG] /lustre/home/mlozano/prueba_t14/experiments/99/08_mex_validation.log
+=======================================================
+ADVERTENCIA: No se detectó GPU. Ejecutando en CPU.
+Preprocesamiento: actual
+Cargando modelos del experimento 99...
+Modelo de segmentación: /lustre/home/mlozano/prueba_t14/models/hand-detector/hand-detector_00/models/modelo_segmentacion.h5
+[TIMING] Carga de modelos: 0:00:07
+[Quick test] Limitando mex-validación a 80 muestras.
+[TIMING] Inferencia sobre dataset mexicano: 0:00:29
+MAE: 101.75 meses | Procesadas: 80 | Fallidas: 0
+
+=======================================================
+[TIMING REPORT] 08_mex_validation.py
+Tiempo total de ejecución: 0:00:39
+Finalizado: 2026-12-21 13:07:53
+=======================================================
+[13:07:54] --- Paso 09: performance analysis ---
+
+=======================================================
+[RUN START] 2026-12-21 13:07:59
+[RUN START] script=09_performance_analysis.py  job=571748
+[LOG] /lustre/home/mlozano/prueba_t14/experiments/99/09_performance_analysis.log
+=======================================================
+ADVERTENCIA: No se detectó GPU. Ejecutando en CPU.
+[TIMING] Carga de modelos: 0:00:06
+[TIMING] Generación de saliencias: 0:00:02
+2026-12-21 13:08:23,695 [INFO] Tabla comparativa guardada.
+[TIMING] Tabla comparativa: 0:00:14
+2026-12-21 13:08:23,695 [INFO] ===== ANÁLISIS COMPLETADO =====
+
+=======================================================
+[TIMING REPORT] 09_performance_analysis.py
+Tiempo total de ejecución: 0:00:24
+Finalizado: 2026-12-21 13:08:23
+=======================================================
+[13:08:24] --- Generando gráficos en inglés ---
+
+Experimento 99 — idioma: en
+Directorio: /lustre/home/mlozano/prueba_t14/experiments/99
+
+── Dataset Analysis (05) ──────────────────────
+  age_distribution_en.png
+  filtered_age_distribution_en.png
+  balanced_age_distribution_en.png
+  dataset_proportion_en.png
+
+── Segmentos (06) ─────────────────────────────
+  pinky_fold0_history_en.png
+  pinky_fold1_history_en.png
+  middle_fold0_history_en.png
+  middle_fold1_history_en.png
+  thumb_fold0_history_en.png
+  thumb_fold1_history_en.png
+  wrist_fold0_history_en.png
+  wrist_fold1_history_en.png
+
+── Fusión (06) ────────────────────────────────
+  fusion_history_en.png
+  fusion_ft_en.png
+
+── Reporte CV (06) ────────────────────────────
+  cv_summary_table_en.png
+  cv_boxplot_en.png
+  cv_heatmap_en.png
+  pinky_cv_bars_en.png
+  middle_cv_bars_en.png
+  thumb_cv_bars_en.png
+  wrist_cv_bars_en.png
+
+── Validación (07) ────────────────────────────
+  histograma_edad_validacion_en.png
+  sexo_pastel_validacion_en.png
+  validation_summary_en.png
+  scatter_pred_vs_real_en.png
+
+── Validación MEX (08) ────────────────────────
+  histograma_edad_validacion_en.png
+  sexo_pastel_validacion_en.png
+  validation_summary_en.png
+  scatter_pred_vs_real_en.png
+
+── Performance (09) ───────────────────────────
+  tabla_comparativa_en.png
+
+Listo. Gráficos guardados en: /lustre/home/mlozano/prueba_t14/experiments/99/
+[13:08:34] ==========================================
+[13:08:34]   QUICK TEST COMPLETADO
+[13:08:34]   Experimento: 99
+[13:08:34]   Resultados en: experiments/99/
+[13:08:34]   Log: /lustre/home/mlozano/prueba_t14/experiments/99/quicktest_log/quicktest_20261221_130240.log
+[13:08:34] ==========================================
+[13:08:34] Archivos generados:
+experiments/99/06_training.log
+experiments/99/07_validation.log
+experiments/99/08_mex_validation.log
+experiments/99/09_performance_analysis.log
+experiments/99/config.py
+experiments/99/evaluation/comparative_table_data.json
+experiments/99/evaluation/sample_result_15267.png
+experiments/99/evaluation/sample_result_4786.png
+experiments/99/evaluation/sample_result_6767.png
+experiments/99/evaluation/tabla_comparativa_en.png
+experiments/99/evaluation/tabla_comparativa.png
+experiments/99/mex-validation/histograma_edad_validacion_en.png
+experiments/99/mex-validation/histograma_edad_validacion.png
+experiments/99/mex-validation/plot_data.json
+experiments/99/mex-validation/sample_result_19.png
+experiments/99/mex-validation/sample_result_33.png
+experiments/99/mex-validation/sample_result_50.png
+experiments/99/mex-validation/scatter_pred_vs_real_en.png
+experiments/99/mex-validation/scatter_pred_vs_real.png
+experiments/99/mex-validation/sexo_pastel_validacion_en.png
+experiments/99/mex-validation/sexo_pastel_validacion.png
+experiments/99/mex-validation/validation_summary_en.png
+experiments/99/mex-validation/validation_summary.png
+experiments/99/models/fusion_model/keras_metadata.pb
+experiments/99/models/fusion_model/saved_model.pb
+experiments/99/models/fusion_model/variables/variables.data-00000-of-00001
+experiments/99/models/fusion_model/variables/variables.index
+experiments/99/models/middle_fold0/keras_metadata.pb
+experiments/99/models/middle_fold0/saved_model.pb
+experiments/99/models/middle_fold0/variables/variables.data-00000-of-00001
+experiments/99/models/middle_fold0/variables/variables.index
+experiments/99/models/middle_fold1/keras_metadata.pb
+experiments/99/models/middle_fold1/saved_model.pb
+experiments/99/models/middle_fold1/variables/variables.data-00000-of-00001
+experiments/99/models/middle_fold1/variables/variables.index
+experiments/99/models/middle_model/keras_metadata.pb
+experiments/99/models/middle_model/saved_model.pb
+experiments/99/models/middle_model/variables/variables.data-00000-of-00001
+experiments/99/models/middle_model/variables/variables.index
+experiments/99/models/pinky_fold0/keras_metadata.pb
+experiments/99/models/pinky_fold0/saved_model.pb
+experiments/99/models/pinky_fold0/variables/variables.data-00000-of-00001
+experiments/99/models/pinky_fold0/variables/variables.index
+experiments/99/models/pinky_fold1/keras_metadata.pb
+experiments/99/models/pinky_fold1/saved_model.pb
+experiments/99/models/pinky_fold1/variables/variables.data-00000-of-00001
+experiments/99/models/pinky_fold1/variables/variables.index
+experiments/99/models/pinky_model/keras_metadata.pb
+experiments/99/models/pinky_model/saved_model.pb
+experiments/99/models/pinky_model/variables/variables.data-00000-of-00001
+experiments/99/models/pinky_model/variables/variables.index
+experiments/99/models/thumb_fold0/keras_metadata.pb
+experiments/99/models/thumb_fold0/saved_model.pb
+experiments/99/models/thumb_fold0/variables/variables.data-00000-of-00001
+experiments/99/models/thumb_fold0/variables/variables.index
+experiments/99/models/thumb_fold1/keras_metadata.pb
+experiments/99/models/thumb_fold1/saved_model.pb
+experiments/99/models/thumb_fold1/variables/variables.data-00000-of-00001
+experiments/99/models/thumb_fold1/variables/variables.index
+experiments/99/models/thumb_model/keras_metadata.pb
+experiments/99/models/thumb_model/saved_model.pb
+experiments/99/models/thumb_model/variables/variables.data-00000-of-00001
+experiments/99/models/thumb_model/variables/variables.index
+experiments/99/models/wrist_fold0/keras_metadata.pb
+experiments/99/models/wrist_fold0/saved_model.pb
+experiments/99/models/wrist_fold0/variables/variables.data-00000-of-00001
+experiments/99/models/wrist_fold0/variables/variables.index
+experiments/99/models/wrist_fold1/keras_metadata.pb
+experiments/99/models/wrist_fold1/saved_model.pb
+experiments/99/models/wrist_fold1/variables/variables.data-00000-of-00001
+experiments/99/models/wrist_fold1/variables/variables.index
+experiments/99/models/wrist_model/keras_metadata.pb
+experiments/99/models/wrist_model/saved_model.pb
+experiments/99/models/wrist_model/variables/variables.data-00000-of-00001
+experiments/99/models/wrist_model/variables/variables.index
+experiments/99/__pycache__/config.cpython-39.pyc
+experiments/99/quicktest_log/quicktest_20261221_130240.log
+experiments/99/training_history/cv_boxplot_en.png
+experiments/99/training_history/cv_boxplot.png
+experiments/99/training_history/cv_heatmap_en.png
+experiments/99/training_history/cv_heatmap.png
+experiments/99/training_history/cv_summary.json
+experiments/99/training_history/cv_summary_table_en.png
+experiments/99/training_history/cv_summary_table.png
+experiments/99/training_history/fusion_ft_en.png
+experiments/99/training_history/fusion_ft.json
+experiments/99/training_history/fusion_ft.png
+experiments/99/training_history/fusion_history_en.png
+experiments/99/training_history/fusion_history.json
+experiments/99/training_history/fusion_history.png
+experiments/99/training_history/middle_cv_bars_en.png
+experiments/99/training_history/middle_cv_bars.png
+experiments/99/training_history/middle_cv_metrics.json
+experiments/99/training_history/middle_fold0_history_en.png
+experiments/99/training_history/middle_fold0_history.png
+experiments/99/training_history/middle_fold1_history_en.png
+experiments/99/training_history/middle_fold1_history.png
+experiments/99/training_history/pinky_cv_bars_en.png
+experiments/99/training_history/pinky_cv_bars.png
+experiments/99/training_history/pinky_cv_metrics.json
+experiments/99/training_history/pinky_fold0_history_en.png
+experiments/99/training_history/pinky_fold0_history.png
+experiments/99/training_history/pinky_fold1_history_en.png
+experiments/99/training_history/pinky_fold1_history.png
+experiments/99/training_history/thumb_cv_bars_en.png
+experiments/99/training_history/thumb_cv_bars.png
+experiments/99/training_history/thumb_cv_metrics.json
+experiments/99/training_history/thumb_fold0_history_en.png
+experiments/99/training_history/thumb_fold0_history.png
+experiments/99/training_history/thumb_fold1_history_en.png
+experiments/99/training_history/thumb_fold1_history.png
+experiments/99/training_history/wrist_cv_bars_en.png
+experiments/99/training_history/wrist_cv_bars.png
+experiments/99/training_history/wrist_cv_metrics.json
+experiments/99/training_history/wrist_fold0_history_en.png
+experiments/99/training_history/wrist_fold0_history.png
+experiments/99/training_history/wrist_fold1_history_en.png
+experiments/99/training_history/wrist_fold1_history.png
+experiments/99/validation/histograma_edad_validacion_en.png
+experiments/99/validation/histograma_edad_validacion.png
+experiments/99/validation/plot_data.json
+experiments/99/validation/sample_result_14372.png
+experiments/99/validation/sample_result_3336.png
+experiments/99/validation/sample_result_5114.png
+experiments/99/validation/scatter_pred_vs_real_en.png
+experiments/99/validation/scatter_pred_vs_real.png
+experiments/99/validation/sexo_pastel_validacion_en.png
+experiments/99/validation/sexo_pastel_validacion.png
+experiments/99/validation/validation_summary_en.png
+experiments/99/validation/validation_summary.png

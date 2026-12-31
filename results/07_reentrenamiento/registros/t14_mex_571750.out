@@ -1,0 +1,41 @@
+
+=======================================================
+[RUN START] 2026-12-21 13:02:48
+[RUN START] script=08_mex_validation.py  job=571750
+[LOG] /lustre/home/mlozano/prueba_t14/experiments/27/08_mex_validation.log
+=======================================================
+ADVERTENCIA: No se detectó GPU. Ejecutando en CPU.
+Preprocesamiento: maestria
+Cargando modelos del experimento 27...
+Modelo de segmentación: /lustre/home/mlozano/prueba_t14/models/hand-detector/hand-detector_00/models/modelo_segmentacion.h5
+[TIMING] Carga de modelos: 0:02:45
+[TIMING] Inferencia sobre dataset mexicano: 0:00:49
+MAE: 16.38 meses | Procesadas: 99 | Fallidas: 1
+
+=======================================================
+[TIMING REPORT] 08_mex_validation.py
+Tiempo total de ejecución: 0:03:41
+Finalizado: 2026-12-21 13:06:30
+=======================================================
+
+=======================================================
+[RUN START] 2026-12-21 13:06:51
+[RUN START] script=10_age_range_analysis.py  job=571750
+[LOG] /lustre/home/mlozano/prueba_t14/experiments/27/10_age_range_analysis.log
+=======================================================
+ADVERTENCIA: No se detectó GPU. Ejecutando en CPU.
+Preprocesamiento: maestria
+Experimento 27 | bin=12 m | dataset=mex
+Modelo de segmentación: /lustre/home/mlozano/prueba_t14/models/hand-detector/hand-detector_00/models/modelo_segmentacion.h5
+[TIMING] Carga de modelos: 0:01:12
+Inferencia sobre validación mexicana (100 imágenes)...
+[TIMING] Inferencia mex-validation: 0:00:39
+
+Total: 100 | OK: 99 | Fallidas: 1
+MAE global: 16.38 m | Sesgo: +5.68 m | RMSE: 22.19 m | ±12m: 44.4% | ±24m: 80.8%
+[TIMING] Estadísticas por rango: 0:00:00
+[TIMING] Generación de gráficos: 0:00:04
+
+Resultados en: /lustre/home/mlozano/prueba_t14/experiments/27/age_range_analysis
+Mejor rango:  180–192 m (15–16 a)
+Peor rango:   36–48 m (3–4 a)

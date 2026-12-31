@@ -18,13 +18,13 @@
 | C10 | 2026-12-21 · `8b07f2a`, `af48377`, `66b260d` | `06_training.py`, `src/utils/reproducibilidad.py` | Semilla fija (42 por omisión) y operaciones deterministas; con `SEED` en el config, registro de con qué se entrenó; se respeta el `SEGMENTS_FOLDER` del config | Sin semilla, dos entrenamientos del exp 27 difieren mucho (E07) | R4.2 | Dos corridas de 1 época en nodos distintos: pesos idénticos |
 | C11 | 2026-12-21 · `20bbaaa` | `src/preprocessing/transforms.py`, `02`, `03`, `07`, `08`, `10` | Recorte y ecualización en un solo módulo; la validación usa el de producción, o el anterior con `--preproc maestria` | La validación tenía copias anteriores a C02–C06 | R4.1 | Salida idéntica a la anterior; el modelo publicado repite 16.38 en México y 14.18 en RSNA |
 | C12 | 2026-12-21 · `e16706c` | `src/utils/common.py`, `00`, `01`, `04`, `06`–`10` | Funciones compartidas una sola vez; un modelo de región dañado detiene `07` en vez de omitirse | Había hasta ocho copias, con diferencias | R3.3 | Predicciones idénticas; 16.38 en México |
+| C13 | 2026-12-30 · `ac709b0` | `06_training.py`, `src/utils/mejor_epoca.py` | Se guarda la época con menor `val_loss`, no la última; la fusión y el ajuste fino parten de la mejor | En los exps 100 y 101 quedó la última época (E22) | R4.2 | E23 |
 
 Con C02, C04, C05 y C06 se regeneraron las 12,811 imágenes (jobs SLURM 560591 y 561442):
 recortes fallidos 641 → 220 (E19). La segmentación se regeneró con los pesos de la corrida 34 (job 566737,
 [T4](../docs/specs/doctorado/tasks.md)): imágenes con alguna región vacía 130 → 38 (E20, [informe](05_segmentacion_regenerada/informe.md)).
 
 Sin cambio de comportamiento (lint, comentarios o rutas en comentarios): `dc49090`, `ab408d5` (T10),
-`3f4cff9` (T11), `f49af75` (T21, docstrings de 02–04) `7883dbd` (T22, rutas en comentarios) `97c27a4` (T25, estado)
-`c3d6562` y `feaf2e5` (solo documentación).
+`3f4cff9` (T11), `f49af75` (T21, docstrings de 02–04) `7883dbd` (T22, rutas en comentarios) `97c27a4` (T25, estado) `c3d6562` y `feaf2e5` (solo documentación).
 
-Los registros de los exps 100 y 101 citan el commit `a514919`, hoy `af48377` (rebase; mismo código).
+Por un rebase, los registros citan otro commit con el mismo código: 100 y 101, `a514919` (hoy `af48377`); 102 y 103, `1ab7684` (hoy `ac709b0`).

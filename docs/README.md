@@ -3,11 +3,11 @@
 Sistema que estima la edad ósea a partir de radiografías de mano. El doctorado busca hacerlo más
 preciso y confiable corrigiendo su procesamiento y sumando variables clínicas.
 
-**Estado (2026-12-21).** El sistema está publicado, con 14.18 meses de error en la prueba RSNA y 16.38
+**Estado (2026-12-30).** El sistema está publicado, con 14.18 meses de error en la prueba RSNA y 16.38
 en la cohorte mexicana (pesos conservados, segmentador original; T25). El preprocesamiento ya
 está corregido y la segmentación, regenerada con la corrida 34. El protocolo de comparación está fijado (T3).
-Los dos modelos a comparar ya se entrenaron una vez (T5). La validación ya usa el
-preprocesamiento de producción (T16). Sigue reentrenarlos guardando la mejor época (T26) y medirlos (T6).
+La validación usa el preprocesamiento de producción (T16) y los dos modelos a comparar, A y B, están
+entrenados de forma repetible con su mejor época (T5, T26). Sigue medirlos (T6).
 
 | Leer | Para qué |
 |---|---|

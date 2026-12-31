@@ -16,6 +16,7 @@ Las etapas van en el orden en que se hicieron o se harán. `T##` es la ficha de 
 | [7. Protocolo de comparación](specs/doctorado/protocolo_comparacion.md) | Fijar cómo se medirá la mejora (T3) | Modelo de referencia, datos, métricas, prueba estadística y criterio, antes de entrenar | Decidirlo antes evita ajustar la prueba al resultado | Dos modelos repetibles, misma semilla; mejora solo si baja ≥ 1 mes y es significativa en RSNA y en México |
 | [8. Reentrenamiento](../results/README.md) | Obtener el modelo con datos corregidos (T5) | Entrenar de forma repetible la referencia y el corregido; solo cambian los datos y el segmentador | Aísla el efecto de las correcciones | Modelos A (exp 100) y B (exp 101) entrenados; falta medirlos en RSNA y México |
 | [9. Validación coherente](../results/cambios.md) | Evaluar con el mismo preprocesamiento del entrenamiento (T16) | Unificar el código de recorte y ecualización | La validación usaba la versión anterior | Un solo módulo; el modelo publicado repite sus cifras exactas |
+| [10. Guardado de la mejor época](../results/README.md) | Que cada modelo quede con sus mejores pesos (T26) | Corregir el guardado y repetir los dos entrenamientos | Se guardaba la última época, y la diferencia superaba el umbral de 1 mes | A (exp 102) y B (exp 103) entrenados con su mejor época |
 
 ## En curso
 
@@ -26,7 +27,6 @@ Revisión de la literatura, continua durante todo el doctorado
 
 | Etapa | Objetivo | Método | Justificación | Ficha |
 |---|---|---|---|---|
-| 10. Guardado de la mejor época | Que cada modelo quede con sus mejores pesos | Corregir el guardado y repetir los dos entrenamientos | Se guardaba la última época, y la diferencia supera el umbral de 1 mes | T26 |
 | 11. Medición del impacto | Saber si las correcciones bajan el error | Comparación pareada en los tres conjuntos | Menos recortes fallidos no garantiza menos error | T6 |
 | 12. Base mexicana ampliada | Conseguir más pacientes y variables clínicas | Convenio, dictamen de ética y anonimización | Sin esos datos no hay fusión multimodal | T2 |
 | 13. Fusión multimodal | Integrar imagen y datos clínicos | Comparar al menos dos de tres estrategias: temprana, intermedia y tardía | Es la hipótesis del doctorado | T7, T8, T9 |

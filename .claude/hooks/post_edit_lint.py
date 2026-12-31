@@ -1,4 +1,5 @@
-"""Hook PostToolUse (T12): revisa con ruff y check_project.py el .py recién editado.
+"""Hook PostToolUse (T12): revisa con ruff y check_project.py el .py recién editado; en src/, scripts/
+y config/, también su formato (T15).
 
 Salida 2 = hay errores; se devuelven a Claude para que los corrija.
 """
@@ -22,7 +23,10 @@ def main():
         return 0
     py = os.path.join(root, "venv", "bin", "python")
     out = []
-    for cmd in ([py, "-m", "ruff", "check", "--quiet", rel], [py, "scripts/check_project.py", rel]):
+    cmds = [[py, "-m", "ruff", "check", "--quiet", rel], [py, "scripts/check_project.py", rel]]
+    if rel.startswith(("src/", "scripts/", "config/")):  # T15: formato exigido donde ya se aplicó
+        cmds.append([py, "-m", "ruff", "format", "--check", rel])
+    for cmd in cmds:
         r = subprocess.run(cmd, cwd=root, capture_output=True, text=True)
         if r.returncode != 0:
             out.append((r.stdout + r.stderr).strip())

@@ -3,7 +3,7 @@
   quality.py --staged   archivos del commit contra HEAD (pre-commit; salida 1 si falla)
   quality.py --stop     cambios de la rama de tarea contra su base (Stop; JSON por stdin, salida 2)
 
-Revisa: ruff, check_project.py, que no aumente la duplicación (pylint) y, en --stop, además que
+Revisa: ruff, el formato de ruff en src/, scripts/ y config/ (T15), check_project.py, que no aumente la duplicación (pylint) y, en --stop, además que
 los archivos estén en la ficha, el presupuesto y la suite de pytest. Fuera de una rama de tarea,
 --stop no revisa nada. Si Claude ya fue detenido una vez (stop_hook_active), informa sin bloquear
 para no entrar en un ciclo.
@@ -47,6 +47,11 @@ def gate(root, files, base, stop):
         code, out = run(root, py, "-m", "ruff", "check", "--quiet", *pyfiles)
         if code:
             errors.append("ruff:\n" + out)
+    fmt = [f for f in pyfiles if f.startswith(CODE)]
+    if fmt:  # T15: el código ya está formateado; se exige en cada archivo que cambie
+        code, out = run(root, py, "-m", "ruff", "format", "--check", *fmt)
+        if code:
+            errors.append("formato (corrige con venv/bin/ruff format <archivo>):\n" + out)
     if files:
         code, out = run(root, py, "scripts/check_project.py", *files)
         if code:

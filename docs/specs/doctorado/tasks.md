@@ -225,7 +225,7 @@
 | Campo | Valor |
 |---|---|
 | **ID** | T15 |
-| **Estado** | ⬜ Pendiente |
+| **Estado** | ✅ Terminada |
 | **Requisitos** | R3.3 |
 | **Objetivo** | Dar formato uniforme a todo el código en un solo commit sin cambios de lógica, para que después el formateo se pueda exigir en cada archivo. |
 | **Criterios de terminado** | `ruff format --check src scripts config` pasa<br>El commit solo contiene cambios de formato<br>Commit registrado en `.git-blame-ignore-revs` para que `git blame` lo ignore<br>La puerta de calidad (`.claude/hooks/quality.py`, que usan el pre-commit y el hook Stop) y el hook PostToolUse (`.claude/hooks/post_edit_lint.py`) pasan a exigir `ruff format --check` en los archivos cambiados; esa parte va en un commit aparte del de formato |

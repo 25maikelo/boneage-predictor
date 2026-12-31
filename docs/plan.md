@@ -14,9 +14,10 @@ Las etapas van en el orden en que se hicieron o se harán. `T##` es la ficha de 
 | [5. Segmentación regenerada](../results/05_segmentacion_regenerada/informe.md) | Rehacer las regiones con las imágenes corregidas (T4) | Segmentar toda la base y revisar una muestra | El modelo nuevo debe entrenarse con datos corregidos | Imágenes con alguna región vacía: 130 → 38, también con otro segmentador |
 | [6. Segmentador del artículo](../results/06_segmentador_del_articulo/informe.md) | Saber qué segmentador dio las cifras publicadas (T25) | Reevaluar el modelo publicado con las copias de Drive | El archivo del clúster se reemplazó en octubre | Identificado y restaurado; se sigue con la corrida 34 |
 | [7. Protocolo de comparación](specs/doctorado/protocolo_comparacion.md) | Fijar cómo se medirá la mejora (T3) | Modelo de referencia, datos, métricas, prueba estadística y criterio, antes de entrenar | Decidirlo antes evita ajustar la prueba al resultado | Dos modelos repetibles, misma semilla; mejora solo si baja ≥ 1 mes y es significativa en RSNA y en México |
-| [8. Reentrenamiento](../results/README.md) | Obtener el modelo con datos corregidos (T5) | Entrenar de forma repetible la referencia y el corregido; solo cambian los datos y el segmentador | Aísla el efecto de las correcciones | Modelos A (exp 100) y B (exp 101) entrenados; falta medirlos en RSNA y México |
+| [8. Reentrenamiento](../results/README.md) | Obtener el modelo con datos corregidos (T5) | Entrenar de forma repetible la referencia y el corregido; solo cambian los datos y el segmentador | Aísla el efecto de las correcciones | Modelos A (exp 100) y B (exp 101) entrenados; los reemplazó la etapa 10 |
 | [9. Validación coherente](../results/cambios.md) | Evaluar con el mismo preprocesamiento del entrenamiento (T16) | Unificar el código de recorte y ecualización | La validación usaba la versión anterior | Un solo módulo; el modelo publicado repite sus cifras exactas |
 | [10. Guardado de la mejor época](../results/README.md) | Que cada modelo quede con sus mejores pesos (T26) | Corregir el guardado y repetir los dos entrenamientos | Se guardaba la última época, y la diferencia superaba el umbral de 1 mes | A (exp 102) y B (exp 103) entrenados con su mejor época |
+| [11. Medición del impacto](../results/07_reentrenamiento/informe.md) | Saber si las correcciones bajan el error (T6) | Comparación pareada de B contra A en los tres conjuntos | Menos recortes fallidos no garantiza menos error | Sin diferencia demostrada: B baja 1.51 meses en RSNA, pero en México la diferencia no es significativa |
 
 ## En curso
 
@@ -27,13 +28,12 @@ Revisión de la literatura, continua durante todo el doctorado
 
 | Etapa | Objetivo | Método | Justificación | Ficha |
 |---|---|---|---|---|
-| 11. Medición del impacto | Saber si las correcciones bajan el error | Comparación pareada en los tres conjuntos | Menos recortes fallidos no garantiza menos error | T6 |
 | 12. Base mexicana ampliada | Conseguir más pacientes y variables clínicas | Convenio, dictamen de ética y anonimización | Sin esos datos no hay fusión multimodal | T2 |
 | 13. Fusión multimodal | Integrar imagen y datos clínicos | Comparar al menos dos de tres estrategias: temprana, intermedia y tardía | Es la hipótesis del doctorado | T7, T8, T9 |
 | 14. Validación y comparación de poblaciones | Medir el error en México y frente a RSNA | Evaluar por edad y sexo, y contra especialistas | El uso clínico exige conocer dónde falla | Por crear |
 | 15. Prototipo, artículo y tesis | Entregar el sistema y sus resultados | Flujo completo, artículo JCR, tesis y defensa | Requisitos del programa | Por crear |
 
-La etapa 12 es un trámite y puede avanzar en paralelo con las etapas 10 y 11.
+La etapa 12 es un trámite; las etapas 13 y 14 la esperan.
 
 ## Requisitos del doctorado
 
@@ -43,7 +43,7 @@ La etapa 12 es un trámite y puede avanzar en paralelo con las etapas 10 y 11.
 | B | Registro del protocolo | 2026 ene–jun | ✅ Aprobado | — |
 | C | Análisis del procedimiento existente | 2026 jul–dic | 🔄 Falta medir la pérdida de la fusión | 3, 4 |
 | D | Corrección y mejora del procesamiento | 2027 ene–2028 jun | 🔄 Falta la fusión | 4, 5, 6, 8, 9, 10, 13 |
-| E | Evaluación con nuevos criterios | 2028 ene–jun | 🔄 Protocolo fijado | 7, 11 |
+| E | Evaluación con nuevos criterios | 2028 ene–jun | 🔄 Protocolo fijado y medición A/B hecha (T6) | 7, 11 |
 | F | Validación en población mexicana | 2028 jul–dic | ⬜ | 12, 14 |
 | G | Comparación entre poblaciones | 2028 jul–dic | ⬜ | 14 |
 | H | Prototipo final | 2028 jul–dic | ⬜ | 15 |

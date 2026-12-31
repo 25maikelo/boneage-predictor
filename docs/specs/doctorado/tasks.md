@@ -101,7 +101,7 @@
 | **Objetivo** | Saber si las correcciones de preprocesamiento mejoran la estimación de edad ósea, comparando los modelos A y B de T26 (exps 102 y 103) como fija el [protocolo](protocolo_comparacion.md). |
 | **Criterios de terminado** | MAE, sesgo, desviación del error y % dentro de ±6/±12 meses de A, B y el publicado en los tres conjuntos del protocolo<br>Comparación pareada de B contra A sobre las imágenes que procesan los dos: Wilcoxon con p-valor e IC 95 % por bootstrap, en RSNA y en México; las imágenes que no se pudieron segmentar, aparte por modelo<br>Conclusión según la tabla de decisión del protocolo (mejora, empeora o sin diferencia demostrada), con la frase "no significativa" cuando corresponda<br>Reporte por imagen con mejores y peores casos por grupo de edad |
 | **Pruebas requeridas** | Antes de comparar: con `--preproc maestria` (T16), el modelo publicado reproduce sus cifras guardadas (14.18 meses en RSNA con n = 1,393 y 16.38 en México con n = 99)<br>A se evalúa con `--preproc maestria` y el segmentador `hand-detector_00`; B, con `--preproc actual` y la corrida 34. La variante y el segmentador quedan registrados en cada salida |
-| **Presupuesto** | 250 líneas |
+| **Presupuesto** | 1,800 líneas (unas 1,300 son los registros de T14, T16 y T26 guardados en `registros/`) |
 | **Archivos** | `results/07_reentrenamiento/**`, `results/README.md`, `slurm/07_validation.slurm`, `slurm/08_mex_validation.slurm`, `slurm/11_paired_validation.slurm`, `docs/specs/doctorado/tasks.md` (solo el estado de T6) |
 
 ## Fase 3. Fusión multimodal

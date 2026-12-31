@@ -34,7 +34,7 @@ from config.segmentation import HAND_DETECTOR_RUN
 from config.experiment import load_experiment_config, get_experiment_output_dir
 from src.preprocessing.transforms import VARIANTES
 from src.utils.common import (
-    compute_saliency_map, create_sample_table, get_segments, load_all_models,
+    compute_saliency_map, create_sample_table, datos_de_validacion, get_segments, load_all_models,
     normalize_image, overlay_masked, parse_age_to_months, plot_gender_pie, plot_summary_table, setup_gpu, validation_parser,
 )
 from src.utils.timing import report_timing, setup_logging, timer
@@ -171,21 +171,14 @@ def main():
                 f"Diferencia: {abs(item['pred_age'] - item['real_age']):.1f} m")
         create_sample_table(text, result, os.path.join(OUTPUT_FOLDER, f"sample_result_{sid}.png"))
 
-    mae = np.mean(np.abs(np.array(preds) - np.array(trues))) if preds else np.nan
-
     # Guardar datos de scatter y resumen para regeneración multiidioma
-    _plot_data["scatter"] = {
-        "ids": [r["id"] for r in rows],
-        "trues": [float(v) for v in trues],
-        "preds": [float(v) for v in preds],
-    }
-    _plot_data["summary"] = {
-        "processed": len(rows), "failed": len(failed), "mae": float(mae) if preds else None,
-        "preproc": args.preproc, "segmentador": getattr(cfg, "SEGMENTATION_MODEL", HAND_DETECTOR_RUN),
+    mae, _plot_data["scatter"], _plot_data["summary"] = datos_de_validacion(
+        rows, trues, preds, failed, args.preproc, getattr(cfg, "SEGMENTATION_MODEL", HAND_DETECTOR_RUN))
+    _plot_data["summary"].update({
         "time_preprocess": float(np.mean(times_log["preprocess"])) if times_log["preprocess"] else None,
         "time_segment":    float(np.mean(times_log["segment"]))    if times_log["segment"]    else None,
         "time_predict":    float(np.mean(times_log["predict"]))    if times_log["predict"]    else None,
-    }
+    })
     import json as _json
     with open(os.path.join(OUTPUT_FOLDER, "plot_data.json"), "w") as _f:
         _json.dump(_plot_data, _f, indent=2)

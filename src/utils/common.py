@@ -145,6 +145,19 @@ def validation_parser(descripcion):
     return parser
 
 
+def datos_de_validacion(rows, trues, preds, failed, preproc, segmentador):
+    """MAE y los bloques "scatter" y "summary" de plot_data.json que escriben 07 y 08."""
+    mae = np.mean(np.abs(np.array(preds) - np.array(trues))) if preds else np.nan
+    scatter = {
+        "ids": [r["id"] for r in rows],
+        "trues": [float(v) for v in trues],
+        "preds": [float(v) for v in preds],
+    }
+    summary = {"processed": len(rows), "failed": len(failed), "mae": float(mae) if preds else None,
+               "preproc": preproc, "segmentador": segmentador}
+    return mae, scatter, summary
+
+
 def parse_age_to_months(age_str):
     """Convierte edad a meses. Maneja años enteros (≤20), formato 'A,M' y valores ya en meses (>20)."""
     if pd.isnull(age_str):

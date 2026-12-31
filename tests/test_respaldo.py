@@ -36,16 +36,22 @@ def drive(tmp_path_factory, monkeypatch):
     (carpeta / "resultados_2020-01-01_000000.zip").write_text("ajeno")
 
     def falso(orden, *args):
-        if orden in fallar:
+        falso.ordenes.append(orden)
+        if orden in fallar or fallar & {os.path.basename(str(a)) for a in args}:
             raise RuntimeError(f"rclone {orden}")
         if orden == "copyto":
             shutil.copy(args[0], carpeta / os.path.basename(args[1]))
         elif orden == "deletefile":
+            if not (carpeta / os.path.basename(args[0])).exists():
+                raise rp.NoExiste("rclone deletefile: no existe en Drive")
             os.remove(carpeta / os.path.basename(args[0]))
+        elif orden == "check" and any(not (carpeta / args[i + 1].strip("/")).exists() for i, a in enumerate(args) if a == "--include"):
+            raise RuntimeError("rclone check: falta en Drive")
         elif orden == "delete":
             for n in args[2::2]:
                 (carpeta / n.strip("/")).unlink(missing_ok=True)
 
+    falso.ordenes = []
     monkeypatch.setattr(rp, "rclone", falso)
     return carpeta, fallar
 
@@ -126,6 +132,41 @@ def test_drive_solo_borra_lo_propio_y_comprobado(root, drive):
         else:
             rp.subir(root, "cohorte_mexicana", nombres[i], estado)
     assert {p.name for p in carpeta.glob("*.zip")} == {nombres[1], nombres[3], "resultados_2020-01-01_000000.zip"}
+
+
+def test_limpieza_a_medias_se_completa_en_la_siguiente(root, drive):
+    """Como el 2026-12-20: se corta la red después de borrar el .sha256 viejo y antes de borrar su .zip (T27)."""
+    carpeta, fallar = drive
+    estado, nombres = {}, []
+    for i in range(3):
+        cambiar(root, f"versión {i}")
+        nombres.append(rp.armar(root, "cohorte_mexicana", DIA + dt.timedelta(days=i)))
+        if i < 2:
+            rp.subir(root, "cohorte_mexicana", nombres[i], estado)
+    fallar.add(nombres[0])  # un error de red, no "no existe": sigue siendo un fallo
+    with pytest.raises(RuntimeError) as error:
+        rp.subir(root, "cohorte_mexicana", nombres[2], estado)
+    assert not isinstance(error.value, rp.NoExiste)
+    assert (carpeta / nombres[0]).exists() and not (carpeta / f"{nombres[0]}.sha256").exists()
+    fallar.clear()
+    rp.rclone.ordenes.clear()
+    rp.subir(root, "cohorte_mexicana", nombres[2], estado)  # la corrida siguiente, sin cambios
+    assert "copyto" not in rp.rclone.ordenes
+    assert {p.name for p in carpeta.glob("cohorte*")} == {n + s for n in nombres[1:] for s in ("", ".sha256")}
+    assert sorted(estado["subidos"]["cohorte_mexicana"]) == nombres[1:]
+
+
+def test_se_vuelve_a_subir_si_falta_en_drive(root, drive):
+    carpeta, _ = drive
+    estado = {}
+    nombre = rp.armar(root, "cohorte_mexicana", DIA)
+    rp.subir(root, "cohorte_mexicana", nombre, estado)
+    rp.rclone.ordenes.clear()
+    rp.subir(root, "cohorte_mexicana", nombre, estado)
+    assert rp.rclone.ordenes == ["check"]
+    (carpeta / nombre).unlink()
+    rp.subir(root, "cohorte_mexicana", nombre, estado)
+    assert (carpeta / nombre).exists() and "copyto" in rp.rclone.ordenes
 
 
 def test_aviso(root, drive):

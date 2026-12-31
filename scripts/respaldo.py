@@ -8,6 +8,7 @@ rclone para subir. Las versiones quedan en respaldo/ (fuera de git) y en DESTINO
 """
 
 import argparse
+import contextlib
 import datetime as dt
 import hashlib
 import json
@@ -165,12 +166,18 @@ def armar(root, paquete, ahora=None):
 # ---- Drive ------------------------------------------------------------------------------------------
 
 
+class NoExiste(RuntimeError):
+    """rclone no encontró el archivo en Drive."""
+
+
 def rclone(*args):
     ejecutable = shutil.which("rclone") or os.path.expanduser("~/.local/bin/rclone")  # cron no carga el PATH
     r = subprocess.run([ejecutable, *args], capture_output=True, text=True)
     if r.returncode:
         if "invalid_grant" in r.stderr:
             raise RuntimeError("venció el permiso de Drive; renuévalo con: rclone config reconnect gdrive:")
+        if "object not found" in r.stderr:
+            raise NoExiste(f"rclone {args[0]}: no existe en Drive")
         raise RuntimeError(f"rclone {args[0]}: {(r.stderr.strip().splitlines() or ['sin detalle'])[-1][:200]}")
 
 
@@ -181,15 +188,22 @@ def subir(root, paquete, nombre, estado):
     subidos.setdefault(nombre, False)
     guardar_estado(root, estado)
     pareja = (nombre, nombre + ".sha256")
-    for n in pareja:
-        rclone("copyto", os.path.join(carpeta, n), f"{DESTINO}/{n}")
-    rclone("check", carpeta, DESTINO, "--one-way", *(x for n in pareja for x in ("--include", "/" + n)))
+    comprobar_en_drive = ("check", carpeta, DESTINO, "--one-way", *(x for n in pareja for x in ("--include", "/" + n)))
+    try:  # ya subido y comprobado en otra corrida (T27): no se vuelve a subir si sigue intacto en Drive
+        if not subidos[nombre]:
+            raise NoExiste("sin subir")
+        rclone(*comprobar_en_drive)
+    except RuntimeError:
+        for n in pareja:
+            rclone("copyto", os.path.join(carpeta, n), f"{DESTINO}/{n}")
+        rclone(*comprobar_en_drive)
     subidos[nombre] = True
     conservar = sorted(n for n, comprobado in subidos.items() if comprobado)[-VERSIONES:]
     for viejo in sorted(set(subidos) - set(conservar)):
         if subidos[viejo]:
             for n in (viejo + ".sha256", viejo):
-                rclone("deletefile", f"{DESTINO}/{n}")  # va a la papelera de Drive (30 días)
+                with contextlib.suppress(NoExiste):  # T27: ya se borró en una corrida que falló a medias
+                    rclone("deletefile", f"{DESTINO}/{n}")  # va a la papelera de Drive (30 días)
         else:  # subida a medias: puede no existir
             rclone("delete", DESTINO, "--include", f"/{viejo}", "--include", f"/{viejo}.sha256")
         del subidos[viejo]

@@ -25,6 +25,6 @@ recortes fallidos 641 → 220 (E19). La segmentación se regeneró con los pesos
 [T4](../docs/specs/doctorado/tasks.md)): imágenes con alguna región vacía 130 → 38 (E20, [informe](05_segmentacion_regenerada/informe.md)).
 
 Sin cambio de comportamiento (lint, comentarios o rutas en comentarios): `dc49090`, `ab408d5` (T10),
-`3f4cff9` (T11), `f49af75` (T21, docstrings de 02–04) `7883dbd` (T22, rutas en comentarios) `97c27a4` (T25, estado) `c3d6562` y `feaf2e5` (solo documentación).
+`3f4cff9` (T11), `f49af75` (T21, docstrings de 02–04) `7883dbd` (T22, rutas en comentarios) `97c27a4` (T25, estado) `c3d6562` y `feaf2e5` (solo documentación); T15: `82bef52` (formato, AST idéntico), `ac2daae` y `9f9cd59` (funciones compartidas, salidas idénticas).
 
 Por un rebase, los registros citan otro commit con el mismo código: 100 y 101, `a514919` (hoy `af48377`); 102 y 103, `1ab7684` (hoy `ac709b0`).

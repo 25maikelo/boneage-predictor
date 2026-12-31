@@ -7,7 +7,7 @@ preciso y confiable corrigiendo su procesamiento y sumando variables clínicas.
 en la cohorte mexicana (pesos conservados, segmentador original; T25). El preprocesamiento ya
 está corregido y la segmentación, regenerada con la corrida 34. El protocolo de comparación está fijado (T3).
 La comparación del modelo corregido (B) con la referencia (A) dio "sin diferencia demostrada": B baja
-1.51 meses en RSNA, pero en México la diferencia no es significativa (T6). Sigue la base mexicana (T2).
+1.51 meses en RSNA, pero en México la diferencia no es significativa (T6). El código tiene formato uniforme, exigido en cada cambio (T15). Sigue la base mexicana (T2).
 
 | Leer | Para qué |
 |---|---|

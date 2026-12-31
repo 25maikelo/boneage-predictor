@@ -83,7 +83,7 @@
 | Campo | Valor |
 |---|---|
 | **ID** | T26 |
-| **Estado** | ⬜ Pendiente |
+| **Estado** | ✅ Terminada |
 | **Requisitos** | R4.2, R5.2 |
 | **Objetivo** | Que cada modelo quede con los pesos de su mejor época y no con los de la última, y repetir con eso los dos entrenamientos antes de medirlos en T6. En T5 se guardó la última: en validación interna, B dio 14.15 meses y su mejor época 13.01; varias regiones quedaron mucho peor que su mejor época (la muñeca de B, 72.4 frente a 19.8). Esa variación supera el umbral de 1 mes del protocolo. |
 | **Criterios de terminado** | `06_training.py` guarda el modelo solo cuando baja `val_loss`, en todos los tipos de modelo (regiones, fusión, mano completa, CNN única y validación cruzada)<br>La fusión parte de la mejor época de cada región, y el ajuste fino, de la mejor época de la fusión, también si no hubo parada temprana. El modelo final es la mejor época entre fusión y ajuste fino<br>`experiments/102/config.py` (A) y `experiments/103/config.py` (B): iguales a los de 100 y 101 salvo el encabezado (diff revisado). Los exps 100 y 101 se conservan sin cambios<br>Los dos entrenamientos completos, con su registro y job de SLURM<br>El protocolo anota el cambio con fecha y motivo, antes de evaluar ningún modelo nuevo en RSNA o México, y señala que el publicado se guardó con la última época<br>`scripts/respaldo.py` respalda completos los exps 102 y 103 |

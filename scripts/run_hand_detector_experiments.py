@@ -14,6 +14,7 @@ Uso:
     # Solo los experimentos indicados (por índice 1-based)
     python run_hand_detector_experiments.py --only 3 5 7
 """
+
 import argparse
 import subprocess
 import sys
@@ -23,8 +24,8 @@ from pathlib import Path
 from textwrap import dedent
 
 PROJECT_ROOT = Path(__file__).parent.parent
-CONFIG_PATH  = PROJECT_ROOT / "config" / "segmentation.py"
-SCRIPT_PATH  = PROJECT_ROOT / "src" / "preprocessing" / "01_train_hand_detector.py"
+CONFIG_PATH = PROJECT_ROOT / "config" / "segmentation.py"
+SCRIPT_PATH = PROJECT_ROOT / "src" / "preprocessing" / "01_train_hand_detector.py"
 
 # Usa el Python del venv si existe, si no el que está corriendo este script
 _venv_python = PROJECT_ROOT / "venv" / "Scripts" / "python.exe"
@@ -33,42 +34,42 @@ PYTHON = str(_venv_python) if _venv_python.exists() else sys.executable
 # ─── Matriz de experimentos ───────────────────────────────────────────────────
 EXPERIMENTS = [
     # (arquitectura,          encoder_weights, base_model_trainable, canales, data_aug)
-    ("unet_mobilenetv2",      "imagenet",      False,                3,       False),  # 00
-    ("unet_mobilenetv2",      "imagenet",      False,                3,       True),   # 01
-    ("unet_mobilenetv2",      "imagenet",      True,                 3,       False),  # 02
-    ("unet_mobilenetv2",      "imagenet",      True,                 3,       True),   # 03
-    ("unet_mobilenetv2",      None,            True,                 3,       False),  # 04
-    ("unet_mobilenetv2",      None,            True,                 3,       True),   # 05
-    ("unet_mobilenetv2",      None,            False,                3,       False),  # 06
-    ("unet_mobilenetv2",      None,            False,                3,       True),   # 07
-    ("unet_mobilenetv2",      "imagenet",      True,                 1,       False),  # 08
-    ("unet_mobilenetv2",      "imagenet",      True,                 1,       True),   # 09
-    ("unet",                  None,            None,                 3,       False),  # 10
-    ("unet",                  None,            None,                 3,       True),   # 11
-    ("unet",                  None,            None,                 1,       False),  # 12
-    ("unet",                  None,            None,                 1,       True),   # 13
-    ("mobilenetv2_sym",       "imagenet",      False,                3,       False),  # 14
-    ("mobilenetv2_sym",       "imagenet",      False,                3,       True),   # 15
-    ("mobilenetv2_sym",       "imagenet",      True,                 3,       False),  # 16
-    ("mobilenetv2_sym",       "imagenet",      True,                 3,       True),   # 17
-    ("mobilenetv2_sym",       None,            True,                 3,       False),  # 18
-    ("mobilenetv2_sym",       None,            True,                 3,       True),   # 19
-    ("mobilenetv2_sym",       "imagenet",      True,                 1,       False),  # 20
-    ("mobilenetv2_sym",       "imagenet",      True,                 1,       True),   # 21
+    ("unet_mobilenetv2", "imagenet", False, 3, False),  # 00
+    ("unet_mobilenetv2", "imagenet", False, 3, True),  # 01
+    ("unet_mobilenetv2", "imagenet", True, 3, False),  # 02
+    ("unet_mobilenetv2", "imagenet", True, 3, True),  # 03
+    ("unet_mobilenetv2", None, True, 3, False),  # 04
+    ("unet_mobilenetv2", None, True, 3, True),  # 05
+    ("unet_mobilenetv2", None, False, 3, False),  # 06
+    ("unet_mobilenetv2", None, False, 3, True),  # 07
+    ("unet_mobilenetv2", "imagenet", True, 1, False),  # 08
+    ("unet_mobilenetv2", "imagenet", True, 1, True),  # 09
+    ("unet", None, None, 3, False),  # 10
+    ("unet", None, None, 3, True),  # 11
+    ("unet", None, None, 1, False),  # 12
+    ("unet", None, None, 1, True),  # 13
+    ("mobilenetv2_sym", "imagenet", False, 3, False),  # 14
+    ("mobilenetv2_sym", "imagenet", False, 3, True),  # 15
+    ("mobilenetv2_sym", "imagenet", True, 3, False),  # 16
+    ("mobilenetv2_sym", "imagenet", True, 3, True),  # 17
+    ("mobilenetv2_sym", None, True, 3, False),  # 18
+    ("mobilenetv2_sym", None, True, 3, True),  # 19
+    ("mobilenetv2_sym", "imagenet", True, 1, False),  # 20
+    ("mobilenetv2_sym", "imagenet", True, 1, True),  # 21
     # unet_resnet50 — RadImageNet vs ImageNet
-    ("unet_resnet50",         "radimagenet",   False,                3,       False),  # 22
-    ("unet_resnet50",         "radimagenet",   False,                3,       True),   # 23
-    ("unet_resnet50",         "radimagenet",   True,                 3,       False),  # 24
-    ("unet_resnet50",         "radimagenet",   True,                 3,       True),   # 25
-    ("unet_resnet50",         "imagenet",      True,                 3,       False),  # 26
-    ("unet_resnet50",         "imagenet",      True,                 3,       True),   # 27
+    ("unet_resnet50", "radimagenet", False, 3, False),  # 22
+    ("unet_resnet50", "radimagenet", False, 3, True),  # 23
+    ("unet_resnet50", "radimagenet", True, 3, False),  # 24
+    ("unet_resnet50", "radimagenet", True, 3, True),  # 25
+    ("unet_resnet50", "imagenet", True, 3, False),  # 26
+    ("unet_resnet50", "imagenet", True, 3, True),  # 27
     # unet_densenet121 — RadImageNet vs ImageNet
-    ("unet_densenet121",      "radimagenet",   False,                3,       False),  # 28
-    ("unet_densenet121",      "radimagenet",   False,                3,       True),   # 29
-    ("unet_densenet121",      "radimagenet",   True,                 3,       False),  # 30
-    ("unet_densenet121",      "radimagenet",   True,                 3,       True),   # 31
-    ("unet_densenet121",      "imagenet",      True,                 3,       False),  # 32
-    ("unet_densenet121",      "imagenet",      True,                 3,       True),   # 33
+    ("unet_densenet121", "radimagenet", False, 3, False),  # 28
+    ("unet_densenet121", "radimagenet", False, 3, True),  # 29
+    ("unet_densenet121", "radimagenet", True, 3, False),  # 30
+    ("unet_densenet121", "radimagenet", True, 3, True),  # 31
+    ("unet_densenet121", "imagenet", True, 3, False),  # 32
+    ("unet_densenet121", "imagenet", True, 3, True),  # 33
 ]
 
 # ─── Plantilla de config/segmentation.py ─────────────────────────────────────
@@ -76,9 +77,9 @@ _BACKBONE_ARCHITECTURES = {"unet_mobilenetv2", "mobilenetv2_sym", "unet_resnet50
 
 
 def render_config(arch, enc_weights, base_trainable, channels, data_aug, epochs, batch_size):
-    enc_weights_str  = f'"{enc_weights}"' if enc_weights else "None"
-    base_train_str   = str(base_trainable) if base_trainable is not None else "True"
-    uses_backbone    = arch in _BACKBONE_ARCHITECTURES
+    enc_weights_str = f'"{enc_weights}"' if enc_weights else "None"
+    base_train_str = str(base_trainable) if base_trainable is not None else "True"
+    uses_backbone = arch in _BACKBONE_ARCHITECTURES
     backbone_comment = "" if uses_backbone else "  # ignorado para esta arquitectura"
 
     return dedent(f"""\
@@ -165,11 +166,11 @@ def run_experiment(idx, arch, enc_weights, base_trainable, channels, data_aug, e
         f"ch={channels} | "
         f"aug={data_aug}"
     )
-    print(f"\n{'='*70}")
+    print(f"\n{'=' * 70}")
     print(f"  {label}")
     if overwrite:
         print(f"  [OVERWRITE] -> hand-detector_{idx:02d}")
-    print(f"{'='*70}")
+    print(f"{'=' * 70}")
 
     config_content = render_config(arch, enc_weights, base_trainable, channels, data_aug, epochs, batch_size)
     CONFIG_PATH.write_text(config_content, encoding="utf-8")
@@ -195,24 +196,25 @@ def run_experiment(idx, arch, enc_weights, base_trainable, channels, data_aug, e
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument(
-        "--quick", action="store_true",
-        help="Prueba rápida: 2 épocas para verificar que todo fluye correctamente."
+        "--quick", action="store_true", help="Prueba rápida: 2 épocas para verificar que todo fluye correctamente."
     )
     parser.add_argument(
-        "--only", nargs="+", type=int, metavar="N",
-        help="Ejecutar solo los experimentos indicados (índices 0-based, igual que hand-detector_NN)."
+        "--only",
+        nargs="+",
+        type=int,
+        metavar="N",
+        help="Ejecutar solo los experimentos indicados (índices 0-based, igual que hand-detector_NN).",
     )
     parser.add_argument(
-        "--epochs", type=int, default=None,
-        help="Sobreescribe el número de épocas (tiene prioridad sobre --quick)."
+        "--epochs", type=int, default=None, help="Sobreescribe el número de épocas (tiene prioridad sobre --quick)."
     )
     parser.add_argument(
-        "--batch-size", type=int, default=8,
-        help="Batch size para todos los experimentos (default: 8)."
+        "--batch-size", type=int, default=8, help="Batch size para todos los experimentos (default: 8)."
     )
     parser.add_argument(
-        "--overwrite", action="store_true",
-        help="Sobreescribe las carpetas hand-detector_NN existentes en lugar de crear nuevas."
+        "--overwrite",
+        action="store_true",
+        help="Sobreescribe las carpetas hand-detector_NN existentes en lugar de crear nuevas.",
     )
     args = parser.parse_args()
 
@@ -220,11 +222,7 @@ def main():
 
     original_config = CONFIG_PATH.read_text(encoding="utf-8")
 
-    selected = (
-        [EXPERIMENTS[i] for i in args.only]
-        if args.only
-        else EXPERIMENTS
-    )
+    selected = [EXPERIMENTS[i] for i in args.only] if args.only else EXPERIMENTS
     indices = args.only if args.only else list(range(len(EXPERIMENTS)))
 
     print(f"\nExperimentos a ejecutar: {len(selected)}")
@@ -235,19 +233,28 @@ def main():
     try:
         for idx, (arch, enc_weights, base_trainable, channels, data_aug) in zip(indices, selected):
             ok = run_experiment(
-                idx, arch, enc_weights, base_trainable, channels, data_aug,
-                epochs, args.batch_size, overwrite=args.overwrite,
+                idx,
+                arch,
+                enc_weights,
+                base_trainable,
+                channels,
+                data_aug,
+                epochs,
+                args.batch_size,
+                overwrite=args.overwrite,
             )
             results[idx] = ("OK" if ok else "ERROR", arch, enc_weights, base_trainable, channels, data_aug)
     finally:
         CONFIG_PATH.write_text(original_config, encoding="utf-8")
         print("\nConfig original restaurada.")
 
-    print(f"\n{'='*70}")
+    print(f"\n{'=' * 70}")
     print("  RESUMEN")
-    print(f"{'='*70}")
+    print(f"{'=' * 70}")
     for idx, (status, arch, enc_w, trainable, ch, aug) in results.items():
-        print(f"  [{idx:02d}] {status:5s}  {arch:20s}  weights={str(enc_w):8s}  trainable={trainable}  ch={ch}  aug={aug}")
+        print(
+            f"  [{idx:02d}] {status:5s}  {arch:20s}  weights={str(enc_w):8s}  trainable={trainable}  ch={ch}  aug={aug}"
+        )
 
     failed = [i for i, r in results.items() if r[0] == "ERROR"]
     if failed:

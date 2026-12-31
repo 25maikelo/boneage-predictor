@@ -22,6 +22,7 @@ from scipy.stats import wilcoxon
 
 # ── helpers ──────────────────────────────────────────────────────────────────
 
+
 def load_experiment(exp_id: int, base_dir: str, source: str = "rsna") -> dict:
     """Carga plot_data.json de validación y devuelve {id: (true, pred)}.
     source: 'rsna' → validation/, 'mex' → mex-validation/
@@ -124,10 +125,11 @@ def holm_correction(p_values: list, alpha: float = 0.05):
 
 
 def age_bin_label(lo, hi):
-    return f"{lo//12}-{hi//12}a ({lo}-{hi}m)"
+    return f"{lo // 12}-{hi // 12}a ({lo}-{hi}m)"
 
 
 # ── ablation table ────────────────────────────────────────────────────────────
+
 
 def ablation_table(datasets: dict[int, dict], age_bins: list[int], exp_configs: dict):
     """
@@ -144,8 +146,7 @@ def ablation_table(datasets: dict[int, dict], age_bins: list[int], exp_configs: 
         row = [age_bin_label(lo, hi)]
         for exp_id in sorted(datasets):
             d = datasets[exp_id]
-            errs = [abs(d[sid][0] - d[sid][1]) for sid in all_ids
-                    if lo <= d[sid][0] < hi]
+            errs = [abs(d[sid][0] - d[sid][1]) for sid in all_ids if lo <= d[sid][0] < hi]
             row.append(f"{np.mean(errs):.1f}" if errs else "—")
         rows.append(row)
 
@@ -171,24 +172,38 @@ def print_table(header, rows, col_width=20):
 
 # ── main ──────────────────────────────────────────────────────────────────────
 
+
 def main():
     parser = argparse.ArgumentParser(description="Prueba pareada de validación entre experimentos")
-    parser.add_argument("--experiments", nargs="+", type=int, required=True,
-                        help="Lista de IDs de experimento, ej: 23 26 27 28")
-    parser.add_argument("--base-dir", default="experiments",
-                        help="Directorio raíz de experimentos (default: experiments)")
-    parser.add_argument("--age-bins", nargs="+", type=int, default=[0, 72, 144, 228],
-                        help="Límites de grupos de edad en meses (default: 0 72 144 228)")
-    parser.add_argument("--alpha", type=float, default=0.05,
-                        help="Nivel de significancia antes de corrección (default: 0.05)")
-    parser.add_argument("--source", choices=["rsna", "mex"], default="rsna",
-                        help="Conjunto de validación: rsna (default) o mex")
-    parser.add_argument("--test", choices=["wilcoxon", "bootstrap", "both"], default="both",
-                        help="Prueba estadística a usar (default: both)")
-    parser.add_argument("--n-bootstrap", type=int, default=10_000,
-                        help="Número de remuestreos bootstrap (default: 10000)")
-    parser.add_argument("--output", default=None,
-                        help="Guardar resultados JSON en este archivo (opcional)")
+    parser.add_argument(
+        "--experiments", nargs="+", type=int, required=True, help="Lista de IDs de experimento, ej: 23 26 27 28"
+    )
+    parser.add_argument(
+        "--base-dir", default="experiments", help="Directorio raíz de experimentos (default: experiments)"
+    )
+    parser.add_argument(
+        "--age-bins",
+        nargs="+",
+        type=int,
+        default=[0, 72, 144, 228],
+        help="Límites de grupos de edad en meses (default: 0 72 144 228)",
+    )
+    parser.add_argument(
+        "--alpha", type=float, default=0.05, help="Nivel de significancia antes de corrección (default: 0.05)"
+    )
+    parser.add_argument(
+        "--source", choices=["rsna", "mex"], default="rsna", help="Conjunto de validación: rsna (default) o mex"
+    )
+    parser.add_argument(
+        "--test",
+        choices=["wilcoxon", "bootstrap", "both"],
+        default="both",
+        help="Prueba estadística a usar (default: both)",
+    )
+    parser.add_argument(
+        "--n-bootstrap", type=int, default=10_000, help="Número de remuestreos bootstrap (default: 10000)"
+    )
+    parser.add_argument("--output", default=None, help="Guardar resultados JSON en este archivo (opcional)")
     args = parser.parse_args()
 
     exp_ids = args.experiments
@@ -200,7 +215,7 @@ def main():
     source = args.source
 
     # ── cargar datos ──────────────────────────────────────────────────────────
-    print(f"\n{'='*60}")
+    print(f"\n{'=' * 60}")
     print(f"Cargando datos de validación ({source.upper()})...")
     datasets = {}
     exp_configs = {}
@@ -226,7 +241,7 @@ def main():
     print(f"\nMuestras comunes (intersección): {len(all_ids)}")
 
     # ── ablación por grupo de edad ─────────────────────────────────────────────
-    print(f"\n{'='*60}")
+    print(f"\n{'=' * 60}")
     print("ABLACIÓN — MAE por grupo de edad (meses)\n")
     header, rows = ablation_table(datasets, age_bins, exp_configs)
     print_table(header, rows, col_width=22)
@@ -236,13 +251,17 @@ def main():
     n_pairs = len(pairs)
 
     results = []
-    for (a, b) in pairs:
+    for a, b in pairs:
         err_a, err_b, common = paired_errors(datasets[a], datasets[b])
         mae_a = float(np.mean(err_a))
         mae_b = float(np.mean(err_b))
         entry = {
-            "exp_a": a, "backbone_a": exp_configs[a], "mae_a": mae_a,
-            "exp_b": b, "backbone_b": exp_configs[b], "mae_b": mae_b,
+            "exp_a": a,
+            "backbone_a": exp_configs[a],
+            "mae_a": mae_a,
+            "exp_b": b,
+            "backbone_b": exp_configs[b],
+            "mae_b": mae_b,
             "n_common": len(common),
         }
 
@@ -253,8 +272,9 @@ def main():
 
         if test_mode in ("bootstrap", "both"):
             delta, ci_lo, ci_hi, p_b = bootstrap_paired_test(err_a, err_b, n_bootstrap)
-            entry.update({"bootstrap_delta": delta, "bootstrap_ci_lo": ci_lo,
-                          "bootstrap_ci_hi": ci_hi, "bootstrap_p": p_b})
+            entry.update(
+                {"bootstrap_delta": delta, "bootstrap_ci_lo": ci_lo, "bootstrap_ci_hi": ci_hi, "bootstrap_p": p_b}
+            )
 
         results.append(entry)
 
@@ -275,7 +295,7 @@ def main():
 
     # ── imprimir Wilcoxon ──────────────────────────────────────────────────────
     if test_mode in ("wilcoxon", "both"):
-        print(f"\n{'='*60}")
+        print(f"\n{'=' * 60}")
         print(f"WILCOXON signed-rank (Holm step-down, α={alpha}, n_comparaciones={n_pairs})\n")
         col_w = 16
         hdr = ["Par", "n", "MAE_A", "MAE_B", "W", "p", "p-corr", "r", "Sig?"]
@@ -286,20 +306,24 @@ def main():
             label = f"Exp{e['exp_a']}({e['backbone_a']}) vs Exp{e['exp_b']}({e['backbone_b']})"
             p_w = e.get("wilcoxon_p", float("nan"))
             sig = "✓" if e.get("wilcoxon_significant") else ""
-            print(fmt.format(
-                label, str(e["n_common"]),
-                f"{e['mae_a']:.2f}m", f"{e['mae_b']:.2f}m",
-                f"{e.get('wilcoxon_W', float('nan')):.1f}",
-                f"{p_w:.4f}" if not np.isnan(p_w) else "—",
-                f"{e.get('wilcoxon_p_corrected') or 0:.4f}",
-                f"{e.get('wilcoxon_r', float('nan')):.3f}",
-                sig,
-            ))
+            print(
+                fmt.format(
+                    label,
+                    str(e["n_common"]),
+                    f"{e['mae_a']:.2f}m",
+                    f"{e['mae_b']:.2f}m",
+                    f"{e.get('wilcoxon_W', float('nan')):.1f}",
+                    f"{p_w:.4f}" if not np.isnan(p_w) else "—",
+                    f"{e.get('wilcoxon_p_corrected') or 0:.4f}",
+                    f"{e.get('wilcoxon_r', float('nan')):.3f}",
+                    sig,
+                )
+            )
         print("\nNota r: |r|>0.1 pequeño, |r|>0.3 mediano, |r|>0.5 grande")
 
     # ── imprimir Bootstrap ─────────────────────────────────────────────────────
     if test_mode in ("bootstrap", "both"):
-        print(f"\n{'='*60}")
+        print(f"\n{'=' * 60}")
         print(f"BOOTSTRAP pareado (n={n_bootstrap:,}, Holm step-down, α={alpha}, n_comparaciones={n_pairs})\n")
         col_w = 16
         hdr = ["Par", "n", "ΔMAE", "IC 95% lo", "IC 95% hi", "p", "p-corr", "Sig?"]
@@ -309,15 +333,18 @@ def main():
         for e in results:
             label = f"Exp{e['exp_a']}({e['backbone_a']}) vs Exp{e['exp_b']}({e['backbone_b']})"
             sig = "✓" if e.get("bootstrap_significant") else ""
-            print(fmt.format(
-                label, str(e["n_common"]),
-                f"{e.get('bootstrap_delta', 0):+.2f}m",
-                f"{e.get('bootstrap_ci_lo', 0):.2f}m",
-                f"{e.get('bootstrap_ci_hi', 0):.2f}m",
-                f"{e.get('bootstrap_p', 1):.4f}",
-                f"{e.get('bootstrap_p_corrected', 1):.4f}",
-                sig,
-            ))
+            print(
+                fmt.format(
+                    label,
+                    str(e["n_common"]),
+                    f"{e.get('bootstrap_delta', 0):+.2f}m",
+                    f"{e.get('bootstrap_ci_lo', 0):.2f}m",
+                    f"{e.get('bootstrap_ci_hi', 0):.2f}m",
+                    f"{e.get('bootstrap_p', 1):.4f}",
+                    f"{e.get('bootstrap_p_corrected', 1):.4f}",
+                    sig,
+                )
+            )
         print("\nNota: ΔMAE = MAE_A - MAE_B. IC no incluye 0 → diferencia significativa.")
 
     # ── guardar JSON ──────────────────────────────────────────────────────────

@@ -6,6 +6,7 @@ Las imágenes se copian al directorio images/boneage-training-dataset/ del proye
 Uso:
     python src/preprocessing/00_download_dataset.py
 """
+
 import os
 import sys
 import shutil

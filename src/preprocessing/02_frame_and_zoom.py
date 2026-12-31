@@ -10,6 +10,7 @@ Salida:   data/images/cropped/
 Uso:
     python src/preprocessing/02_frame_and_zoom.py
 """
+
 import os
 import sys
 import json

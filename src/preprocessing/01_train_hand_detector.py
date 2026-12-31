@@ -10,6 +10,7 @@ La arquitectura y todos los hiperparámetros se configuran en config/segmentatio
 Uso:
     python src/preprocessing/01_train_hand_detector.py
 """
+
 import os
 import sys
 import time
@@ -26,10 +27,12 @@ import cv2
 import numpy as np
 import pandas as pd
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import tensorflow as tf
 import tensorflow.keras.backend as K
+
 tf.get_logger().setLevel("ERROR")
 
 from sklearn.model_selection import train_test_split
@@ -45,12 +48,23 @@ from config.paths import (
     HAND_DETECTOR_OUTPUT_DIR,
 )
 from config.segmentation import (
-    IMAGE_SIZE, NUM_CLASSES, BATCH_SIZE, EPOCHS, INPUT_CHANNELS,
-    ARCHITECTURE, ENCODER_WEIGHTS, BASE_MODEL_TRAINABLE,
+    IMAGE_SIZE,
+    NUM_CLASSES,
+    BATCH_SIZE,
+    EPOCHS,
+    INPUT_CHANNELS,
+    ARCHITECTURE,
+    ENCODER_WEIGHTS,
+    BASE_MODEL_TRAINABLE,
     DATA_AUGMENTATION,
-    AUG_ROTATION_RANGE, AUG_WIDTH_SHIFT_RANGE, AUG_HEIGHT_SHIFT_RANGE,
-    AUG_ZOOM_RANGE, AUG_HORIZONTAL_FLIP, AUG_VERTICAL_FLIP,
-    AUG_SHEAR_RANGE, AUG_BRIGHTNESS_RANGE,
+    AUG_ROTATION_RANGE,
+    AUG_WIDTH_SHIFT_RANGE,
+    AUG_HEIGHT_SHIFT_RANGE,
+    AUG_ZOOM_RANGE,
+    AUG_HORIZONTAL_FLIP,
+    AUG_VERTICAL_FLIP,
+    AUG_SHEAR_RANGE,
+    AUG_BRIGHTNESS_RANGE,
 )
 from src.utils.common import setup_gpu
 from src.utils.timing import report_timing, setup_logging, timer
@@ -132,7 +146,7 @@ def load_data(image_size=IMAGE_SIZE):
         if INPUT_CHANNELS == 1:
             gray = cv2.cvtColor(original_img, cv2.COLOR_BGR2GRAY)
             img = cv2.resize(gray, image_size)
-            img = np.expand_dims(img, axis=-1)   # (H, W, 1)
+            img = np.expand_dims(img, axis=-1)  # (H, W, 1)
         else:
             img = cv2.resize(original_img, image_size)  # (H, W, 3)
         images.append(img)
@@ -162,6 +176,7 @@ def load_data(image_size=IMAGE_SIZE):
 # ============================================================
 # ARQUITECTURAS
 # ============================================================
+
 
 # ── U-Net puro (sin backbone preentrenado) ────────────────────────────────────
 def build_unet(input_size=(*IMAGE_SIZE, 3), num_classes=NUM_CLASSES):
@@ -236,11 +251,11 @@ def build_unet_mobilenetv2(input_size=(*IMAGE_SIZE, INPUT_CHANNELS), num_classes
     skip_model = models.Model(
         inputs=base_model.input,
         outputs=[
-            base_model.get_layer("block_1_expand_relu").output,   # 112×112
-            base_model.get_layer("block_3_expand_relu").output,   # 56×56
-            base_model.get_layer("block_6_expand_relu").output,   # 28×28
+            base_model.get_layer("block_1_expand_relu").output,  # 112×112
+            base_model.get_layer("block_3_expand_relu").output,  # 56×56
+            base_model.get_layer("block_6_expand_relu").output,  # 28×28
             base_model.get_layer("block_13_expand_relu").output,  # 14×14
-            base_model.get_layer("block_16_project").output,      # 7×7
+            base_model.get_layer("block_16_project").output,  # 7×7
         ],
     )
     s1, s2, s3, s4, bottleneck = skip_model(backbone_in)
@@ -277,7 +292,6 @@ def build_unet_mobilenetv2(input_size=(*IMAGE_SIZE, INPUT_CHANNELS), num_classes
     return models.Model(inputs=model_input, outputs=outputs)
 
 
-
 # ── MobileNetV2 encoder + decoder simétrico inverted-residual ─────────────────
 def _mnv2_decoder_block(x, skip, out_filters, expansion=6):
     """Bloque decoder simétrico al inverted-residual de MobileNetV2.
@@ -290,7 +304,7 @@ def _mnv2_decoder_block(x, skip, out_filters, expansion=6):
     El skip connection se inserta después del upsample (misma resolución que el encoder)
     y antes del project, igual que en U-Net pero integrado dentro del bloque.
     """
-    in_ch  = x.shape[-1]
+    in_ch = x.shape[-1]
     exp_ch = in_ch * expansion
 
     # Expand (misma operación que el encoder)
@@ -350,21 +364,21 @@ def build_mobilenetv2_sym(input_size=(*IMAGE_SIZE, INPUT_CHANNELS), num_classes=
     skip_model = models.Model(
         inputs=base_model.input,
         outputs=[
-            base_model.get_layer("block_1_expand_relu").output,   # 112×112 × 96
-            base_model.get_layer("block_3_expand_relu").output,   # 56×56  × 144
-            base_model.get_layer("block_6_expand_relu").output,   # 28×28  × 192
+            base_model.get_layer("block_1_expand_relu").output,  # 112×112 × 96
+            base_model.get_layer("block_3_expand_relu").output,  # 56×56  × 144
+            base_model.get_layer("block_6_expand_relu").output,  # 28×28  × 192
             base_model.get_layer("block_13_expand_relu").output,  # 14×14  × 576
-            base_model.get_layer("block_16_project").output,      # 7×7    × 320
+            base_model.get_layer("block_16_project").output,  # 7×7    × 320
         ],
     )
     s1, s2, s3, s4, bottleneck = skip_model(backbone_in)
 
     # ── Decoder: simétrico al encoder, schedule de canales invertido ───────────
-    x = _mnv2_decoder_block(bottleneck, s4,   160, expansion=6)  # 7×7   → 14×14  × 160
-    x = _mnv2_decoder_block(x,          s3,    96, expansion=6)  # 14×14 → 28×28  × 96
-    x = _mnv2_decoder_block(x,          s2,    64, expansion=6)  # 28×28 → 56×56  × 64
-    x = _mnv2_decoder_block(x,          s1,    32, expansion=6)  # 56×56 → 112×112 × 32
-    x = _mnv2_decoder_block(x,          None,  16, expansion=6)  # 112×112 → 224×224 × 16
+    x = _mnv2_decoder_block(bottleneck, s4, 160, expansion=6)  # 7×7   → 14×14  × 160
+    x = _mnv2_decoder_block(x, s3, 96, expansion=6)  # 14×14 → 28×28  × 96
+    x = _mnv2_decoder_block(x, s2, 64, expansion=6)  # 28×28 → 56×56  × 64
+    x = _mnv2_decoder_block(x, s1, 32, expansion=6)  # 56×56 → 112×112 × 32
+    x = _mnv2_decoder_block(x, None, 16, expansion=6)  # 112×112 → 224×224 × 16
 
     outputs = layers.Conv2D(num_classes, (1, 1), activation="softmax")(x)
     return models.Model(inputs=model_input, outputs=outputs)
@@ -380,9 +394,7 @@ def _load_radimagenet_weights(backbone, backbone_name):
     Se cargan por nombre (by_name=True) ignorando capas sin coincidencia
     (skip_mismatch=True), por lo que la capa de clasificación no causa error.
     """
-    weights_path = os.path.join(
-        PROJECT_ROOT, "models", "pretrained", f"radimagenet_{backbone_name}.h5"
-    )
+    weights_path = os.path.join(PROJECT_ROOT, "models", "pretrained", f"radimagenet_{backbone_name}.h5")
     if not os.path.exists(weights_path):
         raise FileNotFoundError(
             f"Pesos RadImageNet no encontrados: {weights_path}\n"
@@ -430,7 +442,7 @@ def build_unet_resnet50(input_size=(*IMAGE_SIZE, INPUT_CHANNELS), num_classes=NU
     skip_model = models.Model(
         inputs=base_model.input,
         outputs=[
-            base_model.get_layer("conv1_relu").output,        # 112×112 × 64
+            base_model.get_layer("conv1_relu").output,  # 112×112 × 64
             base_model.get_layer("conv2_block3_out").output,  # 56×56  × 256
             base_model.get_layer("conv3_block4_out").output,  # 28×28  × 512
             base_model.get_layer("conv4_block6_out").output,  # 14×14  × 1024
@@ -508,11 +520,11 @@ def build_unet_densenet121(input_size=(*IMAGE_SIZE, INPUT_CHANNELS), num_classes
     skip_model = models.Model(
         inputs=base_model.input,
         outputs=[
-            base_model.get_layer("conv1_relu").output,            # 112×112 × 64
-            base_model.get_layer("conv2_block6_concat").output,   # 56×56   × 256
-            base_model.get_layer("pool2_pool").output,            # 28×28   × 128
-            base_model.get_layer("pool3_pool").output,            # 14×14   × 256
-            base_model.get_layer("relu").output,                  # 7×7     × 1024
+            base_model.get_layer("conv1_relu").output,  # 112×112 × 64
+            base_model.get_layer("conv2_block6_concat").output,  # 56×56   × 256
+            base_model.get_layer("pool2_pool").output,  # 28×28   × 128
+            base_model.get_layer("pool3_pool").output,  # 14×14   × 256
+            base_model.get_layer("relu").output,  # 7×7     × 1024
         ],
     )
     s1, s2, s3, s4, bottleneck = skip_model(backbone_in)
@@ -551,26 +563,20 @@ def build_unet_densenet121(input_size=(*IMAGE_SIZE, INPUT_CHANNELS), num_classes
 
 # ── Factory ───────────────────────────────────────────────────────────────────
 _BUILDERS = {
-    "unet":              build_unet,
-    "unet_mobilenetv2":  build_unet_mobilenetv2,
-    "mobilenetv2_sym":   build_mobilenetv2_sym,
-    "unet_resnet50":     build_unet_resnet50,
-    "unet_densenet121":  build_unet_densenet121,
+    "unet": build_unet,
+    "unet_mobilenetv2": build_unet_mobilenetv2,
+    "mobilenetv2_sym": build_mobilenetv2_sym,
+    "unet_resnet50": build_unet_resnet50,
+    "unet_densenet121": build_unet_densenet121,
 }
 
 
 def build_model(input_size=(*IMAGE_SIZE, INPUT_CHANNELS), num_classes=NUM_CLASSES):
     if ARCHITECTURE not in _BUILDERS:
-        raise ValueError(
-            f"Arquitectura desconocida: '{ARCHITECTURE}'. "
-            f"Opciones válidas: {list(_BUILDERS)}"
-        )
+        raise ValueError(f"Arquitectura desconocida: '{ARCHITECTURE}'. Opciones válidas: {list(_BUILDERS)}")
     uses_backbone = ARCHITECTURE in _BACKBONE_ARCHITECTURES
     if not uses_backbone and ENCODER_WEIGHTS not in (None, "None"):
-        print(
-            f"AVISO: ARCHITECTURE='{ARCHITECTURE}' no usa backbone preentrenado. "
-            "ENCODER_WEIGHTS se ignora."
-        )
+        print(f"AVISO: ARCHITECTURE='{ARCHITECTURE}' no usa backbone preentrenado. ENCODER_WEIGHTS se ignora.")
     print(f"Arquitectura seleccionada: {ARCHITECTURE}")
     return _BUILDERS[ARCHITECTURE](input_size, num_classes)
 
@@ -609,9 +615,7 @@ def dice_metric(y_true, y_pred):
         y_true_c = tf.where(y_true == c, 1.0, 0.0)
         y_pred_c = tf.where(y_pred == c, 1.0, 0.0)
         intersection = K.sum(y_true_c * y_pred_c, axis=[1, 2])
-        dice_c = (2.0 * intersection) / (
-            K.sum(y_true_c, axis=[1, 2]) + K.sum(y_pred_c, axis=[1, 2]) + K.epsilon()
-        )
+        dice_c = (2.0 * intersection) / (K.sum(y_true_c, axis=[1, 2]) + K.sum(y_pred_c, axis=[1, 2]) + K.epsilon())
         dice_scores.append(dice_c)
     return K.mean(tf.stack(dice_scores))
 
@@ -620,11 +624,11 @@ def dice_metric(y_true, y_pred):
 # VISUALIZACIÓN
 # ============================================================
 CLASS_COLORS = {
-    0: [0, 0, 0],       # fondo  - negro
-    1: [255, 0, 0],     # pinky  - rojo
-    2: [0, 255, 0],     # middle - verde
-    3: [0, 0, 255],     # thumb  - azul
-    4: [255, 255, 0],   # wrist  - amarillo
+    0: [0, 0, 0],  # fondo  - negro
+    1: [255, 0, 0],  # pinky  - rojo
+    2: [0, 255, 0],  # middle - verde
+    3: [0, 0, 255],  # thumb  - azul
+    4: [255, 255, 0],  # wrist  - amarillo
 }
 
 
@@ -642,9 +646,11 @@ def visualize_samples(images, masks, num_samples=5, save_folder=None):
         fig, ax = plt.subplots(1, 2, figsize=(10, 5))
         img_show = images[i].squeeze()
         ax[0].imshow(img_show, cmap="gray" if INPUT_CHANNELS == 1 else None)
-        ax[0].set_title("Imagen original"); ax[0].axis("off")
+        ax[0].set_title("Imagen original")
+        ax[0].axis("off")
         ax[1].imshow(masks[i].squeeze(), cmap="gray")
-        ax[1].set_title("Máscara"); ax[1].axis("off")
+        ax[1].set_title("Máscara")
+        ax[1].axis("off")
         if save_folder:
             plt.savefig(os.path.join(save_folder, f"sample_{i}.png"))
         plt.close()
@@ -658,18 +664,21 @@ def plot_training_history(history, save_path):
         if key in h:
             ax1.plot(h[key], marker="o", label=key)
     ax1.set_title("Loss")
-    ax1.set_xlabel("Época"); ax1.set_ylabel("Loss")
+    ax1.set_xlabel("Época")
+    ax1.set_ylabel("Loss")
     ax1.set_ylim(bottom=0)
-    ax1.legend(); ax1.grid(True)
+    ax1.legend()
+    ax1.grid(True)
 
-    for key in ("accuracy", "val_accuracy", "iou_metric", "val_iou_metric",
-                "dice_metric", "val_dice_metric"):
+    for key in ("accuracy", "val_accuracy", "iou_metric", "val_iou_metric", "dice_metric", "val_dice_metric"):
         if key in h:
             ax2.plot(h[key], marker="o", label=key)
     ax2.set_title("Métricas")
-    ax2.set_xlabel("Época"); ax2.set_ylabel("Valor")
+    ax2.set_xlabel("Época")
+    ax2.set_ylabel("Valor")
     ax2.set_ylim(0, 1)
-    ax2.legend(); ax2.grid(True)
+    ax2.legend()
+    ax2.grid(True)
 
     fig.tight_layout()
     fig.savefig(save_path)
@@ -684,9 +693,9 @@ def predict_and_save(model, image_path, save_path):
 
     if INPUT_CHANNELS == 1:
         gray = cv2.cvtColor(resized, cv2.COLOR_RGB2GRAY)
-        inp = np.expand_dims(gray / 255.0, axis=(0, -1))   # (1, H, W, 1)
+        inp = np.expand_dims(gray / 255.0, axis=(0, -1))  # (1, H, W, 1)
     else:
-        inp = np.expand_dims(resized / 255.0, axis=0)      # (1, H, W, 3)
+        inp = np.expand_dims(resized / 255.0, axis=0)  # (1, H, W, 3)
 
     pred = model.predict(inp, verbose=0)
     pred_mask = np.argmax(pred[0], axis=-1)
@@ -694,9 +703,10 @@ def predict_and_save(model, image_path, save_path):
     overlay = cv2.addWeighted(resized, 0.6, colored, 0.4, 0)
 
     fig, axes = plt.subplots(1, 3, figsize=(12, 4))
-    for ax, img, title in zip(axes, [resized, colored, overlay],
-                               ["Original", "Máscara predicha", "Superposición"]):
-        ax.imshow(img); ax.set_title(title); ax.axis("off")
+    for ax, img, title in zip(axes, [resized, colored, overlay], ["Original", "Máscara predicha", "Superposición"]):
+        ax.imshow(img)
+        ax.set_title(title)
+        ax.axis("off")
     plt.tight_layout()
     plt.savefig(save_path)
     plt.close()
@@ -707,11 +717,11 @@ def predict_and_save(model, image_path, save_path):
 # MAIN
 # ============================================================
 def main():
-    run_dir      = get_run_dir()
-    models_dir   = os.path.join(run_dir, "models")
-    history_dir  = os.path.join(run_dir, "training_history")
-    eval_dir     = os.path.join(run_dir, "evaluation")
-    samples_dir  = os.path.join(eval_dir, "samples")
+    run_dir = get_run_dir()
+    models_dir = os.path.join(run_dir, "models")
+    history_dir = os.path.join(run_dir, "training_history")
+    eval_dir = os.path.join(run_dir, "evaluation")
+    samples_dir = os.path.join(eval_dir, "samples")
     for d in [models_dir, history_dir, eval_dir, samples_dir]:
         os.makedirs(d, exist_ok=True)
     setup_logging("01_train_hand_detector.py", log_dir=run_dir)
@@ -729,18 +739,16 @@ def main():
     visualize_samples(images, masks, num_samples=5, save_folder=samples_dir)
 
     num_classes = NUM_CLASSES
-    x_train, x_val, y_train, y_val = train_test_split(
-        images, masks, test_size=0.2, random_state=42
-    )
+    x_train, x_val, y_train, y_val = train_test_split(images, masks, test_size=0.2, random_state=42)
     print(f"Train: {len(x_train)}  |  Val: {len(x_val)}")
 
     unique_train, counts_train = np.unique(y_train, return_counts=True)
-    unique_val,   counts_val   = np.unique(y_val,   return_counts=True)
+    unique_val, counts_val = np.unique(y_val, return_counts=True)
     print(f"Clases train: {dict(zip(unique_train.tolist(), counts_train.tolist()))}")
-    print(f"Clases val:   {dict(zip(unique_val.tolist(),   counts_val.tolist()))}")
+    print(f"Clases val:   {dict(zip(unique_val.tolist(), counts_val.tolist()))}")
 
     y_train_cat = to_categorical(y_train, num_classes=num_classes)
-    y_val_cat   = to_categorical(y_val,   num_classes=num_classes)
+    y_val_cat = to_categorical(y_val, num_classes=num_classes)
 
     with timer("Construcción del modelo"):
         model = build_model((*IMAGE_SIZE, INPUT_CHANNELS), num_classes)
@@ -759,8 +767,8 @@ def main():
 
     seed = 42
     batch_size = BATCH_SIZE
-    steps_per_epoch  = max(1, len(x_train) // batch_size)
-    validation_steps = max(1, len(x_val)   // batch_size)
+    steps_per_epoch = max(1, len(x_train) // batch_size)
+    validation_steps = max(1, len(x_val) // batch_size)
 
     # ── Data Augmentation ────────────────────────────────────────────────────
     # Imagen y máscara se combinan en UN solo tensor y pasan por UN solo generador,
@@ -790,17 +798,15 @@ def main():
         geo_params = {}
 
     combined_train = np.concatenate([x_train, y_train_cat], axis=-1)
-    combined_val   = np.concatenate([x_val, y_val_cat], axis=-1)
+    combined_val = np.concatenate([x_val, y_val_cat], axis=-1)
 
     train_combined_gen = ImageDataGenerator(**geo_params).flow(
         combined_train, batch_size=batch_size, seed=seed, shuffle=True
     )
-    val_combined_gen = ImageDataGenerator().flow(
-        combined_val, batch_size=batch_size, seed=seed, shuffle=False
-    )
+    val_combined_gen = ImageDataGenerator().flow(combined_val, batch_size=batch_size, seed=seed, shuffle=False)
 
     def _split_batch(batch):
-        img  = batch[..., :n_img_channels]
+        img = batch[..., :n_img_channels]
         mask = batch[..., n_img_channels:]
         if DATA_AUGMENTATION:
             # La interpolación geométrica puede mezclar el one-hot de la máscara en los
@@ -808,8 +814,7 @@ def main():
             mask = to_categorical(mask.argmax(axis=-1), num_classes=mask.shape[-1])
             if AUG_BRIGHTNESS_RANGE is not None:
                 factor = np.random.uniform(  # noqa: NPY002  # cambiar el generador alteraría la aleatoriedad de corridas previas
-                    AUG_BRIGHTNESS_RANGE[0], AUG_BRIGHTNESS_RANGE[1],
-                    size=(img.shape[0], 1, 1, 1)
+                    AUG_BRIGHTNESS_RANGE[0], AUG_BRIGHTNESS_RANGE[1], size=(img.shape[0], 1, 1, 1)
                 )
                 img = np.clip(img * factor, 0.0, 1.0)
         return img, mask
@@ -842,15 +847,17 @@ def main():
         print(f"Val IoU:        {results[2]:.4f}")
         print(f"Val Dice Score: {results[3]:.4f}")
 
-        perf_df = pd.DataFrame({
-            "Métrica": ["Loss", "Accuracy", "IoU", "Dice Score"],
-            "Valor":   [round(r, 4) for r in results],
-        })
+        perf_df = pd.DataFrame(
+            {
+                "Métrica": ["Loss", "Accuracy", "IoU", "Dice Score"],
+                "Valor": [round(r, 4) for r in results],
+            }
+        )
         perf_table_path = os.path.join(eval_dir, "performance_table.png")
         fig, ax = plt.subplots(figsize=(5, 2))
-        fig.patch.set_visible(False); ax.axis("off")
-        tbl = ax.table(cellText=perf_df.values, colLabels=perf_df.columns,
-                       cellLoc="center", loc="center")
+        fig.patch.set_visible(False)
+        ax.axis("off")
+        tbl = ax.table(cellText=perf_df.values, colLabels=perf_df.columns, cellLoc="center", loc="center")
         tbl.scale(1, 2)
         for (i, _j), cell in tbl.get_celld().items():
             cell.set_facecolor("#40466e" if i == 0 else ("#f1f1f2" if i % 2 == 0 else "#e0e0e0"))
@@ -862,10 +869,10 @@ def main():
         print(f"Tabla de performance guardada: {perf_table_path}")
 
         metrics = {
-            "val_loss":     round(results[0], 4),
+            "val_loss": round(results[0], 4),
             "val_accuracy": round(results[1], 4),
-            "val_iou":      round(results[2], 4),
-            "val_dice":     round(results[3], 4),
+            "val_iou": round(results[2], 4),
+            "val_dice": round(results[3], 4),
         }
         with open(os.path.join(eval_dir, "metrics.json"), "w", encoding="utf-8") as f:
             json.dump(metrics, f, indent=2)
@@ -873,14 +880,15 @@ def main():
     # Predicción de prueba con la primera imagen de validación
     sample_imgs = glob.glob(os.path.join(HAND_DETECTOR_IMAGES_DIR, "*.png"))
     if sample_imgs:
-        predict_and_save(model, sample_imgs[0],
-                         os.path.join(eval_dir, "test_prediction.png"))
+        predict_and_save(model, sample_imgs[0], os.path.join(eval_dir, "test_prediction.png"))
 
     # Guardar modelo
     model_path = os.path.join(models_dir, "modelo_segmentacion.h5")
     model.save(model_path)
     print(f"Modelo guardado en: {model_path}")
-    print("Para usarlo, registra su SHA-256 en SEGMENTADORES_SHA256 y cambia HAND_DETECTOR_RUN (config/segmentation.py)")
+    print(
+        "Para usarlo, registra su SHA-256 en SEGMENTADORES_SHA256 y cambia HAND_DETECTOR_RUN (config/segmentation.py)"
+    )
 
 
 if __name__ == "__main__":

@@ -9,6 +9,7 @@ Requiere el navegador de Playwright instalado una vez:
 Uso:
     python scripts/generar_pdf_referencias.py
 """
+
 import os
 
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

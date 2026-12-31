@@ -8,6 +8,7 @@ las líneas Entrada:/Salida: de los docstrings de src/, T21). La skill actualiza
 
   python scripts/revisar_docs.py [--json] [raíz]     sale con 1 si hay avisos
 """
+
 import ast
 import glob
 import json
@@ -17,8 +18,13 @@ import subprocess
 import sys
 
 DESDE = "2026-10-11"
-LIMITES = {"docs/README.md": 40, "docs/proyecto.md": 60, "docs/plan.md": 80, "results/README.md": 80,
-           "results/cambios.md": 30}
+LIMITES = {
+    "docs/README.md": 40,
+    "docs/proyecto.md": 60,
+    "docs/plan.md": 80,
+    "results/README.md": 80,
+    "results/cambios.md": 30,
+}
 CARPETAS_MD = ("docs", "results", "src", "bibliografia", "presentaciones")
 ENLACE = re.compile(r"\]\(([^)\s]+)\)")
 
@@ -60,11 +66,18 @@ def largos(root):
 
 def commits_sin_fila(root):
     """Commits de código sin su hash en cambios.md (como fila C## o en la nota de sin efecto)."""
-    out = subprocess.run(["git", "log", f"--since={DESDE}", "--abbrev=7", "--format=%h|%s", "--", "src", "config"],
-                         cwd=root, capture_output=True, text=True).stdout
+    out = subprocess.run(
+        ["git", "log", f"--since={DESDE}", "--abbrev=7", "--format=%h|%s", "--", "src", "config"],
+        cwd=root,
+        capture_output=True,
+        text=True,
+    ).stdout
     cambios = _leer(root, "results/cambios.md")
-    return [("cambio", "results/cambios.md", f"{h} sin registrar: {s}")
-            for h, s in (x.split("|", 1) for x in out.splitlines() if "|" in x) if h not in cambios]
+    return [
+        ("cambio", "results/cambios.md", f"{h} sin registrar: {s}")
+        for h, s in (x.split("|", 1) for x in out.splitlines() if "|" in x)
+        if h not in cambios
+    ]
 
 
 def resultados_sin_enlace(root):
@@ -88,8 +101,22 @@ def fichas_del_readme(root, fichas):
     return avisos
 
 
-PREFIJOS = ("src/", "config/", "scripts/", "slurm/", "tests/", "docs/", "results/", "experiments/", ".claude/",
-            ".githooks/", "data/", "models/", "bibliografia/", "presentaciones/")
+PREFIJOS = (
+    "src/",
+    "config/",
+    "scripts/",
+    "slurm/",
+    "tests/",
+    "docs/",
+    "results/",
+    "experiments/",
+    ".claude/",
+    ".githooks/",
+    "data/",
+    "models/",
+    "bibliografia/",
+    "presentaciones/",
+)
 MARCADOR = re.compile(r"[<>{}*$]|^(N|NN|N\d)$|_NN$")
 
 
@@ -127,7 +154,9 @@ def _docstring_rutas(texto):
         etiqueta = re.match(r"(Entrada|Salida):", linea)
         activo = bool(etiqueta) or (activo and linea[:1].isspace() and linea.strip() != "")
         if activo:
-            salida += [(i, r) for r in re.findall(r"[\w.{},-]*/[\w./{},-]*", linea[etiqueta.end() if etiqueta else 0:])]
+            salida += [
+                (i, r) for r in re.findall(r"[\w.{},-]*/[\w./{},-]*", linea[etiqueta.end() if etiqueta else 0 :])
+            ]
     return salida
 
 
@@ -153,8 +182,14 @@ def revisar(root):
     import estado_fichas  # noqa: PLC0415 (evita la importación circular con estado_fichas)
 
     fichas, _ = estado_fichas.leer_fichas(root)
-    avisos = (enlaces_rotos(root) + largos(root) + commits_sin_fila(root) + resultados_sin_enlace(root)
-              + fichas_del_readme(root, fichas) + rutas_inexistentes(root))
+    avisos = (
+        enlaces_rotos(root)
+        + largos(root)
+        + commits_sin_fila(root)
+        + resultados_sin_enlace(root)
+        + fichas_del_readme(root, fichas)
+        + rutas_inexistentes(root)
+    )
     return [{"tipo": t, "archivo": a, "detalle": d} for t, a, d in avisos]
 
 

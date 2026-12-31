@@ -7,6 +7,7 @@ No escribe nada.
 
   python scripts/estado_fichas.py [raíz del repo]
 """
+
 import datetime as dt
 import glob
 import json
@@ -22,8 +23,12 @@ sys.path.insert(0, os.path.join(ROOT, ".claude", "hooks"))
 import guardlib as g  # noqa: E402
 
 ICONOS = {"✅": "hecha", "🔄": "en_curso", "⛔": "bloqueada", "⬜": "pendiente"}
-FRASES = {"apruebo": "apruebo T{}", "ficha": "autorizo ficha T{}", "todas": "autorizo todas las fichas",
-          "especificacion": "autorizo especificación"}
+FRASES = {
+    "apruebo": "apruebo T{}",
+    "ficha": "autorizo ficha T{}",
+    "todas": "autorizo todas las fichas",
+    "especificacion": "autorizo especificación",
+}
 FALLIDOS = ("FAILED", "TIMEOUT", "OUT_OF_MEMORY", "NODE_FAIL", "CANCELLED", "PREEMPTED")
 
 
@@ -47,13 +52,22 @@ def leer_fichas(root):
             clave = next((v for k, v in ICONOS.items() if est.startswith(k)), "pendiente")
             detalle = est.split(":", 1)[1].strip() if ":" in est else ""
             deps = sorted({int(x) for x in re.findall(r"T(\d+)", detalle)}) if clave == "bloqueada" else []
-            fichas.append({"n": n, "titulo": m.group(2).strip(), "fase": fase, "estado": clave,
-                           "detalle": detalle, "depende": deps})
+            fichas.append(
+                {
+                    "n": n,
+                    "titulo": m.group(2).strip(),
+                    "fase": fase,
+                    "estado": clave,
+                    "detalle": detalle,
+                    "depende": deps,
+                }
+            )
     hechas = {f["n"] for f in fichas if f["estado"] == "hecha"}
     for f in fichas:
         f["espera"] = [d for d in f["depende"] if d not in hechas]
         f["lista"] = f["estado"] == "pendiente" or (
-            f["estado"] == "bloqueada" and bool(f["depende"]) and not f["espera"])
+            f["estado"] == "bloqueada" and bool(f["depende"]) and not f["espera"]
+        )
     return fichas, cards
 
 
@@ -84,10 +98,19 @@ def ficha_activa(root, fichas, cards, store):
         paso, sig = 3, f"Commit en {rama}"
     else:
         paso, sig = 3, f"git checkout {base} && git merge --ff-only {rama}"
-    return {"n": n, "titulo": next((f["titulo"] for f in fichas if f["n"] == n), ""), "base": base,
-            "aprobada": aprobada, "usadas": usadas, "presupuesto": g.card_budget(card), "fuera": fuera,
-            "sinCommit": sin_commit, "commits": int(g.git(root, "rev-list", "--count", f"{base}..HEAD") or 0),
-            "paso": paso, "siguiente": sig}
+    return {
+        "n": n,
+        "titulo": next((f["titulo"] for f in fichas if f["n"] == n), ""),
+        "base": base,
+        "aprobada": aprobada,
+        "usadas": usadas,
+        "presupuesto": g.card_budget(card),
+        "fuera": fuera,
+        "sinCommit": sin_commit,
+        "commits": int(g.git(root, "rev-list", "--count", f"{base}..HEAD") or 0),
+        "paso": paso,
+        "siguiente": sig,
+    }
 
 
 def ramas_de_tarea(root):
@@ -96,11 +119,11 @@ def ramas_de_tarea(root):
         m = re.match(r"^(.+)-T(\d+)$", nombre)
         if not m:
             continue
-        r = subprocess.run(["git", "merge-base", "--is-ancestor", nombre, m.group(1)], cwd=root,
-                           capture_output=True)
+        r = subprocess.run(["git", "merge-base", "--is-ancestor", nombre, m.group(1)], cwd=root, capture_output=True)
         adelante = g.git(root, "rev-list", "--count", f"{m.group(1)}..{nombre}")
-        ramas.append({"nombre": nombre, "n": int(m.group(2)), "integrada": r.returncode == 0,
-                      "adelante": int(adelante or 0)})
+        ramas.append(
+            {"nombre": nombre, "n": int(m.group(2)), "integrada": r.returncode == 0, "adelante": int(adelante or 0)}
+        )
     return ramas
 
 
@@ -110,7 +133,8 @@ def autorizaciones(store, hechas, ahora=None):
     for kind, entradas in store.items():
         for key, ts in entradas.items():
             if (kind == "apruebo" and key.isdigit() and int(key) in hechas) or not g.authorized(
-                    store, kind, key, ahora):
+                store, kind, key, ahora
+            ):
                 continue
             resta = round((g.TTL - (ahora - ts)) / 3600, 1) if caduca.get(kind) else None
             out.append({"frase": FRASES.get(kind, kind).format(key), "restanHoras": resta})
@@ -137,6 +161,7 @@ def actividad(root, base, hoy):
 
 # ---- SLURM ------------------------------------------------------------------------------------------
 
+
 def leer_slurm(texto):
     """Filas `id|nombre|estado|duración|inicio` de squeue o sacct (-P) a [{id, nombre, estado, ...}]."""
     trabajos = []
@@ -145,9 +170,17 @@ def leer_slurm(texto):
         if len(cols) < 4 or not cols[0] or "." in cols[0]:
             continue
         estado = cols[2].split()[0] if cols[2] else ""
-        trabajos.append({"id": cols[0], "nombre": cols[1], "estado": estado, "duracion": cols[3],
-                         "inicio": cols[4] if len(cols) > 4 else "", "fallido": estado in FALLIDOS,
-                         "fichas": []})
+        trabajos.append(
+            {
+                "id": cols[0],
+                "nombre": cols[1],
+                "estado": estado,
+                "duracion": cols[3],
+                "inicio": cols[4] if len(cols) > 4 else "",
+                "fallido": estado in FALLIDOS,
+                "fichas": [],
+            }
+        )
     return trabajos
 
 
@@ -176,8 +209,11 @@ def asociar(trabajos, nombres, fichas, cards):
         t["fichas"] = sorted(n for n, c in cards.items() if g.matches(script, g.card_patterns(c)))
         prefijo = re.match(r"(\d+_)", os.path.basename(script))
         if not t["fichas"] and prefijo:
-            t["fichas"] = sorted(n for n, c in cards.items() if n in abiertas and re.search(
-                r"\b" + prefijo.group(1), " ".join(c.values())))
+            t["fichas"] = sorted(
+                n
+                for n, c in cards.items()
+                if n in abiertas and re.search(r"\b" + prefijo.group(1), " ".join(c.values()))
+            )
     return trabajos
 
 
@@ -194,8 +230,9 @@ def trabajos_slurm(root, fichas, cards):
             return ""
 
     cola = leer_slurm(correr("squeue", "-u", usuario, "-h", "-o", "%i|%j|%T|%M|%S"))
-    hechos = leer_slurm(correr("sacct", "-u", usuario, "-S", "now-3days", "-n", "-X", "-P",
-                               "-o", "JobID,JobName,State,Elapsed,Start"))
+    hechos = leer_slurm(
+        correr("sacct", "-u", usuario, "-S", "now-3days", "-n", "-X", "-P", "-o", "JobID,JobName,State,Elapsed,Start")
+    )
     en_cola = {t["id"] for t in cola}
     todos = cola + [t for t in reversed(hechos) if t["id"] not in en_cola]
     return asociar(todos[:12], nombres_slurm(root), fichas, cards)
@@ -205,6 +242,7 @@ def avisos_docs(root):
     """Avisos de scripts/revisar_docs.py (T20) para el panel; [] si no se puede revisar."""
     try:
         import revisar_docs  # noqa: PLC0415 (revisar_docs importa este módulo)
+
         return revisar_docs.revisar(root)
     except Exception:  # noqa: BLE001 (el panel no debe caer por la revisión de docs)
         return []
@@ -214,6 +252,7 @@ def aviso_respaldo(root):
     """Aviso de scripts/respaldo.py (T24) si la copia en Drive falló o se atrasó; None si va bien."""
     try:
         import respaldo  # noqa: PLC0415 (el panel no debe caer por el respaldo)
+
         return respaldo.aviso(root)
     except Exception as e:  # noqa: BLE001
         return f"no se pudo leer el estado de la copia: {e}"
@@ -224,13 +263,20 @@ def estado(root, hoy=None):
     store = g.load_store(root)
     task = g.active_task(root)
     por_dia, eventos = actividad(root, task[0] if task else "master", hoy or dt.date.today())
-    return {"generado": dt.datetime.now().strftime("%Y-%m-%d %H:%M"),
-            "rama": g.git(root, "rev-parse", "--abbrev-ref", "HEAD"),
-            "actual": ficha_activa(root, fichas, cards, store), "fichas": fichas, "ramas": ramas_de_tarea(root),
-            "autorizaciones": autorizaciones(store, {f["n"] for f in fichas if f["estado"] == "hecha"}),
-            "siguientes": siguientes_pasos(root), "commitsPorDia": por_dia, "eventos": eventos,
-            "slurm": trabajos_slurm(root, fichas, cards), "docs": avisos_docs(root),
-            "respaldo": aviso_respaldo(root)}
+    return {
+        "generado": dt.datetime.now().strftime("%Y-%m-%d %H:%M"),
+        "rama": g.git(root, "rev-parse", "--abbrev-ref", "HEAD"),
+        "actual": ficha_activa(root, fichas, cards, store),
+        "fichas": fichas,
+        "ramas": ramas_de_tarea(root),
+        "autorizaciones": autorizaciones(store, {f["n"] for f in fichas if f["estado"] == "hecha"}),
+        "siguientes": siguientes_pasos(root),
+        "commitsPorDia": por_dia,
+        "eventos": eventos,
+        "slurm": trabajos_slurm(root, fichas, cards),
+        "docs": avisos_docs(root),
+        "respaldo": aviso_respaldo(root),
+    }
 
 
 if __name__ == "__main__":

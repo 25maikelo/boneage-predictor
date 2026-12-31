@@ -6,6 +6,7 @@ Filtra imágenes que tienen los 4 segmentos y aplica umbral mínimo por edad.
 Uso:
     python src/dataset_analysis.py [--experiment N]
 """
+
 import os
 import sys
 import json
@@ -30,8 +31,9 @@ SEGMENT_CLASSES = ["pinky", "middle", "thumb", "wrist"]
 
 def parse_args():
     parser = argparse.ArgumentParser(description="Análisis y balanceo del dataset")
-    parser.add_argument("--experiment", type=int, default=26,
-                        help="Número de experimento (para leer SEGMENTS_ORDER del config)")
+    parser.add_argument(
+        "--experiment", type=int, default=26, help="Número de experimento (para leer SEGMENTS_ORDER del config)"
+    )
     return parser.parse_args()
 
 
@@ -47,10 +49,7 @@ def main():
 
     # Verificar que cada imagen tenga los 4 segmentos
     def tiene_todos(img_id):
-        return all(
-            os.path.exists(os.path.join(SEGMENTED_IMAGES_DIR, seg, f"{img_id}.png"))
-            for seg in segments_order
-        )
+        return all(os.path.exists(os.path.join(SEGMENTED_IMAGES_DIR, seg, f"{img_id}.png")) for seg in segments_order)
 
     df["has_all_segments"] = df["id"].apply(tiene_todos)
     completas = df[df["has_all_segments"]]
@@ -65,8 +64,7 @@ def main():
 
     edades_ok = counts[counts >= UMBRAL_MIN_IMAGENES].index
     balanceado = completas[completas["boneage"].isin(edades_ok)]
-    print(f"Dataset balanceado: {len(balanceado)} imágenes | "
-          f"Rango: {edades_ok.min()}-{edades_ok.max()} meses")
+    print(f"Dataset balanceado: {len(balanceado)} imágenes | Rango: {edades_ok.min()}-{edades_ok.max()} meses")
 
     # Guardar dataset balanceado
     balanced_path = os.path.join(DATASET_ANALYSIS_DIR, "balanced_dataset.csv")
@@ -89,9 +87,19 @@ def main():
     # Guardar datos de gráficos para regeneración multiidioma
     plot_data = {
         "histograms": [
-            {"key": "original",   "ages": df["boneage"].tolist(),         "color": "#66b3ff", "fname": "age_distribution.png"},
-            {"key": "filtered",   "ages": completas["boneage"].tolist(),   "color": "#99cc99", "fname": "filtered_age_distribution.png"},
-            {"key": "balanced",   "ages": balanceado["boneage"].tolist(),  "color": "#ffcc66", "fname": "balanced_age_distribution.png"},
+            {"key": "original", "ages": df["boneage"].tolist(), "color": "#66b3ff", "fname": "age_distribution.png"},
+            {
+                "key": "filtered",
+                "ages": completas["boneage"].tolist(),
+                "color": "#99cc99",
+                "fname": "filtered_age_distribution.png",
+            },
+            {
+                "key": "balanced",
+                "ages": balanceado["boneage"].tolist(),
+                "color": "#ffcc66",
+                "fname": "balanced_age_distribution.png",
+            },
         ],
         "proportion": {"complete": int(len(completas)), "missing": int(len(faltantes))},
     }
@@ -106,18 +114,23 @@ def main():
     ]:
         plt.figure(figsize=(8, 6))
         data.hist(bins=20, color=color, edgecolor="black")
-        plt.xlabel("Edad (meses)"); plt.ylabel("Frecuencia")
+        plt.xlabel("Edad (meses)")
+        plt.ylabel("Frecuencia")
         plt.title(f"Distribución de Edad — {title}")
-        plt.savefig(os.path.join(DATASET_ANALYSIS_DIR, fname)); plt.close()
+        plt.savefig(os.path.join(DATASET_ANALYSIS_DIR, fname))
+        plt.close()
 
     plt.figure(figsize=(6, 6))
     plt.pie(
         [len(completas), len(faltantes)],
         labels=["Completas", "Con faltantes"],
-        autopct="%1.1f%%", startangle=90, colors=["#66b3ff", "#ff9999"]
+        autopct="%1.1f%%",
+        startangle=90,
+        colors=["#66b3ff", "#ff9999"],
     )
     plt.title("Proporción de Imágenes Originales vs Usables")
-    plt.savefig(os.path.join(DATASET_ANALYSIS_DIR, "dataset_proportion.png")); plt.close()
+    plt.savefig(os.path.join(DATASET_ANALYSIS_DIR, "dataset_proportion.png"))
+    plt.close()
 
     print("Análisis completado.")
 

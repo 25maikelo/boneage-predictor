@@ -2,6 +2,7 @@
 Utilidades de medición de tiempo de ejecución y logging.
 Cada script principal debe llamar a setup_logging() y report_timing().
 """
+
 import os
 import sys
 import time
@@ -13,14 +14,18 @@ from contextlib import contextmanager
 # LOGGING A ARCHIVO
 # ============================================================
 
+
 class _Tee:
     """Escribe simultáneamente en la consola y en un archivo de log."""
 
     def __init__(self, stream, filepath: str):
         import io
-        self._stream = io.TextIOWrapper(
-            stream.buffer, encoding="utf-8", errors="replace", line_buffering=True
-        ) if hasattr(stream, "buffer") else stream
+
+        self._stream = (
+            io.TextIOWrapper(stream.buffer, encoding="utf-8", errors="replace", line_buffering=True)
+            if hasattr(stream, "buffer")
+            else stream
+        )
         self._file = open(filepath, "a", encoding="utf-8", buffering=1)  # noqa: SIM115  # abierto mientras dure el logger
 
     def write(self, data):
@@ -51,6 +56,7 @@ def setup_logging(script_name: str, log_dir: str = None) -> str:
     """
     if log_dir is None:
         from config.paths import LOGS_DIR
+
         log_dir = LOGS_DIR
     os.makedirs(log_dir, exist_ok=True)
 
@@ -73,6 +79,7 @@ def setup_logging(script_name: str, log_dir: str = None) -> str:
 # ============================================================
 # TIMING
 # ============================================================
+
 
 @contextmanager
 def timer(name: str = ""):

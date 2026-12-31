@@ -5,6 +5,7 @@ Script principal de entrenamiento: modelos de segmento + modelo de fusión.
 Uso:
     python src/training.py --experiment 26
 """
+
 import os
 import sys
 import argparse
@@ -20,6 +21,7 @@ import cv2
 import numpy as np
 import pandas as pd
 import tensorflow as tf
+
 tf.get_logger().setLevel("ERROR")
 
 import matplotlib.pyplot as plt
@@ -84,30 +86,38 @@ def plot_history(history, title, save_path, total_epochs=None):
         if key in history.history:
             values = [max(v, 0) for v in history.history[key]]
             axes[0].plot(epochs, values, marker="o", linestyle=style, label=label)
-    axes[0].set_title("Loss"); axes[0].set_xlabel("Época"); axes[0].set_ylabel("Loss")
+    axes[0].set_title("Loss")
+    axes[0].set_xlabel("Época")
+    axes[0].set_ylabel("Loss")
     axes[0].set_xlim(0.5, x_max + 0.5)
-    axes[0].set_xticks(x_ticks); axes[0].set_ylim(bottom=0)
-    axes[0].legend(); axes[0].grid(True, linestyle="--", alpha=0.5)
+    axes[0].set_xticks(x_ticks)
+    axes[0].set_ylim(bottom=0)
+    axes[0].legend()
+    axes[0].grid(True, linestyle="--", alpha=0.5)
 
     # Panel derecho: MAE
     for key, label, style in [("mae", "Train MAE", "-"), ("val_mae", "Val MAE", "--")]:
         if key in history.history:
             values = [max(v, 0) for v in history.history[key]]
             axes[1].plot(epochs, values, marker="o", linestyle=style, label=label)
-    axes[1].set_title("MAE"); axes[1].set_xlabel("Época"); axes[1].set_ylabel("MAE (meses)")
+    axes[1].set_title("MAE")
+    axes[1].set_xlabel("Época")
+    axes[1].set_ylabel("MAE (meses)")
     axes[1].set_xlim(0.5, x_max + 0.5)
-    axes[1].set_xticks(x_ticks); axes[1].set_ylim(bottom=0)
-    axes[1].legend(); axes[1].grid(True, linestyle="--", alpha=0.5)
+    axes[1].set_xticks(x_ticks)
+    axes[1].set_ylim(bottom=0)
+    axes[1].legend()
+    axes[1].grid(True, linestyle="--", alpha=0.5)
 
     if actual < x_max:
         for ax in axes:
-            ax.axvline(actual, color="gray", linestyle=":", alpha=0.6,
-                       label=f"Early stop (época {actual})")
+            ax.axvline(actual, color="gray", linestyle=":", alpha=0.6, label=f"Early stop (época {actual})")
         axes[0].legend(fontsize=8)
 
     fig.suptitle(title, fontsize=13)
     plt.tight_layout()
-    plt.savefig(save_path, dpi=150, bbox_inches="tight"); plt.close()
+    plt.savefig(save_path, dpi=150, bbox_inches="tight")
+    plt.close()
 
 
 # ============================================================
@@ -128,7 +138,7 @@ def create_segment_model(cfg):
     base_cls = bases.get(choice, tf.keras.applications.ResNet50)
     base = base_cls(include_top=False, weights=weights, input_tensor=inp)
 
-    for layer in base.layers[-cfg.NUM_LAYERS_UNFREEZE:]:
+    for layer in base.layers[-cfg.NUM_LAYERS_UNFREEZE :]:
         layer.trainable = True
 
     x = tf.keras.layers.GlobalAveragePooling2D()(base.output)
@@ -138,8 +148,7 @@ def create_segment_model(cfg):
         x = tf.keras.layers.Concatenate()([x, g])
         inputs.append(g)
 
-    x = tf.keras.layers.Dense(cfg.DENSE_UNITS, activation="relu",
-                               name="backbone_features")(x)
+    x = tf.keras.layers.Dense(cfg.DENSE_UNITS, activation="relu", name="backbone_features")(x)
     x = tf.keras.layers.Dropout(cfg.DROPOUT_RATE)(x)
     out = tf.keras.layers.Dense(1, activation="linear", name="boneage_output")(x)
     return tf.keras.models.Model(inputs=inputs, outputs=out)
@@ -147,9 +156,9 @@ def create_segment_model(cfg):
 
 def create_simple_cnn_segment_model(cfg):
     """CNN simple sin backbone. Flatten preserva info espacial para fusión."""
-    filters     = getattr(cfg, "CNN_FILTERS", [32, 64, 128, 256])
+    filters = getattr(cfg, "CNN_FILTERS", [32, 64, 128, 256])
     kernel_size = getattr(cfg, "CNN_KERNEL_SIZE", 3)
-    dropout     = getattr(cfg, "CNN_DROPOUT", 0.3)
+    dropout = getattr(cfg, "CNN_DROPOUT", 0.3)
 
     inp = tf.keras.layers.Input(shape=(*cfg.IMAGE_SIZE, 3), name="image_input")
     x = inp
@@ -175,9 +184,9 @@ def create_simple_cnn_segment_model(cfg):
 
 def create_unified_cnn_model(cfg):
     """4 ramas CNN separadas (una por segmento) entrenadas end-to-end."""
-    filters     = getattr(cfg, "CNN_FILTERS", [32, 64, 128, 256])
+    filters = getattr(cfg, "CNN_FILTERS", [32, 64, 128, 256])
     kernel_size = getattr(cfg, "CNN_KERNEL_SIZE", 3)
-    dropout     = getattr(cfg, "CNN_DROPOUT", 0.3)
+    dropout = getattr(cfg, "CNN_DROPOUT", 0.3)
 
     all_inputs, branch_outputs = [], []
     for seg in cfg.SEGMENTS_ORDER:
@@ -185,8 +194,7 @@ def create_unified_cnn_model(cfg):
         all_inputs.append(inp)
         x = inp
         for i, f in enumerate(filters):
-            x = tf.keras.layers.Conv2D(f, kernel_size, padding="same",
-                                       name=f"{seg}_conv{i}")(x)
+            x = tf.keras.layers.Conv2D(f, kernel_size, padding="same", name=f"{seg}_conv{i}")(x)
             x = tf.keras.layers.BatchNormalization(name=f"{seg}_bn{i}")(x)
             x = tf.keras.layers.Activation("relu", name=f"{seg}_relu{i}")(x)
             x = tf.keras.layers.MaxPooling2D(2, 2, name=f"{seg}_pool{i}")(x)
@@ -241,7 +249,8 @@ def create_fusion_model_cnn(segment_paths, cfg, loss_fn):
     fusion = tf.keras.models.Model(inputs=inputs, outputs=out, name="fusion_model_cnn")
     fusion.compile(
         optimizer=tf.keras.optimizers.Adam(learning_rate=cfg.LEARNING_RATE),
-        loss=loss_fn, metrics=["mae"],
+        loss=loss_fn,
+        metrics=["mae"],
     )
     return fusion
 
@@ -282,11 +291,11 @@ def create_fusion_model_backbone_vectors(segment_paths, cfg, loss_fn):
     x = tf.keras.layers.Dropout(0.3)(x)
     out = tf.keras.layers.Dense(1, activation="linear", name="boneage_output")(x)
 
-    fusion = tf.keras.models.Model(inputs=inputs, outputs=out,
-                                    name="fusion_model_backbone_vectors")
+    fusion = tf.keras.models.Model(inputs=inputs, outputs=out, name="fusion_model_backbone_vectors")
     fusion.compile(
         optimizer=tf.keras.optimizers.Adam(learning_rate=cfg.LEARNING_RATE),
-        loss=loss_fn, metrics=["mae"],
+        loss=loss_fn,
+        metrics=["mae"],
     )
     return fusion
 
@@ -296,10 +305,10 @@ def clone_and_rename(model, prefix):
         c = layer.get_config()
         c["name"] = f"{prefix}_{c['name']}"
         return layer.__class__.from_config(c)
+
     cloned = tf.keras.models.clone_model(model, clone_function=clone_fn)
     cloned.set_weights(model.get_weights())
-    named = tf.keras.models.Model(inputs=cloned.inputs, outputs=cloned.outputs,
-                                   name=f"{prefix}_segment_model")
+    named = tf.keras.models.Model(inputs=cloned.inputs, outputs=cloned.outputs, name=f"{prefix}_segment_model")
     return named
 
 
@@ -328,10 +337,7 @@ def create_fusion_model(segment_paths, cfg, loss_fn):
     final_out = tf.keras.layers.Dense(1, activation="linear", name="boneage_output")(x)
 
     fusion = tf.keras.models.Model(inputs=inputs, outputs=final_out, name="fusion_model")
-    fusion.compile(
-        optimizer=tf.keras.optimizers.Adam(learning_rate=cfg.LEARNING_RATE),
-        loss=loss_fn, metrics=["mae"]
-    )
+    fusion.compile(optimizer=tf.keras.optimizers.Adam(learning_rate=cfg.LEARNING_RATE), loss=loss_fn, metrics=["mae"])
     return fusion
 
 
@@ -340,6 +346,7 @@ def create_fusion_model(segment_paths, cfg, loss_fn):
 # ============================================================
 def custom_data_generator(df, cfg, augment=False):
     from tensorflow.keras.preprocessing.image import ImageDataGenerator
+
     datagen = ImageDataGenerator(
         rescale=cfg.AUG_RESCALE,
         horizontal_flip=cfg.AUG_HORIZONTAL_FLIP if augment else False,
@@ -351,7 +358,7 @@ def custom_data_generator(df, cfg, augment=False):
     def gen():
         while True:
             for i in range(0, len(df), cfg.BATCH_SIZE):
-                batch = df.iloc[i: i + cfg.BATCH_SIZE]
+                batch = df.iloc[i : i + cfg.BATCH_SIZE]
                 imgs, ages = [], batch["boneage"].to_numpy(dtype="float32")
                 for pid in batch["id"]:
                     seg = batch.loc[batch["id"] == pid, "segment"].iat[0]
@@ -363,8 +370,7 @@ def custom_data_generator(df, cfg, augment=False):
                         img = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
                         img = cv2.resize(img, cfg.IMAGE_SIZE)
                     imgs.append(img)
-                imgs = next(datagen.flow(np.array(imgs, dtype="float32"),
-                                        batch_size=cfg.BATCH_SIZE, shuffle=False))
+                imgs = next(datagen.flow(np.array(imgs, dtype="float32"), batch_size=cfg.BATCH_SIZE, shuffle=False))
                 if cfg.USE_GENDER:
                     genders = batch["gender"].to_numpy(dtype="float32").reshape(-1, 1)
                     yield (imgs, genders), ages
@@ -372,23 +378,25 @@ def custom_data_generator(df, cfg, augment=False):
                     yield imgs, ages
 
     if cfg.USE_GENDER:
-        sig = ((tf.TensorSpec((None, *cfg.IMAGE_SIZE, 3), tf.float32),
-                tf.TensorSpec((None, 1), tf.float32)),
-               tf.TensorSpec((None,), tf.float32))
+        sig = (
+            (tf.TensorSpec((None, *cfg.IMAGE_SIZE, 3), tf.float32), tf.TensorSpec((None, 1), tf.float32)),
+            tf.TensorSpec((None,), tf.float32),
+        )
     else:
-        sig = (tf.TensorSpec((None, *cfg.IMAGE_SIZE, 3), tf.float32),
-               tf.TensorSpec((None,), tf.float32))
+        sig = (tf.TensorSpec((None, *cfg.IMAGE_SIZE, 3), tf.float32), tf.TensorSpec((None,), tf.float32))
     return tf.data.Dataset.from_generator(gen, output_signature=sig)
 
 
 def fusion_data_generator(df, cfg, augment=False):
     from tensorflow.keras.preprocessing.image import ImageDataGenerator
+
     datagen = ImageDataGenerator(rescale=cfg.AUG_RESCALE) if augment else None
 
     while True:
-        df_sh = df.sample(frac=1).reset_index(drop=True)  # check: ignore[random-state] barajado distinto en cada época; fijarlo repetiría el mismo orden
+        # Fijar random_state repetiría el mismo orden en todas las épocas
+        df_sh = df.sample(frac=1).reset_index(drop=True)  # check: ignore[random-state] barajado por época
         for i in range(0, len(df_sh), cfg.BATCH_SIZE):
-            batch = df_sh.iloc[i: i + cfg.BATCH_SIZE]
+            batch = df_sh.iloc[i : i + cfg.BATCH_SIZE]
             inputs = []
             for seg in cfg.SEGMENTS_ORDER:
                 arr = []
@@ -413,6 +421,7 @@ def whole_hand_data_generator(df, cfg, augment=False):
     (recorte + CLAHE, sin segmentación) por paciente, misma interfaz que
     custom_data_generator para reusar create_segment_model tal cual."""
     from tensorflow.keras.preprocessing.image import ImageDataGenerator
+
     folder = getattr(cfg, "WHOLE_HAND_FOLDER", EQUALIZED_IMAGES_DIR)
     datagen = ImageDataGenerator(
         rescale=cfg.AUG_RESCALE,
@@ -424,7 +433,7 @@ def whole_hand_data_generator(df, cfg, augment=False):
     def gen():
         while True:
             for i in range(0, len(df), cfg.BATCH_SIZE):
-                batch = df.iloc[i: i + cfg.BATCH_SIZE]
+                batch = df.iloc[i : i + cfg.BATCH_SIZE]
                 imgs, ages = [], batch["boneage"].to_numpy(dtype="float32")
                 for pid in batch["id"]:
                     path = os.path.join(folder, f"{pid}.png")
@@ -435,8 +444,7 @@ def whole_hand_data_generator(df, cfg, augment=False):
                         img = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
                         img = cv2.resize(img, cfg.IMAGE_SIZE)
                     imgs.append(img)
-                imgs = next(datagen.flow(np.array(imgs, dtype="float32"),
-                                        batch_size=cfg.BATCH_SIZE, shuffle=False))
+                imgs = next(datagen.flow(np.array(imgs, dtype="float32"), batch_size=cfg.BATCH_SIZE, shuffle=False))
                 if cfg.USE_GENDER:
                     genders = batch["gender"].to_numpy(dtype="float32").reshape(-1, 1)
                     yield (imgs, genders), ages
@@ -444,12 +452,12 @@ def whole_hand_data_generator(df, cfg, augment=False):
                     yield imgs, ages
 
     if cfg.USE_GENDER:
-        sig = ((tf.TensorSpec((None, *cfg.IMAGE_SIZE, 3), tf.float32),
-                tf.TensorSpec((None, 1), tf.float32)),
-               tf.TensorSpec((None,), tf.float32))
+        sig = (
+            (tf.TensorSpec((None, *cfg.IMAGE_SIZE, 3), tf.float32), tf.TensorSpec((None, 1), tf.float32)),
+            tf.TensorSpec((None,), tf.float32),
+        )
     else:
-        sig = (tf.TensorSpec((None, *cfg.IMAGE_SIZE, 3), tf.float32),
-               tf.TensorSpec((None,), tf.float32))
+        sig = (tf.TensorSpec((None, *cfg.IMAGE_SIZE, 3), tf.float32), tf.TensorSpec((None,), tf.float32))
     return tf.data.Dataset.from_generator(gen, output_signature=sig)
 
 
@@ -462,8 +470,7 @@ def _build_segment_model(cfg, loss_fn):
         model = create_simple_cnn_segment_model(cfg)
     else:
         model = create_segment_model(cfg)
-    model.compile(optimizer=get_optimizer(cfg.OPTIMIZER_CHOICE, cfg.LEARNING_RATE),
-                  loss=loss_fn, metrics=["mae"])
+    model.compile(optimizer=get_optimizer(cfg.OPTIMIZER_CHOICE, cfg.LEARNING_RATE), loss=loss_fn, metrics=["mae"])
     return model
 
 
@@ -507,16 +514,16 @@ def train_one_segment(args_tuple):
         with timer(f"Segmento {segment} (CV {n_folds} folds)"):
             for fold, (train_idx, val_idx) in enumerate(kf.split(df)):
                 train_df = df.iloc[train_idx].copy()
-                val_df   = df.iloc[val_idx].copy()
+                val_df = df.iloc[val_idx].copy()
                 fold_path = os.path.join(models_dir, f"{segment}_fold{fold}")
 
                 print(f"Entrenando segmento: {segment} — Fold {fold + 1}/{n_folds}")
                 model = _build_segment_model(cfg, loss_fn)
                 cbs = [
-                    tf.keras.callbacks.EarlyStopping(monitor="val_loss", patience=4,
-                                                      restore_best_weights=True),
-                    tf.keras.callbacks.ReduceLROnPlateau(monitor="val_loss", factor=0.5,
-                                                          patience=3, min_lr=1e-7, verbose=1),
+                    tf.keras.callbacks.EarlyStopping(monitor="val_loss", patience=4, restore_best_weights=True),
+                    tf.keras.callbacks.ReduceLROnPlateau(
+                        monitor="val_loss", factor=0.5, patience=3, min_lr=1e-7, verbose=1
+                    ),
                     SaveModelCallback(fold_path),
                 ]
                 history = model.fit(
@@ -525,37 +532,42 @@ def train_one_segment(args_tuple):
                     epochs=cfg.EPOCHS_SEGMENT,
                     steps_per_epoch=len(train_df) // cfg.BATCH_SIZE,
                     validation_steps=len(val_df) // cfg.BATCH_SIZE,
-                    verbose=2, callbacks=cbs,
+                    verbose=2,
+                    callbacks=cbs,
                 )
 
                 best_epoch_val_loss = min(history.history["val_loss"])
-                best_epoch_val_mae  = history.history["val_mae"][
-                    history.history["val_loss"].index(best_epoch_val_loss)]
-                fold_results.append({
-                    "fold": fold,
-                    "val_loss": best_epoch_val_loss,
-                    "val_mae": best_epoch_val_mae,
-                    "history": {k: [float(v) for v in vals]
-                                for k, vals in history.history.items()},
-                    "total_epochs": cfg.EPOCHS_SEGMENT,
-                })
-                plot_history(history, f"Segmento {segment} Fold {fold + 1}",
-                             os.path.join(exp_dir, "training_history",
-                                          f"{segment}_fold{fold}_history.png"),
-                             total_epochs=cfg.EPOCHS_SEGMENT)
+                best_epoch_val_mae = history.history["val_mae"][history.history["val_loss"].index(best_epoch_val_loss)]
+                fold_results.append(
+                    {
+                        "fold": fold,
+                        "val_loss": best_epoch_val_loss,
+                        "val_mae": best_epoch_val_mae,
+                        "history": {k: [float(v) for v in vals] for k, vals in history.history.items()},
+                        "total_epochs": cfg.EPOCHS_SEGMENT,
+                    }
+                )
+                plot_history(
+                    history,
+                    f"Segmento {segment} Fold {fold + 1}",
+                    os.path.join(exp_dir, "training_history", f"{segment}_fold{fold}_history.png"),
+                    total_epochs=cfg.EPOCHS_SEGMENT,
+                )
 
                 if best_epoch_val_loss < best_val_loss:
                     best_val_loss = best_epoch_val_loss
                     best_fold_path = fold_path
 
         mean_mae = float(np.mean([r["val_mae"] for r in fold_results]))
-        std_mae  = float(np.std([r["val_mae"] for r in fold_results]))
-        best_fold_idx = int(min(range(len(fold_results)),
-                                key=lambda i: fold_results[i]["val_loss"]))
-        cv_metrics = {"folds": fold_results, "mean_val_mae": mean_mae,
-                      "std_val_mae": std_mae, "best_fold": best_fold_idx}
-        with open(os.path.join(exp_dir, "training_history",
-                               f"{segment}_cv_metrics.json"), "w") as f:
+        std_mae = float(np.std([r["val_mae"] for r in fold_results]))
+        best_fold_idx = int(min(range(len(fold_results)), key=lambda i: fold_results[i]["val_loss"]))
+        cv_metrics = {
+            "folds": fold_results,
+            "mean_val_mae": mean_mae,
+            "std_val_mae": std_mae,
+            "best_fold": best_fold_idx,
+        }
+        with open(os.path.join(exp_dir, "training_history", f"{segment}_cv_metrics.json"), "w") as f:
             json.dump(cv_metrics, f, indent=2)
 
         if os.path.isdir(best_fold_path):
@@ -564,8 +576,10 @@ def train_one_segment(args_tuple):
             shutil.copytree(best_fold_path, model_path)
         else:
             shutil.copy2(best_fold_path, model_path)
-        print(f"CV {segment}: MAE={mean_mae:.2f}±{std_mae:.2f} | "
-              f"Mejor fold={best_fold_idx} (val_loss={best_val_loss:.4f})")
+        print(
+            f"CV {segment}: MAE={mean_mae:.2f}±{std_mae:.2f} | "
+            f"Mejor fold={best_fold_idx} (val_loss={best_val_loss:.4f})"
+        )
         print(f"Segmento {segment} completado (CV).")
 
     else:
@@ -573,10 +587,8 @@ def train_one_segment(args_tuple):
         model = _build_segment_model(cfg, loss_fn)
         ckpt_path = model_path + "_ckpt"
         cbs = [
-            tf.keras.callbacks.EarlyStopping(monitor="val_loss", patience=4,
-                                              restore_best_weights=True),
-            tf.keras.callbacks.ReduceLROnPlateau(monitor="val_loss", factor=0.5,
-                                                  patience=3, min_lr=1e-7, verbose=1),
+            tf.keras.callbacks.EarlyStopping(monitor="val_loss", patience=4, restore_best_weights=True),
+            tf.keras.callbacks.ReduceLROnPlateau(monitor="val_loss", factor=0.5, patience=3, min_lr=1e-7, verbose=1),
             SaveModelCallback(ckpt_path),
         ]
         print(f"Entrenando segmento: {segment}")
@@ -587,16 +599,25 @@ def train_one_segment(args_tuple):
                 epochs=cfg.EPOCHS_SEGMENT,
                 steps_per_epoch=len(train_df) // cfg.BATCH_SIZE,
                 validation_steps=len(val_df) // cfg.BATCH_SIZE,
-                verbose=2, callbacks=cbs,
+                verbose=2,
+                callbacks=cbs,
             )
         _move_model(ckpt_path, model_path)
-        plot_history(history, f"Segmento {segment}",
-                     os.path.join(exp_dir, "training_history", f"{segment}_history.png"),
-                     total_epochs=cfg.EPOCHS_SEGMENT)
+        plot_history(
+            history,
+            f"Segmento {segment}",
+            os.path.join(exp_dir, "training_history", f"{segment}_history.png"),
+            total_epochs=cfg.EPOCHS_SEGMENT,
+        )
         with open(os.path.join(exp_dir, "training_history", f"{segment}_history.json"), "w") as f:
-            json.dump({"history": {k: [float(v) for v in vals]
-                                   for k, vals in history.history.items()},
-                       "total_epochs": cfg.EPOCHS_SEGMENT}, f, indent=2)
+            json.dump(
+                {
+                    "history": {k: [float(v) for v in vals] for k, vals in history.history.items()},
+                    "total_epochs": cfg.EPOCHS_SEGMENT,
+                },
+                f,
+                indent=2,
+            )
         print(f"Segmento {segment} completado.")
 
 
@@ -625,7 +646,7 @@ def report_cv_results(cfg, exp_dir):
     # ── 1. Tabla resumen ────────────────────────────────────────
     fig, ax = plt.subplots(figsize=(10, len(segments) * 0.6 + 2))
     ax.axis("off")
-    headers = ["Segmento"] + [f"Fold {i+1} MAE" for i in range(n_folds)] + ["Media ± Std", "Mejor fold"]
+    headers = ["Segmento"] + [f"Fold {i + 1} MAE" for i in range(n_folds)] + ["Media ± Std", "Mejor fold"]
     rows = []
     for seg, m in all_metrics.items():
         fold_maes = [f"{r['val_mae']:.2f}" for r in m["folds"]]
@@ -646,7 +667,7 @@ def report_cv_results(cfg, exp_dir):
     labels = [seg.capitalize() for seg in segments if seg in all_metrics]
     bp = ax.boxplot(data, labels=labels, patch_artist=True, notch=False)
     colors = ["#4C72B0", "#DD8452", "#55A868", "#C44E52"]
-    for patch, color in zip(bp["boxes"], colors[:len(data)]):
+    for patch, color in zip(bp["boxes"], colors[: len(data)]):
         patch.set_facecolor(color)
         patch.set_alpha(0.7)
     ax.set_title("Distribución val MAE por segmento (CV)")
@@ -658,41 +679,55 @@ def report_cv_results(cfg, exp_dir):
 
     # ── 3. Heatmap fold × segmento ──────────────────────────────
     segs_available = [seg for seg in segments if seg in all_metrics]
-    matrix = np.array([[r["val_mae"] for r in all_metrics[seg]["folds"]]
-                        for seg in segs_available]).T  # shape: (folds, segments)
+    matrix = np.array(
+        [[r["val_mae"] for r in all_metrics[seg]["folds"]] for seg in segs_available]
+    ).T  # shape: (folds, segments)
     fig, ax = plt.subplots(figsize=(max(6, len(segs_available) * 1.5), max(4, n_folds * 0.8 + 1)))
     im = ax.imshow(matrix, cmap="YlOrRd", aspect="auto")
     plt.colorbar(im, ax=ax, label="val MAE")
     ax.set_xticks(range(len(segs_available)))
     ax.set_xticklabels([s.capitalize() for s in segs_available])
     ax.set_yticks(range(n_folds))
-    ax.set_yticklabels([f"Fold {i+1}" for i in range(n_folds)])
+    ax.set_yticklabels([f"Fold {i + 1}" for i in range(n_folds)])
     for i in range(n_folds):
         for j in range(len(segs_available)):
-            ax.text(j, i, f"{matrix[i, j]:.1f}", ha="center", va="center", fontsize=8,
-                    color="black" if matrix[i, j] < matrix.max() * 0.8 else "white")
+            ax.text(
+                j,
+                i,
+                f"{matrix[i, j]:.1f}",
+                ha="center",
+                va="center",
+                fontsize=8,
+                color="black" if matrix[i, j] < matrix.max() * 0.8 else "white",
+            )
     ax.set_title("Heatmap val MAE — Fold × Segmento")
     plt.tight_layout()
     plt.savefig(os.path.join(history_dir, "cv_heatmap.png"), dpi=150)
     plt.close()
 
     # ── 4. Barras de val_MAE y val_Loss por fold por segmento ──
-    fold_labels = [f"Fold {i+1}" for i in range(n_folds)]
+    fold_labels = [f"Fold {i + 1}" for i in range(n_folds)]
     fold_positions = list(range(1, n_folds + 1))
     for seg in segs_available:
         m = all_metrics[seg]
         fig, axes = plt.subplots(1, 2, figsize=(max(8, n_folds * 1.5), 4))
         for fold_idx in range(n_folds):
-            axes[0].bar(fold_positions[fold_idx], m["folds"][fold_idx]["val_mae"],
-                        color=colors[fold_idx % len(colors)], alpha=0.8,
-                        label=fold_labels[fold_idx])
-            axes[1].bar(fold_positions[fold_idx], max(m["folds"][fold_idx]["val_loss"], 0),
-                        color=colors[fold_idx % len(colors)], alpha=0.8)
+            axes[0].bar(
+                fold_positions[fold_idx],
+                m["folds"][fold_idx]["val_mae"],
+                color=colors[fold_idx % len(colors)],
+                alpha=0.8,
+                label=fold_labels[fold_idx],
+            )
+            axes[1].bar(
+                fold_positions[fold_idx],
+                max(m["folds"][fold_idx]["val_loss"], 0),
+                color=colors[fold_idx % len(colors)],
+                alpha=0.8,
+            )
         mean_loss = float(np.mean([r["val_loss"] for r in m["folds"]]))
-        axes[0].axhline(m["mean_val_mae"], color="black", linestyle="--",
-                        label=f"Media={m['mean_val_mae']:.2f}")
-        axes[1].axhline(mean_loss, color="black", linestyle="--",
-                        label=f"Media={mean_loss:.2f}")
+        axes[0].axhline(m["mean_val_mae"], color="black", linestyle="--", label=f"Media={m['mean_val_mae']:.2f}")
+        axes[1].axhline(mean_loss, color="black", linestyle="--", label=f"Media={mean_loss:.2f}")
         for ax in axes:
             ax.set_xticks(fold_positions)
             ax.set_xticklabels(fold_labels)
@@ -706,21 +741,22 @@ def report_cv_results(cfg, exp_dir):
         axes[1].set_ylabel("val Loss")
         plt.suptitle(f"Cross-Validation: {seg.capitalize()}", fontsize=12)
         plt.tight_layout()
-        plt.savefig(os.path.join(history_dir, f"{seg}_cv_bars.png"), dpi=150,
-                    bbox_inches="tight")
+        plt.savefig(os.path.join(history_dir, f"{seg}_cv_bars.png"), dpi=150, bbox_inches="tight")
         plt.close()
 
     # ── 5. JSON resumen global ───────────────────────────────────
-    summary = {seg: {"mean_val_mae": m["mean_val_mae"], "std_val_mae": m["std_val_mae"],
-                     "best_fold": m["best_fold"]}
-               for seg, m in all_metrics.items()}
+    summary = {
+        seg: {"mean_val_mae": m["mean_val_mae"], "std_val_mae": m["std_val_mae"], "best_fold": m["best_fold"]}
+        for seg, m in all_metrics.items()
+    }
     with open(os.path.join(history_dir, "cv_summary.json"), "w") as f:
         json.dump(summary, f, indent=2)
 
     print("\n===== RESUMEN CROSS-VALIDATION =====")
     for seg, m in all_metrics.items():
-        print(f"  {seg:10s}  MAE = {m['mean_val_mae']:.2f} ± {m['std_val_mae']:.2f}"
-              f"  (mejor fold: {m['best_fold'] + 1})")
+        print(
+            f"  {seg:10s}  MAE = {m['mean_val_mae']:.2f} ± {m['std_val_mae']:.2f}  (mejor fold: {m['best_fold'] + 1})"
+        )
     print("=====================================\n")
     print(f"Gráficos guardados en: {history_dir}")
 
@@ -739,8 +775,7 @@ def train_fusion(cfg, exp_dir):
         print("Fusión ya entrenada, omitiendo.")
         return
     fijar_semillas(getattr(cfg, "SEED", SEMILLA))
-    seg_paths = {seg: os.path.join(models_dir, f"{seg}_model")
-                 for seg in cfg.SEGMENTS_ORDER}
+    seg_paths = {seg: os.path.join(models_dir, f"{seg}_model") for seg in cfg.SEGMENTS_ORDER}
     if model_type == "simple_cnn":
         fusion = create_fusion_model_cnn(seg_paths, cfg, loss_fn)
     elif model_type == "backbone_vectors":
@@ -755,26 +790,23 @@ def train_fusion(cfg, exp_dir):
         df = df.sample(n=min(max_samples, len(df)), random_state=42).reset_index(drop=True)
     train_f, val_f = train_test_split(df, test_size=cfg.TEST_SPLIT, random_state=42)
 
-    sig = tuple([tf.TensorSpec((None, *cfg.IMAGE_SIZE, 3), tf.float32)
-                 for _ in cfg.SEGMENTS_ORDER])
+    sig = tuple([tf.TensorSpec((None, *cfg.IMAGE_SIZE, 3), tf.float32) for _ in cfg.SEGMENTS_ORDER])
     if cfg.USE_GENDER:
         sig += (tf.TensorSpec((None, 1), tf.float32),)
 
     train_ds = tf.data.Dataset.from_generator(
         lambda: fusion_data_generator(train_f, cfg, augment=cfg.USE_AUGMENTATION),
-        output_signature=(sig, tf.TensorSpec((None,), tf.float32))
+        output_signature=(sig, tf.TensorSpec((None,), tf.float32)),
     )
     val_ds = tf.data.Dataset.from_generator(
         lambda: fusion_data_generator(val_f, cfg, augment=False),
-        output_signature=(sig, tf.TensorSpec((None,), tf.float32))
+        output_signature=(sig, tf.TensorSpec((None,), tf.float32)),
     )
 
     guardar = SaveModelCallback(fusion_path + "_ckpt")
     cbs = [
-        tf.keras.callbacks.EarlyStopping(monitor="val_loss", patience=4,
-                                          restore_best_weights=True),
-        tf.keras.callbacks.ReduceLROnPlateau(monitor="val_loss", factor=0.5,
-                                              patience=3, min_lr=1e-7),
+        tf.keras.callbacks.EarlyStopping(monitor="val_loss", patience=4, restore_best_weights=True),
+        tf.keras.callbacks.ReduceLROnPlateau(monitor="val_loss", factor=0.5, patience=3, min_lr=1e-7),
         guardar,
     ]
     if cfg.USE_WARMUP:
@@ -783,56 +815,75 @@ def train_fusion(cfg, exp_dir):
     print("Entrenando modelo de fusión...")
     with timer("Fusión"):
         hist_f = fusion.fit(
-            train_ds, validation_data=val_ds,
+            train_ds,
+            validation_data=val_ds,
             epochs=cfg.FUSION_EPOCHS,
             steps_per_epoch=len(train_f) // cfg.BATCH_SIZE,
             validation_steps=len(val_f) // cfg.BATCH_SIZE,
-            callbacks=cbs, verbose=2,
+            callbacks=cbs,
+            verbose=2,
         )
     _move_model(guardar.path, fusion_path)
-    plot_history(hist_f, "Fusión",
-                 os.path.join(exp_dir, "training_history", "fusion_history.png"),
-                 total_epochs=cfg.FUSION_EPOCHS)
+    plot_history(
+        hist_f,
+        "Fusión",
+        os.path.join(exp_dir, "training_history", "fusion_history.png"),
+        total_epochs=cfg.FUSION_EPOCHS,
+    )
     with open(os.path.join(exp_dir, "training_history", "fusion_history.json"), "w") as f:
-        json.dump({"history": {k: [float(v) for v in vals]
-                               for k, vals in hist_f.history.items()},
-                   "total_epochs": cfg.FUSION_EPOCHS}, f, indent=2)
+        json.dump(
+            {
+                "history": {k: [float(v) for v in vals] for k, vals in hist_f.history.items()},
+                "total_epochs": cfg.FUSION_EPOCHS,
+            },
+            f,
+            indent=2,
+        )
 
     if cfg.FINE_TUNING_EPOCHS > 0:
         if model_type == "simple_cnn":
             for layer in fusion.layers:
                 if layer.name.startswith("feature_extractor_"):
                     layer.trainable = True
-        fusion.compile(optimizer=get_optimizer(cfg.OPTIMIZER_CHOICE, cfg.LEARNING_RATE / 10),
-                       loss=loss_fn, metrics=["mae"])
+        fusion.compile(
+            optimizer=get_optimizer(cfg.OPTIMIZER_CHOICE, cfg.LEARNING_RATE / 10), loss=loss_fn, metrics=["mae"]
+        )
         print("Fine-tuning fusión...")
         ft_ckpt = fusion_path + "_ft_ckpt"
         cbs_ft = [
-            tf.keras.callbacks.EarlyStopping(monitor="val_loss", patience=4,
-                                              restore_best_weights=True),
-            tf.keras.callbacks.ReduceLROnPlateau(monitor="val_loss", factor=0.5,
-                                                  patience=3, min_lr=1e-7),
+            tf.keras.callbacks.EarlyStopping(monitor="val_loss", patience=4, restore_best_weights=True),
+            tf.keras.callbacks.ReduceLROnPlateau(monitor="val_loss", factor=0.5, patience=3, min_lr=1e-7),
             SaveModelCallback(ft_ckpt, mejor=guardar.mejor),
         ]
         with timer("Fine-tuning"):
             hist_ft = fusion.fit(
-                train_ds, validation_data=val_ds,
+                train_ds,
+                validation_data=val_ds,
                 epochs=cfg.FINE_TUNING_EPOCHS,
                 steps_per_epoch=len(train_f) // cfg.BATCH_SIZE,
                 validation_steps=len(val_f) // cfg.BATCH_SIZE,
-                callbacks=cbs_ft, verbose=2,
+                callbacks=cbs_ft,
+                verbose=2,
             )
         if os.path.exists(ft_ckpt):
             _move_model(ft_ckpt, fusion_path)
         else:
             print("El ajuste fino no mejoró la fusión: se conserva la fusión.")
-        plot_history(hist_ft, "Fine-Tuning",
-                     os.path.join(exp_dir, "training_history", "fusion_ft.png"),
-                     total_epochs=cfg.FINE_TUNING_EPOCHS)
+        plot_history(
+            hist_ft,
+            "Fine-Tuning",
+            os.path.join(exp_dir, "training_history", "fusion_ft.png"),
+            total_epochs=cfg.FINE_TUNING_EPOCHS,
+        )
         with open(os.path.join(exp_dir, "training_history", "fusion_ft.json"), "w") as f:
-            json.dump({"history": {k: [float(v) for v in vals]
-                                   for k, vals in hist_ft.history.items()},
-                       "total_epochs": cfg.FINE_TUNING_EPOCHS}, f, indent=2)
+            json.dump(
+                {
+                    "history": {k: [float(v) for v in vals] for k, vals in hist_ft.history.items()},
+                    "total_epochs": cfg.FINE_TUNING_EPOCHS,
+                },
+                f,
+                indent=2,
+            )
 
     print("Fusión completada.")
 
@@ -862,8 +913,7 @@ def train_whole_hand(cfg, exp_dir):
     train_df, val_df = train_test_split(df, test_size=cfg.TEST_SPLIT, random_state=42)
 
     model = create_segment_model(cfg)
-    model.compile(optimizer=get_optimizer(cfg.OPTIMIZER_CHOICE, cfg.LEARNING_RATE),
-                  loss=loss_fn, metrics=["mae"])
+    model.compile(optimizer=get_optimizer(cfg.OPTIMIZER_CHOICE, cfg.LEARNING_RATE), loss=loss_fn, metrics=["mae"])
 
     train_ds = whole_hand_data_generator(train_df, cfg, augment=cfg.USE_AUGMENTATION)
     val_ds = whole_hand_data_generator(val_df, cfg, augment=False)
@@ -871,29 +921,37 @@ def train_whole_hand(cfg, exp_dir):
     # Fase 1: mismos hiperparámetros que la fase de segmento (NUM_LAYERS_UNFREEZE, LR, EPOCHS_SEGMENT)
     guardar = SaveModelCallback(model_path + "_ckpt")
     cbs = [
-        tf.keras.callbacks.EarlyStopping(monitor="val_loss", patience=4,
-                                          restore_best_weights=True),
-        tf.keras.callbacks.ReduceLROnPlateau(monitor="val_loss", factor=0.5,
-                                              patience=3, min_lr=1e-7, verbose=1),
+        tf.keras.callbacks.EarlyStopping(monitor="val_loss", patience=4, restore_best_weights=True),
+        tf.keras.callbacks.ReduceLROnPlateau(monitor="val_loss", factor=0.5, patience=3, min_lr=1e-7, verbose=1),
         guardar,
     ]
     print("Entrenando whole-hand (fase 1: backbone parcialmente descongelado)...")
     with timer("Whole-hand fase 1"):
         history = model.fit(
-            train_ds, validation_data=val_ds,
+            train_ds,
+            validation_data=val_ds,
             epochs=cfg.EPOCHS_SEGMENT,
             steps_per_epoch=len(train_df) // cfg.BATCH_SIZE,
             validation_steps=len(val_df) // cfg.BATCH_SIZE,
-            verbose=2, callbacks=cbs,
+            verbose=2,
+            callbacks=cbs,
         )
     _move_model(guardar.path, model_path)
-    plot_history(history, "Whole-Hand Fase 1",
-                 os.path.join(exp_dir, "training_history", "whole_hand_history.png"),
-                 total_epochs=cfg.EPOCHS_SEGMENT)
+    plot_history(
+        history,
+        "Whole-Hand Fase 1",
+        os.path.join(exp_dir, "training_history", "whole_hand_history.png"),
+        total_epochs=cfg.EPOCHS_SEGMENT,
+    )
     with open(os.path.join(exp_dir, "training_history", "whole_hand_history.json"), "w") as f:
-        json.dump({"history": {k: [float(v) for v in vals]
-                               for k, vals in history.history.items()},
-                   "total_epochs": cfg.EPOCHS_SEGMENT}, f, indent=2)
+        json.dump(
+            {
+                "history": {k: [float(v) for v in vals] for k, vals in history.history.items()},
+                "total_epochs": cfg.EPOCHS_SEGMENT,
+            },
+            f,
+            indent=2,
+        )
 
     # Fase 2: fine-tuning con todo el backbone descongelado a LR/10, espejo de la
     # fase de fine-tuning de la fusión (mismo patience/factor/min_lr).
@@ -901,36 +959,45 @@ def train_whole_hand(cfg, exp_dir):
         model = load_model(model_path, custom_objects=LOSS_MAP)
         for layer in model.layers:
             layer.trainable = True
-        model.compile(optimizer=get_optimizer(cfg.OPTIMIZER_CHOICE, cfg.LEARNING_RATE / 10),
-                      loss=loss_fn, metrics=["mae"])
+        model.compile(
+            optimizer=get_optimizer(cfg.OPTIMIZER_CHOICE, cfg.LEARNING_RATE / 10), loss=loss_fn, metrics=["mae"]
+        )
         print("Fine-tuning whole-hand (backbone completo descongelado)...")
         ft_ckpt = model_path + "_ft_ckpt"
         cbs_ft = [
-            tf.keras.callbacks.EarlyStopping(monitor="val_loss", patience=4,
-                                              restore_best_weights=True),
-            tf.keras.callbacks.ReduceLROnPlateau(monitor="val_loss", factor=0.5,
-                                                  patience=3, min_lr=1e-7),
+            tf.keras.callbacks.EarlyStopping(monitor="val_loss", patience=4, restore_best_weights=True),
+            tf.keras.callbacks.ReduceLROnPlateau(monitor="val_loss", factor=0.5, patience=3, min_lr=1e-7),
             SaveModelCallback(ft_ckpt, mejor=guardar.mejor),
         ]
         with timer("Whole-hand fine-tuning"):
             hist_ft = model.fit(
-                train_ds, validation_data=val_ds,
+                train_ds,
+                validation_data=val_ds,
                 epochs=cfg.FINE_TUNING_EPOCHS,
                 steps_per_epoch=len(train_df) // cfg.BATCH_SIZE,
                 validation_steps=len(val_df) // cfg.BATCH_SIZE,
-                verbose=2, callbacks=cbs_ft,
+                verbose=2,
+                callbacks=cbs_ft,
             )
         if os.path.exists(ft_ckpt):
             _move_model(ft_ckpt, model_path)
         else:
             print("El ajuste fino no mejoró la fase 1: se conserva la fase 1.")
-        plot_history(hist_ft, "Whole-Hand Fine-Tuning",
-                     os.path.join(exp_dir, "training_history", "whole_hand_ft.png"),
-                     total_epochs=cfg.FINE_TUNING_EPOCHS)
+        plot_history(
+            hist_ft,
+            "Whole-Hand Fine-Tuning",
+            os.path.join(exp_dir, "training_history", "whole_hand_ft.png"),
+            total_epochs=cfg.FINE_TUNING_EPOCHS,
+        )
         with open(os.path.join(exp_dir, "training_history", "whole_hand_ft.json"), "w") as f:
-            json.dump({"history": {k: [float(v) for v in vals]
-                                   for k, vals in hist_ft.history.items()},
-                       "total_epochs": cfg.FINE_TUNING_EPOCHS}, f, indent=2)
+            json.dump(
+                {
+                    "history": {k: [float(v) for v in vals] for k, vals in hist_ft.history.items()},
+                    "total_epochs": cfg.FINE_TUNING_EPOCHS,
+                },
+                f,
+                indent=2,
+            )
 
     print("Whole-hand completado.")
 
@@ -958,8 +1025,7 @@ def train_unified_cnn(cfg, exp_dir):
         df = df.sample(n=min(max_samples, len(df)), random_state=42).reset_index(drop=True)
     df = df.reset_index(drop=True)
 
-    sig = tuple(tf.TensorSpec((None, *cfg.IMAGE_SIZE, 3), tf.float32)
-                for _ in cfg.SEGMENTS_ORDER)
+    sig = tuple(tf.TensorSpec((None, *cfg.IMAGE_SIZE, 3), tf.float32) for _ in cfg.SEGMENTS_ORDER)
     if cfg.USE_GENDER:
         sig += (tf.TensorSpec((None, 1), tf.float32),)
 
@@ -974,10 +1040,8 @@ def train_unified_cnn(cfg, exp_dir):
 
     def make_callbacks(save_path):
         return [
-            tf.keras.callbacks.EarlyStopping(monitor="val_loss", patience=4,
-                                             restore_best_weights=True),
-            tf.keras.callbacks.ReduceLROnPlateau(monitor="val_loss", factor=0.5,
-                                                 patience=3, min_lr=1e-7, verbose=1),
+            tf.keras.callbacks.EarlyStopping(monitor="val_loss", patience=4, restore_best_weights=True),
+            tf.keras.callbacks.ReduceLROnPlateau(monitor="val_loss", factor=0.5, patience=3, min_lr=1e-7, verbose=1),
             SaveModelCallback(save_path),
         ]
 
@@ -990,13 +1054,14 @@ def train_unified_cnn(cfg, exp_dir):
         with timer(f"Unified CNN (CV {n_folds} folds)"):
             for fold, (train_idx, val_idx) in enumerate(kf.split(df)):
                 train_df = df.iloc[train_idx].copy().reset_index(drop=True)
-                val_df   = df.iloc[val_idx].copy().reset_index(drop=True)
+                val_df = df.iloc[val_idx].copy().reset_index(drop=True)
                 fold_path = os.path.join(models_dir, f"unified_fold{fold}")
 
                 print(f"Entrenando unified CNN — Fold {fold + 1}/{n_folds}")
                 model = create_unified_cnn_model(cfg)
-                model.compile(optimizer=get_optimizer(cfg.OPTIMIZER_CHOICE, cfg.LEARNING_RATE),
-                              loss=loss_fn, metrics=["mae"])
+                model.compile(
+                    optimizer=get_optimizer(cfg.OPTIMIZER_CHOICE, cfg.LEARNING_RATE), loss=loss_fn, metrics=["mae"]
+                )
 
                 history = model.fit(
                     make_ds(train_df, cfg.USE_AUGMENTATION),
@@ -1009,30 +1074,36 @@ def train_unified_cnn(cfg, exp_dir):
                 )
 
                 best_epoch_val_loss = min(history.history["val_loss"])
-                best_epoch_val_mae  = history.history["val_mae"][
-                    history.history["val_loss"].index(best_epoch_val_loss)]
-                fold_results.append({
-                    "fold": fold,
-                    "val_loss": best_epoch_val_loss,
-                    "val_mae": best_epoch_val_mae,
-                    "history": {k: [float(v) for v in vals]
-                                for k, vals in history.history.items()},
-                    "total_epochs": cfg.EPOCHS_SEGMENT,
-                })
-                plot_history(history, f"Unified CNN Fold {fold + 1}",
-                             os.path.join(history_dir, f"unified_fold{fold}_history.png"),
-                             total_epochs=cfg.EPOCHS_SEGMENT)
+                best_epoch_val_mae = history.history["val_mae"][history.history["val_loss"].index(best_epoch_val_loss)]
+                fold_results.append(
+                    {
+                        "fold": fold,
+                        "val_loss": best_epoch_val_loss,
+                        "val_mae": best_epoch_val_mae,
+                        "history": {k: [float(v) for v in vals] for k, vals in history.history.items()},
+                        "total_epochs": cfg.EPOCHS_SEGMENT,
+                    }
+                )
+                plot_history(
+                    history,
+                    f"Unified CNN Fold {fold + 1}",
+                    os.path.join(history_dir, f"unified_fold{fold}_history.png"),
+                    total_epochs=cfg.EPOCHS_SEGMENT,
+                )
 
                 if best_epoch_val_loss < best_val_loss:
                     best_val_loss = best_epoch_val_loss
                     best_fold_path = fold_path
 
         mean_mae = float(np.mean([r["val_mae"] for r in fold_results]))
-        std_mae  = float(np.std([r["val_mae"] for r in fold_results]))
-        best_fold_idx = int(min(range(len(fold_results)),
-                                key=lambda i: fold_results[i]["val_loss"]))
-        cv_metrics = {"folds": fold_results, "mean_val_mae": mean_mae,
-                      "std_val_mae": std_mae, "best_fold": best_fold_idx}
+        std_mae = float(np.std([r["val_mae"] for r in fold_results]))
+        best_fold_idx = int(min(range(len(fold_results)), key=lambda i: fold_results[i]["val_loss"]))
+        cv_metrics = {
+            "folds": fold_results,
+            "mean_val_mae": mean_mae,
+            "std_val_mae": std_mae,
+            "best_fold": best_fold_idx,
+        }
         with open(os.path.join(history_dir, "unified_cv_metrics.json"), "w") as f:
             json.dump(cv_metrics, f, indent=2)
 
@@ -1043,15 +1114,16 @@ def train_unified_cnn(cfg, exp_dir):
         else:
             shutil.copy2(best_fold_path, unified_path)
 
-        print(f"\nCV Unified CNN: MAE={mean_mae:.2f}±{std_mae:.2f} | "
-              f"Mejor fold={best_fold_idx} (val_loss={best_val_loss:.4f})")
+        print(
+            f"\nCV Unified CNN: MAE={mean_mae:.2f}±{std_mae:.2f} | "
+            f"Mejor fold={best_fold_idx} (val_loss={best_val_loss:.4f})"
+        )
         print("Unified CNN completado (CV).")
 
     else:
         train_df, val_df = train_test_split(df, test_size=cfg.TEST_SPLIT, random_state=42)
         model = create_unified_cnn_model(cfg)
-        model.compile(optimizer=get_optimizer(cfg.OPTIMIZER_CHOICE, cfg.LEARNING_RATE),
-                      loss=loss_fn, metrics=["mae"])
+        model.compile(optimizer=get_optimizer(cfg.OPTIMIZER_CHOICE, cfg.LEARNING_RATE), loss=loss_fn, metrics=["mae"])
 
         unified_ckpt = unified_path + "_ckpt"
         print("Entrenando unified CNN...")
@@ -1066,13 +1138,18 @@ def train_unified_cnn(cfg, exp_dir):
                 verbose=2,
             )
         _move_model(unified_ckpt, unified_path)
-        plot_history(history, "Unified CNN",
-                     os.path.join(history_dir, "unified_history.png"),
-                     total_epochs=cfg.EPOCHS_SEGMENT)
+        plot_history(
+            history, "Unified CNN", os.path.join(history_dir, "unified_history.png"), total_epochs=cfg.EPOCHS_SEGMENT
+        )
         with open(os.path.join(history_dir, "unified_history.json"), "w") as f:
-            json.dump({"history": {k: [float(v) for v in vals]
-                                   for k, vals in history.history.items()},
-                       "total_epochs": cfg.EPOCHS_SEGMENT}, f, indent=2)
+            json.dump(
+                {
+                    "history": {k: [float(v) for v in vals] for k, vals in history.history.items()},
+                    "total_epochs": cfg.EPOCHS_SEGMENT,
+                },
+                f,
+                indent=2,
+            )
         print("Unified CNN completado.")
 
 
@@ -1081,8 +1158,7 @@ def train_unified_cnn(cfg, exp_dir):
 # ============================================================
 def parse_args():
     parser = argparse.ArgumentParser(description="Entrenamiento bone age predictor")
-    parser.add_argument("--experiment", type=int, required=True,
-                        help="Número de experimento (ej: 26)")
+    parser.add_argument("--experiment", type=int, required=True, help="Número de experimento (ej: 26)")
     return parser.parse_args()
 
 
@@ -1102,11 +1178,18 @@ def main():
     print(f"Experimento: {args.experiment} → {exp_dir}")
     if hasattr(cfg, "SEED"):  # experimentos repetibles (T5): registro de con qué se entrena
         csv = ruta_del_proyecto(getattr(cfg, "DATASET_PATH", TRAINING_CSV), PROJECT_ROOT)
-        registro = registrar(exp_dir, PROJECT_ROOT, cfg, csv,
-                             get_segmentation_model_path(getattr(cfg, "SEGMENTATION_MODEL", None)),
-                             pd.read_csv(csv).query("@cfg.AGE_RANGE[0] <= boneage <= @cfg.AGE_RANGE[1]")["id"].tolist())
-        print(f"Registro: semilla {registro['semilla']}, {registro['n_imagenes']} imágenes "
-              f"({registro['imagenes_faltantes']} faltan), huella {registro['imagenes_sha256'][:12]}")
+        registro = registrar(
+            exp_dir,
+            PROJECT_ROOT,
+            cfg,
+            csv,
+            get_segmentation_model_path(getattr(cfg, "SEGMENTATION_MODEL", None)),
+            pd.read_csv(csv).query("@cfg.AGE_RANGE[0] <= boneage <= @cfg.AGE_RANGE[1]")["id"].tolist(),
+        )
+        print(
+            f"Registro: semilla {registro['semilla']}, {registro['n_imagenes']} imágenes "
+            f"({registro['imagenes_faltantes']} faltan), huella {registro['imagenes_sha256'][:12]}"
+        )
 
     model_type = getattr(cfg, "MODEL_TYPE", "backbone")
 
@@ -1120,8 +1203,7 @@ def main():
             train_whole_hand(cfg, exp_dir)
     else:
         models_dir = os.path.join(exp_dir, "models")
-        pendientes = [seg for seg in cfg.SEGMENTS_ORDER
-                      if not os.path.exists(os.path.join(models_dir, f"{seg}_model"))]
+        pendientes = [seg for seg in cfg.SEGMENTS_ORDER if not os.path.exists(os.path.join(models_dir, f"{seg}_model"))]
 
         if pendientes:
             with timer("Entrenamiento de segmentos"):

@@ -3,6 +3,7 @@ Utilidad para cargar la configuración de un experimento.
 Cada experimento vive en experiments/<idx>/config.py y define
 exclusivamente hiperparámetros; las rutas vienen de config/paths.py.
 """
+
 import os
 import sys
 import importlib.util

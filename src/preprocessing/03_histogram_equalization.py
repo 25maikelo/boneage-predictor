@@ -9,6 +9,7 @@ Salida:   data/images/equalized/
 Uso:
     python src/preprocessing/03_histogram_equalization.py
 """
+
 import os
 import sys
 import time

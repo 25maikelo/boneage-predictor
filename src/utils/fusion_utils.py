@@ -1,6 +1,7 @@
 """
 Capas personalizadas para el modelo de fusión.
 """
+
 import tensorflow as tf
 from tensorflow.keras.layers import Dense, Softmax, Reshape
 
@@ -18,11 +19,11 @@ class AttentionFusion(tf.keras.layers.Layer):
         self.reshape2 = Reshape((num_segments, 1))
 
     def call(self, inputs):
-        concatenated = tf.stack(inputs, axis=1)           # (batch, num_seg, feat_dim)
-        logits = self.dense(concatenated)                  # (batch, num_seg, 1)
-        logits = self.reshape1(logits)                     # (batch, num_seg)
-        weights = self.softmax(logits)                     # (batch, num_seg)
-        weights_exp = self.reshape2(weights)               # (batch, num_seg, 1)
+        concatenated = tf.stack(inputs, axis=1)  # (batch, num_seg, feat_dim)
+        logits = self.dense(concatenated)  # (batch, num_seg, 1)
+        logits = self.reshape1(logits)  # (batch, num_seg)
+        weights = self.softmax(logits)  # (batch, num_seg)
+        weights_exp = self.reshape2(weights)  # (batch, num_seg, 1)
         weighted = concatenated * weights_exp
         fused = tf.reduce_sum(weighted, axis=1)
         return fused, weights
@@ -41,9 +42,7 @@ class SavedModelWrapper(tf.keras.layers.Layer):
         self.saved_model = tf.saved_model.load(saved_model_path)
         self.infer = self.saved_model.signatures.get("serving_default")
         if self.infer is None:
-            raise ValueError(
-                f"El SavedModel en {saved_model_path} no tiene la firma 'serving_default'"
-            )
+            raise ValueError(f"El SavedModel en {saved_model_path} no tiene la firma 'serving_default'")
         self.input_key = list(self.infer.structured_input_signature[1].keys())[0]
 
     def call(self, inputs):

@@ -15,6 +15,7 @@ Reglas:
 Excepción explícita: un comentario `# check: ignore[regla] motivo` en la línea señalada la omite.
 El motivo es obligatorio; sin él la excepción no cuenta.
 """
+
 import ast
 import os
 import re
@@ -81,7 +82,9 @@ def check_python(rel, source, preproc_names):
             if name == "createCLAHE":
                 literal = [k.arg for k in n.keywords if isinstance(k.value, (ast.Constant, ast.Tuple))]
                 if literal or any(isinstance(a, (ast.Constant, ast.Tuple)) for a in n.args):
-                    out.append((n.lineno, "param-preproc", "createCLAHE con valores literales: usar config/preprocessing.py"))
+                    out.append(
+                        (n.lineno, "param-preproc", "createCLAHE con valores literales: usar config/preprocessing.py")
+                    )
     if rel != PREPROC_CONFIG:
         for n in tree.body:
             if isinstance(n, ast.Assign):

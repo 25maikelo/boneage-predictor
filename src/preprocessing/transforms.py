@@ -5,6 +5,7 @@ Dos variantes:
     maestria  la anterior, con la que se obtuvieron los resultados publicados; solo para reproducirlos
 Cada modelo se evalúa con la variante con la que se entrenó. Los parámetros están en config/preprocessing.py.
 """
+
 import cv2
 import numpy as np
 
@@ -15,8 +16,12 @@ def _caja_de_la_mano(img, blur_kernel, kernel_size, dilation_iters):
     """minAreaRect del contorno más grande (Otsu, invertido si lo blanco toca el borde), o None."""
     blur = cv2.GaussianBlur(img, blur_kernel, 0)
     _, thresh = cv2.threshold(blur, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
-    if (np.any(thresh[0, :] == 255) or np.any(thresh[-1, :] == 255) or
-            np.any(thresh[:, 0] == 255) or np.any(thresh[:, -1] == 255)):
+    if (
+        np.any(thresh[0, :] == 255)
+        or np.any(thresh[-1, :] == 255)
+        or np.any(thresh[:, 0] == 255)
+        or np.any(thresh[:, -1] == 255)
+    ):
         thresh = cv2.bitwise_not(thresh)
     dilated = cv2.dilate(thresh, np.ones(kernel_size, np.uint8), iterations=dilation_iters)
     contours, _ = cv2.findContours(dilated, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
@@ -66,8 +71,9 @@ def recortar_actual(img):
 
 def recortar_maestria(img):
     """Recorte anterior a C04 y C05, con sus defectos a propósito: no corregir."""
-    rect = _caja_de_la_mano(img, cfg.MAESTRIA_GAUSSIAN_BLUR_KERNEL, cfg.MAESTRIA_DILATION_KERNEL_SIZE,
-                            cfg.MAESTRIA_DILATION_ITERATIONS)
+    rect = _caja_de_la_mano(
+        img, cfg.MAESTRIA_GAUSSIAN_BLUR_KERNEL, cfg.MAESTRIA_DILATION_KERNEL_SIZE, cfg.MAESTRIA_DILATION_ITERATIONS
+    )
     if rect is None:
         return img
     (w_rect, h_rect), angle = rect[1], rect[-1]
@@ -101,10 +107,10 @@ def ecualizar_actual(img):
 
 def ecualizar_maestria(img):
     """Ecualización anterior a C02 y C06, con sus defectos a propósito: no corregir."""
-    blended = _clahe_mezclado(img, cfg.MAESTRIA_CLAHE_CLIP_LIMIT, cfg.MAESTRIA_CLAHE_TILE_GRID_SIZE,
-                              cfg.MAESTRIA_BLEND_CLAHE_WEIGHT)
-    return cv2.convertScaleAbs(blended, alpha=cfg.MAESTRIA_FINAL_CONTRAST_ALPHA,
-                               beta=cfg.MAESTRIA_FINAL_CONTRAST_BETA)
+    blended = _clahe_mezclado(
+        img, cfg.MAESTRIA_CLAHE_CLIP_LIMIT, cfg.MAESTRIA_CLAHE_TILE_GRID_SIZE, cfg.MAESTRIA_BLEND_CLAHE_WEIGHT
+    )
+    return cv2.convertScaleAbs(blended, alpha=cfg.MAESTRIA_FINAL_CONTRAST_ALPHA, beta=cfg.MAESTRIA_FINAL_CONTRAST_BETA)
 
 
 VARIANTES = {

@@ -2,6 +2,7 @@
 
 TensorFlow se importa dentro de cada función: tarda minutos en el clúster y las demás no lo necesitan.
 """
+
 import argparse
 import os
 
@@ -18,6 +19,7 @@ from src.preprocessing.transforms import VARIANTES
 # ─── TensorFlow y modelos ────────────────────────────────────────────────────
 def setup_gpu():
     import tensorflow as tf  # noqa: PLC0415
+
     gpus = tf.config.list_physical_devices("GPU")
     if gpus:
         for gpu in gpus:
@@ -31,12 +33,14 @@ def get_optimizer(choice, lr):
     """Es la versión de 06. Las copias de 07–10 no conocían "adamw" y usaban Adam; ahí el optimizador solo
     sirve para compilar y no cambia las predicciones."""
     import tensorflow as tf  # noqa: PLC0415
+
     c = (choice or "").lower()
     if c == "sgd":
         return tf.keras.optimizers.SGD(learning_rate=lr, momentum=0.9)
     if c == "adamw":
         try:
             from tensorflow_addons.optimizers import AdamW  # noqa: PLC0415
+
             return AdamW(learning_rate=lr, weight_decay=1e-4)
         except ImportError:
             print("AdamW no disponible, usando Adam")
@@ -77,6 +81,7 @@ def load_prediction_models(cfg, exp_dir, regiones=True):
 def load_all_models(cfg, exp_dir, regiones=True):
     """(segmentador, modelos por región, modelo final)."""
     from tensorflow.keras.models import load_model  # noqa: PLC0415
+
     seg_path = get_segmentation_model_path(getattr(cfg, "SEGMENTATION_MODEL", None))
     print(f"Modelo de segmentación: {seg_path}")
     return (load_model(seg_path, compile=False), *load_prediction_models(cfg, exp_dir, regiones))
@@ -93,8 +98,10 @@ def _predict_mask(img, model):
 
 def _isolate(img, mask, segments_order):
     orig3 = cv2.cvtColor(img, cv2.COLOR_GRAY2BGR)
-    return {name: np.where((mask == cid)[:, :, None], orig3, 0).astype(np.uint8)
-            for cid, name in enumerate(segments_order, start=1)}
+    return {
+        name: np.where((mask == cid)[:, :, None], orig3, 0).astype(np.uint8)
+        for cid, name in enumerate(segments_order, start=1)
+    }
 
 
 def segment_spatial(img, model, segments_order):
@@ -118,8 +125,9 @@ def segment_crop_bbox(img, model, segments_order, padding_ratio=0.15):
         y0, y1 = int(ys.min()), int(ys.max())
         pad_x = int(round((x1 - x0 + 1) * padding_ratio))
         pad_y = int(round((y1 - y0 + 1) * padding_ratio))
-        segments[name] = segments[name][max(0, y0 - pad_y):min(h0 - 1, y1 + pad_y) + 1,
-                                        max(0, x0 - pad_x):min(w0 - 1, x1 + pad_x) + 1]
+        segments[name] = segments[name][
+            max(0, y0 - pad_y) : min(h0 - 1, y1 + pad_y) + 1, max(0, x0 - pad_x) : min(w0 - 1, x1 + pad_x) + 1
+        ]
     return segments
 
 
@@ -140,8 +148,12 @@ def validation_parser(descripcion):
     """Argumentos comunes de 07, 08 y 10."""
     parser = argparse.ArgumentParser(description=descripcion)
     parser.add_argument("--experiment", type=int, required=True)
-    parser.add_argument("--preproc", choices=sorted(VARIANTES), default="actual",
-                        help="Preprocesamiento: el mismo con el que se entrenó el modelo")
+    parser.add_argument(
+        "--preproc",
+        choices=sorted(VARIANTES),
+        default="actual",
+        help="Preprocesamiento: el mismo con el que se entrenó el modelo",
+    )
     return parser
 
 
@@ -153,8 +165,13 @@ def datos_de_validacion(rows, trues, preds, failed, preproc, segmentador):
         "trues": [float(v) for v in trues],
         "preds": [float(v) for v in preds],
     }
-    summary = {"processed": len(rows), "failed": len(failed), "mae": float(mae) if preds else None,
-               "preproc": preproc, "segmentador": segmentador}
+    summary = {
+        "processed": len(rows),
+        "failed": len(failed),
+        "mae": float(mae) if preds else None,
+        "preproc": preproc,
+        "segmentador": segmentador,
+    }
     return mae, scatter, summary
 
 
@@ -164,7 +181,7 @@ def parse_age_to_months(age_str):
         return np.nan
     if isinstance(age_str, (int, float)):
         return float(age_str) * 12 if age_str <= 20 else float(age_str)
-    s = str(age_str).replace('"', '').strip()
+    s = str(age_str).replace('"', "").strip()
     try:
         if "," in s:
             y, m = s.split(",")
@@ -178,6 +195,7 @@ def parse_age_to_months(age_str):
 # ─── Saliencia y figuras ─────────────────────────────────────────────────────
 def compute_saliency_map(model, inputs):
     import tensorflow as tf  # noqa: PLC0415
+
     img_t = inputs[0]
     with tf.GradientTape() as tape:
         tape.watch(img_t)
@@ -199,32 +217,48 @@ def overlay_masked(base_img, heatmap, alpha=0.4):
 
 def create_sample_table(text, img, path, fontsize=16):
     fig, ax = plt.subplots(1, 2, figsize=(10, 5))
-    ax[0].axis("off"); ax[0].text(0.5, 0.5, text, ha="center", va="center", fontsize=fontsize, wrap=True)
-    ax[1].axis("off"); ax[1].imshow(cv2.cvtColor(img, cv2.COLOR_BGR2RGB))
-    plt.tight_layout(); plt.savefig(path, bbox_inches="tight"); plt.close(fig)
+    ax[0].axis("off")
+    ax[0].text(0.5, 0.5, text, ha="center", va="center", fontsize=fontsize, wrap=True)
+    ax[1].axis("off")
+    ax[1].imshow(cv2.cvtColor(img, cv2.COLOR_BGR2RGB))
+    plt.tight_layout()
+    plt.savefig(path, bbox_inches="tight")
+    plt.close(fig)
 
 
 def pastel_de_sexo(values, labels):
     """Pastel de sexo con el estilo de las validaciones, en los ejes actuales (también lo usa generate_plots)."""
     _, texts, autotexts = plt.pie(
-        values, labels=labels, autopct="%1.1f%%", startangle=90,
-        colors=[cm.tab10(0), cm.tab10(1)], textprops={"fontsize": 14}
+        values,
+        labels=labels,
+        autopct="%1.1f%%",
+        startangle=90,
+        colors=[cm.tab10(0), cm.tab10(1)],
+        textprops={"fontsize": 14},
     )
-    for t in texts: t.set_fontsize(16)
-    for at in autotexts: at.set_fontsize(15); at.set_color("white"); at.set_weight("bold")
+    for t in texts:
+        t.set_fontsize(16)
+    for at in autotexts:
+        at.set_fontsize(15)
+        at.set_color("white")
+        at.set_weight("bold")
 
 
 def plot_gender_pie(gender_counts, path):
     plt.figure(figsize=(5, 5))
     pastel_de_sexo(gender_counts.values, gender_counts.index)
     plt.title("Distribución de Sexo (Validación)", fontsize=16, weight="bold")
-    plt.tight_layout(); plt.savefig(path); plt.close()
+    plt.tight_layout()
+    plt.savefig(path)
+    plt.close()
 
 
 def plot_summary_table(summary_data, titulo, path):
-    fig, ax = plt.subplots(figsize=(9, 3)); ax.axis("off")
+    fig, ax = plt.subplots(figsize=(9, 3))
+    ax.axis("off")
     tbl = ax.table(cellText=summary_data, cellLoc="center", loc="center", colWidths=[0.36, 0.24])
-    tbl.auto_set_font_size(False); tbl.set_fontsize(16)
+    tbl.auto_set_font_size(False)
+    tbl.set_fontsize(16)
     for i in range(len(summary_data)):
         for j in range(2):
             cell = tbl[(i, j)]
@@ -234,4 +268,6 @@ def plot_summary_table(summary_data, titulo, path):
             cell.set_edgecolor("#112d4e")
     tbl.scale(1.3, 1.7)
     plt.title(titulo, fontsize=19, weight="bold", color="#112d4e", pad=18)
-    plt.tight_layout(); plt.savefig(path, bbox_inches="tight"); plt.close(fig)
+    plt.tight_layout()
+    plt.savefig(path, bbox_inches="tight")
+    plt.close(fig)

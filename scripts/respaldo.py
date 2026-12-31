@@ -6,6 +6,7 @@ rclone para subir. Las versiones quedan en respaldo/ (fuera de git) y en DESTINO
   python scripts/respaldo.py copiar [paquete ...] [--sin-subir]   sin paquetes: los AUTOMATICOS
   python scripts/respaldo.py comprobar <archivo.zip>
 """
+
 import argparse
 import datetime as dt
 import hashlib
@@ -23,14 +24,28 @@ DIAS_AVISO = 9
 MANIFIESTO = "MANIFIESTO.json"
 
 PAQUETES = {
-    "resultados": ["experiments", "models/hand-detector/hand-detector_00", "models/hand-detector/hand-detector_34",
-                   "data/training", "data/validation", "data/hand-detector", "presentaciones", "bibliografia"],
+    "resultados": [
+        "experiments",
+        "models/hand-detector/hand-detector_00",
+        "models/hand-detector/hand-detector_34",
+        "data/training",
+        "data/validation",
+        "data/hand-detector",
+        "presentaciones",
+        "bibliografia",
+    ],
     "cohorte_mexicana": ["data/mex-validation"],
     "base": ["data/images/raw", "data/images/maestria_2026-06"],
 }
 AUTOMATICOS = ("resultados", "cohorte_mexicana")
-COMPLETOS = ("experiments/27/", "experiments/57/", "experiments/100/", "experiments/101/",
-             "experiments/102/", "experiments/103/")  # el resto, sin pesos
+COMPLETOS = (
+    "experiments/27/",
+    "experiments/57/",
+    "experiments/100/",
+    "experiments/101/",
+    "experiments/102/",
+    "experiments/103/",
+)  # el resto, sin pesos
 PESOS = (".keras", ".h5", ".pb", ".index", ".data-00000-of-00001")
 
 
@@ -45,8 +60,11 @@ def archivos(root, paquete):
         for carpeta, subs, nombres in os.walk(os.path.join(root, base), onerror=_falla):
             subs[:] = [s for s in subs if s != "__pycache__"]
             rutas += [os.path.relpath(os.path.join(carpeta, n), root) for n in nombres]
-    return sorted(r for r in rutas if not r.startswith("experiments/") or r.startswith(COMPLETOS)
-                  or not (r.endswith(PESOS) or "/models/" in r))
+    return sorted(
+        r
+        for r in rutas
+        if not r.startswith("experiments/") or r.startswith(COMPLETOS) or not (r.endswith(PESOS) or "/models/" in r)
+    )
 
 
 def _huella(root, rutas):
@@ -115,8 +133,20 @@ def armar(root, paquete, ahora=None):
                 info.compress_type = zipfile.ZIP_DEFLATED
                 with open(os.path.join(root, r), "rb") as f, z.open(info, "w", force_zip64=True) as g:
                     sumas[r] = _sha256(f, g)
-            z.writestr(MANIFIESTO, json.dumps({"paquete": paquete, "fecha": ahora.isoformat(), "commit": commit,
-                                               "huella": huella, "archivos": sumas}, indent=1, ensure_ascii=False))
+            z.writestr(
+                MANIFIESTO,
+                json.dumps(
+                    {
+                        "paquete": paquete,
+                        "fecha": ahora.isoformat(),
+                        "commit": commit,
+                        "huella": huella,
+                        "archivos": sumas,
+                    },
+                    indent=1,
+                    ensure_ascii=False,
+                ),
+            )
         with open(parcial, "rb") as f, open(parcial + ".sha256", "w", encoding="utf-8") as g:
             g.write(f"{_sha256(f)}  {nombre}\n")
         comprobar(parcial)
@@ -133,6 +163,7 @@ def armar(root, paquete, ahora=None):
 
 
 # ---- Drive ------------------------------------------------------------------------------------------
+
 
 def rclone(*args):
     ejecutable = shutil.which("rclone") or os.path.expanduser("~/.local/bin/rclone")  # cron no carga el PATH
@@ -166,6 +197,7 @@ def subir(root, paquete, nombre, estado):
 
 
 # ---- Estado y aviso ---------------------------------------------------------------------------------
+
 
 def leer_estado(root):
     try:

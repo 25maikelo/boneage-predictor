@@ -24,6 +24,7 @@ Uso:
     python src/preprocessing/04_segment_images.py --mode cropped --padding 0.15
     python src/preprocessing/04_segment_images.py --mode both
 """
+
 import argparse
 import os
 import sys
@@ -38,13 +39,17 @@ os.environ["TF_CPP_MIN_LOG_LEVEL"] = "3"
 import cv2
 import numpy as np
 import tensorflow as tf
+
 tf.get_logger().setLevel("ERROR")
 
 from tensorflow.keras.models import load_model
 
 from config.paths import (
-    EQUALIZED_IMAGES_DIR, MASKS_DIR,
-    SEGMENTED_IMAGES_DIR, SEGMENTED_CROPPED_IMAGES_DIR, get_segmentation_model_path
+    EQUALIZED_IMAGES_DIR,
+    MASKS_DIR,
+    SEGMENTED_IMAGES_DIR,
+    SEGMENTED_CROPPED_IMAGES_DIR,
+    get_segmentation_model_path,
 )
 from config.segmentation import HAND_DETECTOR_RUN
 from src.utils.common import setup_gpu
@@ -66,8 +71,7 @@ def apply_mask_preserve_position(original_image, mask, background_color=(0, 0, 0
         original_image = cv2.cvtColor(original_image, cv2.COLOR_GRAY2BGR)
     mask_uint8 = (mask * 255).astype(np.uint8)
     mask_3ch = cv2.merge([mask_uint8, mask_uint8, mask_uint8])
-    return np.where(mask_3ch == 255, original_image,
-                    np.array(background_color, dtype=np.uint8)).astype(np.uint8)
+    return np.where(mask_3ch == 255, original_image, np.array(background_color, dtype=np.uint8)).astype(np.uint8)
 
 
 def apply_mask_crop_bbox(original_image, mask, padding_ratio=0.15, background_color=(0, 0, 0)):
@@ -95,7 +99,7 @@ def apply_mask_crop_bbox(original_image, mask, padding_ratio=0.15, background_co
     y1 = min(h - 1, y1 + pad_y)
 
     masked = apply_mask_preserve_position(original_image, mask, background_color)
-    return masked[y0:y1 + 1, x0:x1 + 1]
+    return masked[y0 : y1 + 1, x0 : x1 + 1]
 
 
 def segment_image(img_gray, model, modes=("spatial",), padding_ratio=0.15):
@@ -148,10 +152,7 @@ def procesar_todas(model, modes, padding_ratio):
 
         # Guardar máscara (una sola vez, independiente del modo)
         max_val = pred_mask.max() if pred_mask.max() > 0 else 1
-        cv2.imwrite(
-            os.path.join(MASKS_DIR, f"{image_id}.png"),
-            (pred_mask * 255 // max_val).astype(np.uint8)
-        )
+        cv2.imwrite(os.path.join(MASKS_DIR, f"{image_id}.png"), (pred_mask * 255 // max_val).astype(np.uint8))
 
         # Guardar segmentos por cada modo solicitado, en su directorio independiente
         for mode in modes:
@@ -169,13 +170,17 @@ def procesar_todas(model, modes, padding_ratio):
 def parse_args():
     parser = argparse.ArgumentParser()
     parser.add_argument(
-        "--mode", choices=["spatial", "cropped", "both"], default="spatial",
+        "--mode",
+        choices=["spatial", "cropped", "both"],
+        default="spatial",
         help="spatial=mantiene posición original (default, comportamiento histórico); "
-             "cropped=recorta al bounding box del segmento; both=genera ambas variantes"
+        "cropped=recorta al bounding box del segmento; both=genera ambas variantes",
     )
     parser.add_argument(
-        "--padding", type=float, default=0.15,
-        help="Padding relativo al bounding box para el modo 'cropped' (default 0.15 = 15%%)"
+        "--padding",
+        type=float,
+        default=0.15,
+        help="Padding relativo al bounding box para el modo 'cropped' (default 0.15 = 15%%)",
     )
     return parser.parse_args()
 

@@ -204,14 +204,19 @@ def create_sample_table(text, img, path, fontsize=16):
     plt.tight_layout(); plt.savefig(path, bbox_inches="tight"); plt.close(fig)
 
 
-def plot_gender_pie(gender_counts, path):
-    plt.figure(figsize=(5, 5))
+def pastel_de_sexo(values, labels):
+    """Pastel de sexo con el estilo de las validaciones, en los ejes actuales (también lo usa generate_plots)."""
     _, texts, autotexts = plt.pie(
-        gender_counts.values, labels=gender_counts.index, autopct="%1.1f%%", startangle=90,
+        values, labels=labels, autopct="%1.1f%%", startangle=90,
         colors=[cm.tab10(0), cm.tab10(1)], textprops={"fontsize": 14}
     )
     for t in texts: t.set_fontsize(16)
     for at in autotexts: at.set_fontsize(15); at.set_color("white"); at.set_weight("bold")
+
+
+def plot_gender_pie(gender_counts, path):
+    plt.figure(figsize=(5, 5))
+    pastel_de_sexo(gender_counts.values, gender_counts.index)
     plt.title("Distribución de Sexo (Validación)", fontsize=16, weight="bold")
     plt.tight_layout(); plt.savefig(path); plt.close()
 

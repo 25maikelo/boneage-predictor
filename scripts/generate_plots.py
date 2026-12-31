@@ -441,15 +441,9 @@ def _generate_validation_plots(folder, L, suffix, is_mex=False):
                  "Male": L["male"], "Female": L["female"]}
         labels = [remap.get(k, k) for k in gender]
         values = list(gender.values())
-        import matplotlib.cm as cm
+        from src.utils.common import pastel_de_sexo
         fig, ax = plt.subplots(figsize=(5, 5))
-        patches, texts, autotexts = ax.pie(
-            values, labels=labels, autopct="%1.1f%%", startangle=90,
-            colors=[cm.tab10(0), cm.tab10(1)], textprops={"fontsize": 14}
-        )
-        for t in texts: t.set_fontsize(16)
-        for at in autotexts:
-            at.set_fontsize(15); at.set_color("white"); at.set_weight("bold")
+        pastel_de_sexo(values, labels)
         ax.set_title(L["gender_dist"], fontsize=16, weight="bold")
         plt.tight_layout()
         out = os.path.join(folder, f"sexo_pastel_validacion_{suffix}.png")

@@ -372,7 +372,7 @@
 | Campo | Valor |
 |---|---|
 | **ID** | T27 |
-| **Estado** | ⬜ Pendiente |
+| **Estado** | ✅ Terminada |
 | **Requisitos** | R3.3 |
 | **Objetivo** | Que la copia semanal vuelva a completarse. El 2026-12-20 se cortó la red mientras se borraba en Drive la versión del 16: se borró su `.sha256`, pero no el `.zip`. Desde el 2026-12-27, cada domingo el script vuelve a pedir que se borre ese `.sha256`, rclone responde "no existe" y la copia se marca como fallida, aunque el paquete nuevo ya subió y se comprobó. En Drive quedan 4 versiones de `resultados` en vez de 2. |
 | **Criterios de terminado** | Al borrar en Drive una versión vieja, un archivo que ya no existe cuenta como borrado; cualquier otro error de rclone sigue siendo un fallo<br>Una limpieza que falló a medias se completa en la siguiente corrida, sin volver a subir nada<br>Siguen sin borrarse paquetes ajenos al script, y nada si falla la comprobación del nuevo<br>Corrida real: el panel deja de avisar del fallo y en Drive quedan las dos últimas versiones de `resultados` (las demás van a la papelera de Drive, 30 días) |

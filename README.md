@@ -405,9 +405,9 @@ Finalizado: 2026-03-11 15:42:00
 |---|---|---|
 | `resultados` | Todos los experimentos sin pesos, los exps 27 y 57 completos, los segmentadores `hand-detector_00` (artículo) y `hand-detector_34` (actual), los CSV, los datos del detector, presentaciones y bibliografía | Cada semana |
 | `cohorte_mexicana` | `data/mex-validation` | Cada semana |
-| `base` | Imágenes originales y las procesadas de la maestría | Solo al pedirlo |
+| `base` | Imágenes originales y las procesadas de la maestría | Solo al pedirlo (última: 2026-12-31, 17.6 GB) |
 
-Si nada cambió, no se crea un paquete nuevo. Se conservan las dos últimas versiones en el clúster y en Drive; las anteriores pasan a la papelera de Drive, donde ocupan espacio hasta 30 días. El panel de fichas avisa si la copia falla o lleva más de 9 días sin completarse.
+Si nada cambió, no se crea un paquete nuevo, y uno ya comprobado en Drive no se vuelve a subir. Se conservan las dos últimas versiones en el clúster y en Drive; las anteriores pasan a la papelera de Drive, donde ocupan espacio hasta 30 días. Si la limpieza se corta a medias, se completa en la siguiente copia (T27). El panel de fichas avisa si la copia falla o lleva más de 9 días sin completarse.
 
 ```bash
 python scripts/respaldo.py copiar                   # los dos paquetes semanales
